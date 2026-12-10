@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { getPlatformProxy } from 'wrangler';
+import { seedEscalationContacts } from '../src/features/sla/contacts-seed';
 import { seedSpatial } from '../src/features/spatial/seed';
 import { logger } from '../src/shared/logger';
 
@@ -17,10 +18,11 @@ const proxy = await getPlatformProxy<{ DB: D1Database }>({
 });
 try {
   const written = await seedSpatial(proxy.env.DB, hash.digest('hex'));
+  const newContacts = await seedEscalationContacts(proxy.env.DB);
   const stored = await proxy.env.DB.prepare(
-    'SELECT (SELECT count(*) FROM zones) AS zones, (SELECT count(*) FROM spatial_assets) AS assets',
+    'SELECT (SELECT count(*) FROM zones) AS zones, (SELECT count(*) FROM spatial_assets) AS assets, (SELECT count(*) FROM escalation_contacts) AS contacts',
   ).first();
-  logger.info('seed complete', { upserted: written, stored });
+  logger.info('seed complete', { upserted: written, newContacts, stored });
 } finally {
   await proxy.dispose();
 }

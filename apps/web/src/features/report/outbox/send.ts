@@ -2,6 +2,7 @@
 import type { CreatedIssue, EvidencePhase } from '@nitw/shared';
 import { api, apiBaseUrl, authFetch } from '../../../lib/api-client';
 import { ApiError, toApiError } from '../../../lib/errors';
+import { watch } from '../../../lib/watchlist';
 import type { Draft, DraftFile } from './db';
 import { getTurnstileToken } from './turnstile';
 
@@ -35,7 +36,9 @@ export async function sendDraft(draft: Draft): Promise<CreatedIssue> {
   const turnstileToken = await getTurnstileToken();
   const res = await api.api.issues.$post({ json: { ...draft.fields, draftId: draft.draftId, media, turnstileToken } }, { init: timeout() });
   if (!res.ok) throw await toApiError(res);
-  return res.json();
+  const created = await res.json();
+  if (draft.fields.isPseudonymous) watch({ publicId: created.publicId, title: draft.fields.title, kind: 'reported' });
+  return created;
 }
 
 /** No answer, or a server fault: the same draft may well succeed later. */

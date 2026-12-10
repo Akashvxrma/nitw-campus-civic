@@ -3,7 +3,9 @@ import { ANONYMOUS_AUTHOR, NotFoundError, type AuthUser, type IssueDetail, type 
 import type { Config } from '../../shared/config';
 import { issueVoterHmac, reporterHmac } from '../../shared/escrow';
 import { allowedNext, canManage, isCreator, observeDenial, verifyDenial, type PolicyIssue } from '../../shared/issue-policy';
+import { findLadder, toPublicContact } from '../../shared/db/contacts';
 import { mediaUrl } from '../../shared/media-url';
+import { slaOf } from '../../shared/sla-view';
 import * as repo from './detail-repository';
 import { locationNameOf } from './service';
 
@@ -36,14 +38,16 @@ async function viewerState(config: Config, issue: IssueRow & PolicyIssue, user: 
 
 export async function getIssueDetail(config: Config, publicId: string, user?: AuthUser): Promise<IssueDetail> {
   const { issue, asset } = await loadIssue(config, publicId, user);
-  const [evidence, reports, history, mergedIntoPublicId] = await Promise.all([
+  const [evidence, reports, history, mergedIntoPublicId, ladder] = await Promise.all([
     repo.findEvidence(config.DB, issue.id),
     repo.findReports(config.DB, issue.id),
     repo.findHistory(config.DB, issue.id),
     issue.mergedIntoIssueId ? repo.findPublicId(config.DB, issue.mergedIntoIssueId) : null,
+    findLadder(config.DB, issue.zoneCode, issue.category),
   ]);
   const initial = reports.find((r) => r.kind === 'initial_report');
   const ms = (d: Date | null) => d?.getTime() ?? null;
+  const sla = slaOf(issue);
   return {
     publicId: issue.publicId, title: issue.title, description: issue.description, category: issue.category, severity: issue.severity,
     status: issue.status, zoneCode: issue.zoneCode as PublicIdZoneCode, osmAnchor: issue.osmAnchor, locationName: locationNameOf(asset),
@@ -52,7 +56,8 @@ export async function getIssueDetail(config: Config, publicId: string, user?: Au
     observationCount: issue.observationCount, verifiedCount: issue.verifiedCount, disputedCount: issue.disputedCount,
     reopenCount: issue.reopenCount, resolutionCycle: issue.resolutionCycle, verifiedResolved: issue.verifiedAt !== null && issue.status === 'Resolved',
     chronicReopen: issue.chronicReopen, pendingPhotoProof: issue.pendingPhotoProof, archiveReason: issue.archiveReason,
-    escalationTier: issue.escalationTier, slaDueAt: ms(issue.slaDueAt), createdAt: issue.createdAt.getTime(), updatedAt: issue.updatedAt.getTime(),
+    escalationTier: issue.escalationTier, slaDueAt: ms(issue.slaDueAt), sla, ladder: ladder.map(toPublicContact),
+    externalTicketRef: issue.externalTicketRef, waitingPartsEta: sla?.pausedUntil ? ms(issue.waitingPartsEta) : null, createdAt: issue.createdAt.getTime(), updatedAt: issue.updatedAt.getTime(),
     acknowledgedAt: ms(issue.acknowledgedAt), resolvedAt: ms(issue.resolvedAt), mergedIntoPublicId,
     evidence: await Promise.all(
       evidence.map(async (e) => ({ url: await mediaUrl(config, e.storageKey), phase: e.phase, mediaType: e.mediaType, width: e.width, height: e.height, createdAt: e.createdAt.getTime() })),

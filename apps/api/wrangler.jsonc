@@ -3,6 +3,8 @@
   "name": "nitw-civic-api",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
+  // FR-24 SLA sweep, outbound notification retries and the 08:00 IST daily digest.
+  "triggers": { "crons": ["*/15 * * * *"] },
   // Non-secret local defaults. Override per environment before any deploy; secrets go in .dev.vars.
   "vars": {
     "ENVIRONMENT": "development",

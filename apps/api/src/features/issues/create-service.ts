@@ -1,9 +1,12 @@
-import { ANONYMOUS_AUTHOR, ConflictError, generatePublicId, type AuthUser, type CreatedIssue, type CreateIssueInput } from '@nitw/shared';
+import { ANONYMOUS_AUTHOR, ConflictError, generatePublicId, slaWindow, type AuthUser, type CreatedIssue, type CreateIssueInput } from '@nitw/shared';
 import { devBypass, type Config } from '../../shared/config';
 import { encryptIdentity, issueVoterHmac, reporterHmac, scopedPseudonym, sha256Hex } from '../../shared/escrow';
+import { notifyStatement } from '../../shared/db/notify';
+import { logger } from '../../shared/logger';
 import { evidencePath, mediaUrl } from '../../shared/media-url';
 import { consume } from '../../shared/rate-limit';
 import { verifyTurnstile } from '../../shared/turnstile';
+import { deliverPending } from '../notifications/delivery';
 import * as repo from './create-repository';
 import { checkEvidence } from './evidence';
 import { resolveReportLocation } from './location';
@@ -40,16 +43,20 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
     history: { issueId: id, eventType: 'CREATED', toStatus: 'Open', actorRole: anonymous ? null : user.role, actorLabel: authorLabel },
     escrow: anonymous ? { reporterHmac: hmac, encryptedUserId: await encryptIdentity(user.id, hmac, config.ESCROW_ENCRYPTION_KEY) } : null,
   };
+  const now = Date.now();
+  const sla = slaWindow(input.category, input.severity, now);
   const issue = {
     id, category: input.category, title: input.title, description: input.description, severity: input.severity, ...location,
     latitude: lat, longitude: lng, isPseudonymous: anonymous, primaryImageKey: files.find((f) => f.mediaType.startsWith('image/'))?.storageKey ?? null,
-    creatorUserId: anonymous ? null : user.id, reporterHmac: anonymous ? hmac : null, lastObservedAt: new Date(),
+    creatorUserId: anonymous ? null : user.id, reporterHmac: anonymous ? hmac : null, lastObservedAt: new Date(now),
+    createdAt: new Date(now), slaStartedAt: new Date(sla.startedAt), slaDueAt: new Date(sla.dueAt),
   };
 
   for (let attempt = 1; ; attempt++) {
     const publicId = generatePublicId(location.zoneCode);
     try {
       await repo.insertIssue(config.DB, { ...rows, issue: { ...issue, publicId } });
+      await alertResolvers(config, id, publicId, input.title);
       return { publicId, evidence: await Promise.all(files.map((f) => mediaUrl(config, f.storageKey))) };
     } catch (error) {
       const message = `${String(error)} ${String((error as Error).cause)}`;
@@ -61,6 +68,16 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
       }
       throw error;
     }
+  }
+}
+
+/** FR-25. The report is already filed, so an alerting failure is logged rather than returned. */
+async function alertResolvers(config: Config, issueId: string, publicId: string, title: string) {
+  try {
+    await notifyStatement(config.DB, ['RESOLVERS'], { issueId, type: 'ASSIGNED', title: `New in your queue: ${title}`, body: `${publicId} needs acknowledgement.`, now: Date.now() }).run();
+    await deliverPending(config);
+  } catch (error) {
+    logger.error('new-issue alert failed', { issue: publicId, error: String(error) });
   }
 }
 

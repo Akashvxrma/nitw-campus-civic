@@ -2,6 +2,7 @@ import { DISPUTE_NOTE_MIN, type IssueDetail } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
+import { watch } from '../../lib/watchlist';
 import { useObserve, useVerify } from './queries';
 
 /** FR-12 "I saw it too" and FR-16 Verify fix / Still broken, offered only when the API says the viewer may. */
@@ -30,7 +31,9 @@ export function CommunityActions({ issue }: { issue: IssueDetail }) {
       {!resolved && (
         viewer.canObserve ? (
           <button type="button" className="primary witness" disabled={observe.isPending}
-            onClick={() => observe.mutate({ note: '', isPseudonymous: anonymous, media: [] })}>
+            onClick={() => observe.mutate({ note: '', isPseudonymous: anonymous, media: [] }, {
+              onSuccess: () => { if (anonymous) watch({ publicId: issue.publicId, title: issue.title, kind: 'observed' }); },
+            })}>
             👁 I saw it too <span className="count">{issue.observationCount}</span>
           </button>
         ) : (

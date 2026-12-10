@@ -1,20 +1,21 @@
-# Testing: verified matrix, Parts 0 to 4
+# Testing: verified matrix, Parts 0 to 5
 
-Last full run: 2026-12-10, after Part 4 (Phase A re-audit fixes and Phase B lifecycle). Every row below was
-observed passing in that run; nothing here is inferred.
+Last full run: 2026-12-10, after Part 5 (triage, SLA engine, notifications). Every row below was observed
+passing in that run; nothing here is inferred.
 
 ## Gate
 
 | Check | Command | Result |
 |---|---|---|
-| Types | `pnpm typecheck` | clean (shared, api incl. `tsconfig.node.json`, web) |
+| Types | `pnpm typecheck` | exit 0 (shared, api incl. `tsconfig.node.json`, web) |
 | Lint | `pnpm lint` | `eslint . --max-warnings 0`, exit 0 |
-| Unit and integration | `pnpm test` | **261 passed**: shared 47, api 161, web 53 |
-| Build | `pnpm build` | wrangler dry-run 1288.98 KiB (gzip 233.27); vite build OK |
-| Migrations | `pnpm db:migrate:local` | 0004, 0005, 0006 applied; rerun: "No migrations to apply" |
+| Unit and integration | `pnpm test` | **295 passed**: shared 51, api 188, web 56 |
+| Build | `pnpm build` | wrangler dry-run 1327.52 KiB (gzip 243.06); vite build OK |
+| Migrations | `pnpm db:migrate:local` | 0007 applied (12 commands); rerun: "No migrations to apply" |
+| Seed | `pnpm db:seed` twice | 32 new contacts, then 0 |
 
-Build notes: entry chunk 444.87 kB vs 442.09 kB before Part 4 (+2.8 kB). `qrcode` (`browser-*.js`, 23 kB) and
-`jsqr` (130 kB) are lazy chunks. The only size warning is the `maplibre-gl` chunk (973 kB; 985 kB before Part 4).
+Build notes: entry chunk 450.57 kB (444.87 kB after Part 4). `/triage` (9.86 kB) and `/my-reports` (5.00 kB) are lazy.
+The only size warning is the existing `maplibre-gl` chunk (973 kB).
 Measure bundle sizes with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the bundler drops
 most of the app, which gives a misleading ~250 kB entry.
 
@@ -47,6 +48,11 @@ most of the app, which gives a misleading ~250 kB entry.
 | B | `packages/shared/src/lifecycle.test.ts` | 6 | transition matrix, progress stages, schemas |
 | B | `apps/web/src/features/scan/scan.test.tsx` | 5 | scan targets (no open redirect), status strip, progress bar |
 | B | `apps/web/src/lib/errors.test.ts` | 4 | 4xx wording kept, 5xx never leaks |
+| 5 | `apps/api/src/test/triage.test.ts` | 9 | scope, 403 bulk-ack, priority order, SLA at filing, ticket link, Wrong Zone transfer |
+| 5 | `apps/api/src/test/sla-sweep.test.ts` | 10 | 100%/150% tiers, rerun writes nothing, 14-day pause cap and refund, reopen alerts, USER_TAP, seed, cron handler |
+| 5 | `apps/api/src/test/notifications.test.ts` | 8 | In-App Only, digest once, retry, > 50 batching, pseudonymity, inbox ownership |
+| 5 | `packages/shared/src/sla.test.ts` | 4 | schedule, progress states, pause and close freeze, priority |
+| 5 | `apps/web/src/lib/watchlist.test.tsx` | 3 | local watchlist, SLA badge wording |
 
 ## Required invariants and where they are proven
 
@@ -61,8 +67,34 @@ most of the app, which gives a misleading ~250 kB entry.
 | `I saw it too`: 30/h, 1 per user, creator cannot double-upvote | observe |
 | Rejections: Open→Resolved without note, Resolved without AFTER (physical), Archived without reason | lifecycle "state-machine rejections" |
 | Resolver self-verify 403; 1 vote/cycle; disputes ≥2 → Reopened; reopen ≥3 → CHRONIC_REOPEN | verify |
+| High + corroborated + overdue ranks above a fresh Low | triage "priority" |
+| MHOST resolver sees only MHOST; ACAD bulk-ack 403; transfer keeps `public_id` and `sla_due_at` | triage |
+| Tier 2 at 100%, Tier 3 at 150%, once each; `WAITING_PARTS` pauses at most 14 days | sla-sweep |
+| Reopen / CHRONIC_REOPEN writes `escalation_logs` and notifications (R4) | sla-sweep "reopen alerts" |
+| No user-linked row for pseudonymous reporters or observers | notifications "pseudonymity" |
 
-## Live smoke (headless Chrome over DevTools protocol)
+## Live smoke, Part 5 (headless Chrome over DevTools protocol)
+
+API: `wrangler dev --test-scheduled --persist-to <throwaway copy of .wrangler/state>`. Web: Vite dev.
+
+| # | Viewport | Step | Result |
+|---|---|---|---|
+| 1 | 1280×800 | Student files a High water issue through `/report` (photo, hostel floor 2) | PASS |
+| 2 | both | Scoped resolver `/triage`: priority 40 card above a Low one (filed over the API); no horizontal overflow | PASS |
+| 3 | 390×844 | Select, bulk Acknowledge; ticket number + parts date → Under review, "Paused until" | PASS |
+| 4 | 390×844 | AFTER photo + Mark resolved; the card leaves the active queue | PASS |
+| 5 | both | Student `/my-reports`: Verify fix, parts and acknowledge notices; unread badge on screen | PASS |
+| 6 | both | `/i/:id`: SLA badge, tier ladder, "Know your zone" placeholder card, Verify fix offered | PASS |
+| 7 | server | `/__scheduled` twice on an issue aged to ~160%: Tier 2 and 3 logs, then `escalated: 0` | PASS |
+| 8 | 390×844 | In-app only, Mark read, manual escalate tap | PASS |
+| 9 | 390×844 | Anonymous "I saw it too" → This device only, not Watching; cleared on sign-out; signed-out `/triage` refuses | PASS |
+| 10 | server | Ticket + pause rerun over the live API after the final `updateTicket` change | PASS |
+
+Defect found and fixed during the smoke: at 390 px the "My reports" link and unread badge were clipped (now "Mine",
+role badge hidden under 560 px). The smoke ran on a copy of local D1/R2, deleted afterwards; the real local database
+holds only the seeded contacts from this run.
+
+## Live smoke, Part 4
 
 The Chrome extension was not connected, so the smoke ran in a local headless Chrome via a raw DevTools-protocol script.
 API: `wrangler dev --var PUBLIC_READ_ENABLED:false` (unauthenticated `/api/issues/map` → 401 confirmed). Web: Vite dev.
@@ -89,6 +121,9 @@ only defined in the lazily loaded report stylesheet. All test rows, sessions, ra
 6 R2 objects created by the smoke were removed afterwards (local D1 and local R2 only).
 
 ## Not covered
+
+- Real email or push delivery (stub only) and the 08:00 IST digest firing on a real schedule.
+- The Part 5 screens in the light theme, and the `/triage` admin zone filter in a browser (API-tested).
 
 - iOS Safari playback itself (the `Range` behaviour it needs is tested at the HTTP level).
 - jsQR fallback decoding in a browser without `BarcodeDetector` (Firefox, iOS Safari).

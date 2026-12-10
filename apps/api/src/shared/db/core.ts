@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { ARCHIVE_REASONS, CATEGORIES, ISSUE_STATUSES, SEVERITIES, SNAP_TYPES, USER_ROLES } from '@nitw/shared';
+import { ARCHIVE_REASONS, CATEGORIES, ISSUE_STATUSES, NOTIFICATION_FREQUENCIES, SEVERITIES, SNAP_TYPES, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 
 export const users = sqliteTable('users', {
@@ -14,6 +14,7 @@ export const users = sqliteTable('users', {
   defaultAnonymous: bool('default_anonymous').notNull().default(false),
   reputationScore: integer('reputation_score').notNull().default(0),
   isSuspendedUntil: timestamp('is_suspended_until'),
+  notificationFrequency: text('notification_frequency', { enum: NOTIFICATION_FREQUENCIES }).notNull().default('INSTANT'),
   createdAt: createdAt(),
 });
 
@@ -93,6 +94,13 @@ export const issues = sqliteTable(
     pendingPhotoProof: bool('pending_photo_proof').notNull().default(false),
     archiveReason: text('archive_reason', { enum: ARCHIVE_REASONS }),
     slaDueAt: timestamp('sla_due_at'),
+    /** Start of the current SLA window; escalation thresholds are shares of (due - start). */
+    slaStartedAt: timestamp('sla_started_at'),
+    /** FR-24 WAITING_PARTS: the clock is stopped until then; at most SLA.pauseCapDays in total. */
+    slaPausedUntil: timestamp('sla_paused_until'),
+    slaPauseReason: text('sla_pause_reason', { enum: ['WAITING_PARTS'] }),
+    waitingPartsEta: timestamp('waiting_parts_eta'),
+    slaPauseTotalDays: integer('sla_pause_total_days').notNull().default(0),
     escalationTier: integer('escalation_tier').notNull().default(1),
     externalTicketRef: text('external_ticket_ref'),
     mergedIntoIssueId: text('merged_into_issue_id'),

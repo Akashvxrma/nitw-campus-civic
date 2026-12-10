@@ -4,6 +4,7 @@ import type { Position } from '@nitw/shared/spatial';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../../lib/api-client';
 import { toApiError } from '../../lib/errors';
+import { watch } from '../../lib/watchlist';
 import type { Evidence } from './evidence';
 import { uploadFile } from './outbox/send';
 import { getTurnstileToken } from './outbox/turnstile';
@@ -42,4 +43,6 @@ export async function addObservation(publicId: string, { note, severity, isPseud
     json: { note: note.slice(0, 500), severityVote: severity, isPseudonymous, media, turnstileToken: await getTurnstileToken() },
   });
   if (!res.ok) throw await toApiError(res);
+  // The duplicate's own title is not to hand; the note or the ID identifies it.
+  if (isPseudonymous) watch({ publicId, title: note.slice(0, 80) || publicId, kind: 'observed' });
 }

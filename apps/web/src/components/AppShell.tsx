@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { invalidateUserData, signOut } from '../features/auth/api';
 import { roleLabel } from '../features/auth/roles';
+import { useInbox } from '../features/my-reports/queries';
 import { useDrafts } from '../features/report/outbox';
 import { sessionStore, useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
@@ -14,6 +15,8 @@ export function AppShell() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const queued = useDrafts().length;
+  const unread = useInbox().data?.unread ?? 0;
+  const staff = user?.role === 'RESOLVER' || user?.role === 'MODERATOR_ADMIN';
 
   // A 401 that survived one refresh (e.g. PUBLIC_READ_ENABLED=false while signed out) lands on /auth.
   useEffect(() => {
@@ -40,6 +43,16 @@ export function AppShell() {
             )}
           </Link>
           <Link to="/map">Map</Link>
+          {staff && <Link to="/triage">Triage</Link>}
+          <Link to="/my-reports">
+            <span className="nav-wide">My reports</span>
+            <span className="nav-narrow">Mine</span>
+            {unread > 0 && (
+              <span className="queue-badge" aria-label={`${unread} unread notifications`}>
+                {unread > 99 ? '99+' : unread}
+              </span>
+            )}
+          </Link>
           <Link to="/scan">Scan</Link>
           <Link to="/">Status</Link>
         </nav>

@@ -15,10 +15,6 @@
 .steps button { width: 100%; border: 0; }
 .steps li[aria-current='step'] button { opacity: 1; font-weight: 600; }
 
-.hint { color: var(--dim); font-size: 0.95rem; }
-.problem { color: #ff8a80; font-style: normal; }
-:root[data-theme='light'] .problem { color: #a8201a; }
-
 .picks { display: grid; gap: 10px; }
 .report label.pick { display: grid; place-items: center; min-height: 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-size: 1.1rem; font-weight: 600; cursor: pointer; }
 .report label.pick.primary { min-height: 128px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.35rem; }

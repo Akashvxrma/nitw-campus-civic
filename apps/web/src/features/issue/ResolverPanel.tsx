@@ -1,25 +1,12 @@
 import {
   ARCHIVE_REASONS, MAX_PHOTOS, NOTE_PROOF_CATEGORIES, RESOLUTION_NOTE_MIN,
-  type ArchiveReason, type IssueDetail, type IssueStatus, type MediaType,
+  type ArchiveReason, type IssueDetail, type IssueStatus,
 } from '@nitw/shared';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { useSession } from '../../lib/session';
-import { decodeToCanvas, encodeImage } from '../report/media/sanitize';
-import { uploadFile } from '../report/outbox/send';
 import { useStatusChange } from './queries';
-
-/** AFTER photos go through the same canvas re-encode as reports: EXIF and GPS never leave the device. */
-async function uploadAfter(files: File[]) {
-  const keys = [];
-  for (const [i, file] of files.entries()) {
-    const canvas = await decodeToCanvas(file);
-    const blob = await encodeImage(canvas);
-    const data = { data: await blob.arrayBuffer(), type: blob.type as MediaType, width: canvas.width, height: canvas.height };
-    keys.push({ storageKey: await uploadFile(data, i, 'AFTER'), width: canvas.width, height: canvas.height });
-  }
-  return keys;
-}
+import { uploadAfter } from './upload-after';
 
 /** FR-14/FR-15 controls for in-scope resolvers and moderators. The API re-checks every rule. */
 export function ResolverPanel({ issue }: { issue: IssueDetail }) {

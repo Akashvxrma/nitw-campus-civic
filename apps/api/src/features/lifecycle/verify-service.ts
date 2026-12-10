@@ -6,6 +6,8 @@ import { reporterHmac } from '../../shared/escrow';
 import { isCreator, verifyDenial } from '../../shared/issue-policy';
 import { findDisplayName } from '../issues/create-repository';
 import { loadIssue } from '../issues/detail-service';
+import { deliverPending } from '../notifications/delivery';
+import { reopenAlerts } from './alerts';
 import { applyVote } from './repository';
 
 const SYSTEM_ACTOR = 'Community verification';
@@ -24,6 +26,7 @@ export async function verifyFix(config: Config, user: AuthUser, publicId: string
   const anonymous = input.isPseudonymous;
   const label = anonymous ? ANONYMOUS_AUTHOR : ((await findDisplayName(config.DB, user.id)) ?? 'Campus Member');
   const broken = input.verdict === 'STILL_BROKEN';
+  const reopen = broken ? await reopenAlerts(config, issue, now) : null;
 
   try {
     const applied = await applyVote(config.DB, {
@@ -31,8 +34,9 @@ export async function verifyFix(config: Config, user: AuthUser, publicId: string
       vote: { id: crypto.randomUUID(), issue_id: issue.id, resolution_cycle: cycle, user_id: user.id, verdict: input.verdict, comment: null, evidence_media_id: null, created_at: now },
       isCreator: isCreator(issue, user.id, await reporterHmac(user.id, config.ESCROW_ENCRYPTION_KEY)),
       verified: broken ? undefined : system('VERIFIED', `Verified Resolved by the community (cycle ${cycle})`),
-      dispute: broken
+      dispute: reopen
         ? {
+            alerts: reopen.alerts,
             report: {
               id: crypto.randomUUID(), issue_id: issue.id, author_user_id: anonymous ? null : user.id, is_pseudonymous: anonymous, author_label: label,
               kind: 'dispute_note', body: input.note, severity_vote: null, reporter_hmac: null, created_at: now,
@@ -54,12 +58,17 @@ export async function verifyFix(config: Config, user: AuthUser, publicId: string
   }
 
   const { issue: after } = await loadIssue(config, publicId, user);
+  const reopened = after.status === 'Reopened' && after.resolutionCycle === cycle + 1;
+  if (reopened) {
+    await reopen?.send();
+    await deliverPending(config);
+  }
   return {
     status: after.status,
     verifiedCount: after.verifiedCount,
     disputedCount: after.disputedCount,
     verifiedResolved: after.status === 'Resolved' && after.verifiedAt !== null,
-    reopened: after.status === 'Reopened' && after.resolutionCycle === cycle + 1,
+    reopened,
     chronicReopen: after.chronicReopen,
   };
 }

@@ -1,4 +1,5 @@
 import { progressStage, type IssueDetail, type IssueStatus, type Severity } from '@nitw/shared';
+import { SlaBadge } from '../../components/SlaBadge';
 import { CATEGORY_LABELS } from '../map/labels';
 
 // NFR-05: state is never colour alone; every pill pairs an icon glyph with uppercase text.
@@ -17,7 +18,6 @@ export function fromNow(time: number): string {
 }
 
 export function StatusStrip({ issue }: { issue: IssueDetail }) {
-  const open = issue.status !== 'Resolved' && issue.status !== 'Archived';
   return (
     <ul className="strip" aria-label="Status">
       <li className={`pill status-${statusSlug(issue.status)}`}>
@@ -30,11 +30,7 @@ export function StatusStrip({ issue }: { issue: IssueDetail }) {
       {issue.verifiedResolved && <li className="pill flag-ok"><i aria-hidden="true">✓</i> VERIFIED RESOLVED</li>}
       {issue.pendingPhotoProof && <li className="pill flag-warn"><i aria-hidden="true">⚠</i> PENDING PHOTO PROOF</li>}
       {issue.chronicReopen && <li className="pill flag-bad"><i aria-hidden="true">↺</i> CHRONIC REOPEN · TIER {issue.escalationTier}</li>}
-      {open && issue.slaDueAt !== null && (
-        <li className={`pill ${issue.slaDueAt < Date.now() ? 'flag-bad' : ''}`}>
-          <i aria-hidden="true">⏱</i> SLA {issue.slaDueAt < Date.now() ? 'BREACHED' : 'DUE'} {fromNow(issue.slaDueAt).toUpperCase()}
-        </li>
-      )}
+      {issue.sla && !issue.sla.closed && <li><SlaBadge sla={issue.sla} /></li>}
     </ul>
   );
 }

@@ -9,6 +9,7 @@ import { IssueTabs, NavigateLink, placeOf } from './IssueTabs';
 import { QrTag } from './QrTag';
 import { useIssue } from './queries';
 import { ResolverPanel } from './ResolverPanel';
+import { SlaLadder } from './SlaLadder';
 import { ProgressBar, StatusStrip } from './StatusStrip';
 
 const route = getRouteApi('/i/$issueId');
@@ -64,6 +65,7 @@ export function IssuePage() {
             </dl>
             <NavigateLink issue={issue} />
           </section>
+          <SlaLadder issue={issue} />
           <ResolverPanel issue={issue} />
           <QrTag publicId={issue.publicId} />
         </aside>

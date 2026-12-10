@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { api, refreshSession } from '../../lib/api-client';
 import { toApiError } from '../../lib/errors';
 import { sessionStore, setSession } from '../../lib/session';
+import { clearWatchlist } from '../../lib/watchlist';
 import { forgetUser, markUnreachable } from '../report/outbox/owner';
 
 async function sessionFrom(res: Awaited<ReturnType<typeof api.api.auth.google.$post>>) {
@@ -21,6 +22,7 @@ export async function signOut() {
     if (!res.ok) throw await toApiError(res);
   } finally {
     forgetUser();
+    clearWatchlist();
     setSession(null); // the in-memory token goes even if the network call fails
   }
 }

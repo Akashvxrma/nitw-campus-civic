@@ -1,5 +1,7 @@
 // Part 4 request bodies (Zod, validated at the API boundary) and response shapes shared with the web app.
 import { z } from 'zod';
+import type { SlaProgress } from './sla';
+import type { LadderContact } from './triage-schemas';
 import type { Category, IssueStatus, PublicIdZoneCode, Severity, SnapType, UserRole } from './constants';
 import { REPORT_KINDS, STATUS_EVENTS } from './constants';
 import { ARCHIVE_REASONS, type ArchiveReason } from './lifecycle';
@@ -115,6 +117,11 @@ export type IssueDetail = {
   archiveReason: ArchiveReason | null;
   escalationTier: number;
   slaDueAt: number | null;
+  sla: SlaProgress | null;
+  /** Tiers 1 to 4 for this zone and category. */
+  ladder: LadderContact[];
+  externalTicketRef: string | null;
+  waitingPartsEta: number | null;
   createdAt: number;
   updatedAt: number;
   acknowledgedAt: number | null;

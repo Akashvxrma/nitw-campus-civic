@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, REPORT_KINDS, SEVERITIES, STATUS_EVENTS, USER_ROLES } from '@nitw/shared';
+import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, NOTIFICATION_TYPES, REPORT_KINDS, SEVERITIES, STATUS_EVENTS, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 import { issues, users, zones } from './core';
 
@@ -24,6 +24,8 @@ export const issueReports = sqliteTable(
   },
   (t) => [
     index('issue_reports_issue_idx').on(t.issueId, t.createdAt),
+    // /my-reports "watching": named observations by one user.
+    index('issue_reports_author_idx').on(t.authorUserId),
     // One corroboration (the initial report or an observation) per person per issue, enforced by the database.
     uniqueIndex('issue_reports_issue_voter_uq')
       .on(t.issueId, t.reporterHmac)
@@ -142,11 +144,16 @@ export const notifications = sqliteTable(
     id: id(),
     userId: text('user_id').notNull().references(() => users.id),
     issueId: text('issue_id').references(() => issues.id),
-    type: text('type').notNull(),
+    type: text('type', { enum: NOTIFICATION_TYPES }).notNull(),
     title: text('title').notNull(),
     body: text('body').notNull(),
     readAt: timestamp('read_at'),
     createdAt: createdAt(),
+    /** NULL while an outbound (email/push) copy is still owed. Set at once for IN_APP_ONLY users. */
+    dispatchedAt: timestamp('dispatched_at'),
   },
-  (t) => [index('notifications_user_idx').on(t.userId, t.readAt)],
+  (t) => [
+    index('notifications_user_idx').on(t.userId, t.readAt),
+    index('notifications_pending_idx').on(t.userId).where(sql`dispatched_at IS NULL`),
+  ],
 );

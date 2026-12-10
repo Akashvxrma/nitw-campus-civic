@@ -52,7 +52,24 @@ const scanRoute = createRoute({
   errorComponent: RouteError,
 });
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute]) });
+// FR-26: the page itself refuses non-staff; the API enforces it.
+const triageRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/triage',
+  component: lazyRouteComponent(() => import('./features/triage/TriagePage'), 'TriagePage'),
+  errorComponent: RouteError,
+});
+
+const myReportsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/my-reports',
+  component: lazyRouteComponent(() => import('./features/my-reports/MyReportsPage'), 'MyReportsPage'),
+  errorComponent: RouteError,
+});
+
+export const router = createRouter({
+  routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute, triageRoute, myReportsRoute]),
+});
 
 declare module '@tanstack/react-router' {
   interface Register {

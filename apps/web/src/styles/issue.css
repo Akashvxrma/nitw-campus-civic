@@ -98,3 +98,12 @@
 .scan-video[hidden] { display: none; }
 .scan-video { display: block; width: 100%; max-height: 60dvh; border-radius: 8px; background: #000; object-fit: cover; }
 .scan label.button { position: relative; cursor: pointer; }
+
+/* FR-24 ladder and "Know your zone" card. */
+.ladder-sla { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.rungs { display: grid; gap: 4px; }
+.rungs li { padding: 6px 10px; border-left: 5px solid var(--line); color: var(--dim); }
+.rungs li[data-reached='true'] { border-color: var(--accent); color: var(--ink); }
+.rungs li[aria-current='step'] { background: var(--raised); font-weight: 600; }
+.zone-card { display: grid; gap: 4px; padding: 12px; border: 1px dashed var(--accent); border-radius: 8px; }
+.zone-line { overflow-wrap: anywhere; }

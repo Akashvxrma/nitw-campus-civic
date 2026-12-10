@@ -5,8 +5,11 @@ import { authRoutes } from './features/auth/routes';
 import { healthRoutes } from './features/health/routes';
 import { issueRoutes } from './features/issues/routes';
 import { lifecycleRoutes } from './features/lifecycle/routes';
+import { notificationRoutes } from './features/notifications/routes';
 import { observationRoutes } from './features/observations/routes';
+import { slaRoutes } from './features/sla/routes';
 import { spatialRoutes } from './features/spatial/routes';
+import { triageRoutes } from './features/triage/routes';
 import { uploadRoutes } from './features/uploads/routes';
 import { optionalAuth } from './shared/auth';
 import { onError, onNotFound } from './shared/errors';
@@ -28,6 +31,9 @@ export const app = base
   .route('/', issueRoutes)
   .route('/', observationRoutes)
   .route('/', lifecycleRoutes)
-  .route('/', uploadRoutes);
+  .route('/', uploadRoutes)
+  .route('/', slaRoutes)
+  .route('/', triageRoutes)
+  .route('/', notificationRoutes);
 
 export type AppType = typeof app;

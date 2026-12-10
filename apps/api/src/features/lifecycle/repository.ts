@@ -1,13 +1,14 @@
 // FR-14 to FR-16 writes. Each is one guarded D1 batch (see shared/db/guarded.ts): all of it lands, or none.
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
 import { VERIFY, type ArchiveReason } from '@nitw/shared';
+import { releasePause } from '../../shared/db/sla-sql';
 import { both, insertWhere, rowExists, type Condition, type EvidenceRow, type HistoryRow, type ReportRow } from '../../shared/db/guarded';
 
 const HOUR_MS = 3600_000;
 
-/** SQLite evaluates SET expressions against the old row, so reopen_count + 1 is the new count. Params: sla_due_at, now. */
+/** SQLite evaluates SET expressions against the old row, so reopen_count + 1 is the new count. Params: sla_due_at, now (window start), now. */
 const REOPEN_SET = `status = 'Reopened', reopen_count = reopen_count + 1, resolution_cycle = resolution_cycle + 1,
-  sla_due_at = ?, verified_at = NULL, pending_photo_proof = 0, updated_at = ?,
+  sla_due_at = ?, sla_started_at = ?, sla_paused_until = NULL, sla_pause_reason = NULL, waiting_parts_eta = NULL, verified_at = NULL, pending_photo_proof = 0, updated_at = ?,
   chronic_reopen = CASE WHEN reopen_count + 1 >= ${VERIFY.chronicAt} THEN 1 ELSE chronic_reopen END,
   escalation_tier = MAX(escalation_tier, CASE WHEN reopen_count + 1 >= ${VERIFY.chronicAt} THEN 3 ELSE 2 END)`;
 
@@ -26,7 +27,7 @@ export type TransitionKind =
 function setClause(t: TransitionKind, now: number): { sql: string; params: unknown[] } {
   // Any staff action counts as the first acknowledgement (SLA, Part 5).
   const ack = { sql: 'updated_at = ?, acknowledged_at = COALESCE(acknowledged_at, ?)', params: [now, now] };
-  if (t.kind === 'reopen') return { sql: `${REOPEN_SET}, acknowledged_at = COALESCE(acknowledged_at, ?)`, params: [t.slaDueAt, now, now] };
+  if (t.kind === 'reopen') return { sql: `${REOPEN_SET}, acknowledged_at = COALESCE(acknowledged_at, ?)`, params: [t.slaDueAt, now, now, now] };
   if (t.kind === 'archive') return { sql: `status = 'Archived', archive_reason = ?, ${ack.sql}`, params: [t.reason, ...ack.params] };
   if (t.kind === 'resolve') {
     return {
@@ -37,18 +38,27 @@ function setClause(t: TransitionKind, now: number): { sql: string; params: unkno
   return { sql: `status = ?, ${ack.sql}`, params: [t.to, ...ack.params] };
 }
 
+/** Alerts written with the same guard as the change they announce. */
+export type Alerts = (guard: Condition) => D1PreparedStatement[];
+const noAlerts: Alerts = () => [];
+
 /** The history row is the guard: it lands only if the issue is still in (from, cycle). False means a lost race. */
-export async function applyTransition(db: D1Database, history: HistoryRow, cycle: number, change: TransitionKind): Promise<boolean> {
+export async function applyTransition(db: D1Database, history: HistoryRow, cycle: number, change: TransitionKind, alerts: Alerts = noAlerts): Promise<boolean> {
   const guard = rowExists('status_history', history.id);
   const set = setClause(change, history.created_at);
+  // Any move ends a WAITING_PARTS pause; a reopen starts a new window instead.
+  const release = change.kind === 'reopen' ? null : releasePause(history.created_at);
   const statements: D1PreparedStatement[] = [
     insertWhere(db, 'status_history', history, inState(history.issue_id, history.from_status ?? '', cycle)),
-    db.prepare(`UPDATE issues SET ${set.sql} WHERE id = ? AND ${guard.sql}`).bind(...set.params, history.issue_id, ...guard.params),
+    db
+      .prepare(`UPDATE issues SET ${set.sql}${release ? `, ${release.sql}` : ''} WHERE id = ? AND ${guard.sql}`)
+      .bind(...set.params, ...(release?.params ?? []), history.issue_id, ...guard.params),
   ];
   if (change.kind === 'resolve') {
     statements.push(insertWhere(db, 'issue_reports', change.report, guard), ...change.evidence.map((row) => insertWhere(db, 'evidence_media', row, guard)));
   }
   if (change.kind === 'reopen') statements.push(insertWhere(db, 'status_history', change.escalation, both(guard, chronic(history.issue_id))));
+  statements.push(...alerts(guard));
   const [first] = await db.batch(statements);
   return first?.meta.changes === 1;
 }
@@ -63,7 +73,7 @@ export type VoteWrite = {
   /** VERIFIED: the milestone history row, written only if this vote crosses the threshold. */
   verified?: HistoryRow;
   /** STILL_BROKEN: the note, and the rows written only if this vote triggers the auto-reopen. */
-  dispute?: { report: ReportRow; reopened: HistoryRow; escalation: HistoryRow; slaDueAt: number };
+  dispute?: { report: ReportRow; reopened: HistoryRow; escalation: HistoryRow; slaDueAt: number; alerts: Alerts };
 };
 
 /** The vote row is the guard (unique per issue, cycle and user). False means the issue left Resolved meanwhile. */
@@ -92,9 +102,10 @@ export async function applyVote(db: D1Database, { vote, isCreator, verified, dis
       insertWhere(db, 'issue_reports', dispute.report, guard),
       db
         .prepare(`UPDATE issues SET ${REOPEN_SET} WHERE id = ? AND status = 'Resolved' AND resolution_cycle = ? AND disputed_count >= ? AND ? <= resolved_at + ? AND ${guard.sql}`)
-        .bind(dispute.slaDueAt, now, issueId, cycle, VERIFY.disputedAt, now, VERIFY.disputeWindowDays * 24 * HOUR_MS, ...guard.params),
+        .bind(dispute.slaDueAt, now, now, issueId, cycle, VERIFY.disputedAt, now, VERIFY.disputeWindowDays * 24 * HOUR_MS, ...guard.params),
       insertWhere(db, 'status_history', dispute.reopened, reopenedHere),
       insertWhere(db, 'status_history', dispute.escalation, both(reopenedHere, chronic(issueId))),
+      ...dispute.alerts(reopenedHere),
     );
   }
   const [first] = await db.batch(statements);

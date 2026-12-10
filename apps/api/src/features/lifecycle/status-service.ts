@@ -10,6 +10,8 @@ import { evidencePath } from '../../shared/media-url';
 import { findDisplayName } from '../issues/create-repository';
 import { loadIssue } from '../issues/detail-service';
 import { checkEvidence, type CheckedFile } from '../issues/evidence';
+import { deliverPending } from '../notifications/delivery';
+import { reopenAlerts, statusAlerts } from './alerts';
 import { applyTransition, type TransitionKind } from './repository';
 
 const field = (path: string, message: string) => [{ path, message }];
@@ -50,6 +52,7 @@ export async function changeStatus(config: Config, user: AuthUser, publicId: str
 
   let change: TransitionKind = { kind: 'plain', to };
   let historyNote = note || null;
+  const reopen = to === 'Reopened' ? await reopenAlerts(config, issue, now) : null;
   if (to === 'Resolved') {
     const photos = await checkEvidence(config, user.id, input.afterMedia, 'AFTER', { photosOnly: true });
     const { pendingPhotoProof } = resolutionProof(issue.category, input, user, photos);
@@ -74,8 +77,10 @@ export async function changeStatus(config: Config, user: AuthUser, publicId: str
     };
   }
 
-  const applied = await applyTransition(config.DB, history(to === 'Reopened' ? 'REOPENED' : 'STATUS_CHANGE', historyNote), issue.resolutionCycle, change);
+  const applied = await applyTransition(config.DB, history(to === 'Reopened' ? 'REOPENED' : 'STATUS_CHANGE', historyNote), issue.resolutionCycle, change, reopen?.alerts ?? statusAlerts(config, issue, to, now));
   if (!applied) throw new ConflictError('The issue changed while you were editing it. Reload and try again.');
+  await reopen?.send();
+  await deliverPending(config);
   const after = await loadIssue(config, publicId, user);
   return { status: after.issue.status, resolutionCycle: after.issue.resolutionCycle, pendingPhotoProof: after.issue.pendingPhotoProof };
 }
