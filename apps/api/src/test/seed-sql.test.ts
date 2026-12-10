@@ -14,7 +14,9 @@ const counts = (db: D1Database) =>
   db.prepare('SELECT (SELECT count(*) FROM zones) AS zones, (SELECT count(*) FROM spatial_assets) AS assets, (SELECT count(*) FROM escalation_contacts) AS contacts').first();
 const apply = async (db: D1Database, sql: string) => {
   const body = sql.split('\n').filter((line) => !line.startsWith('--')).join('\n');
-  for (const statement of body.split(';\n').filter((s) => s.trim())) await db.prepare(statement).run();
+  const statements = body.split(';\n').filter((s) => s.trim()).map((s) => db.prepare(s));
+  // Batched: one round trip per statement overran the 5 s test timeout on busy runners.
+  for (let i = 0; i < statements.length; i += 50) await db.batch(statements.slice(i, i + 50));
 };
 
 describe('seed.ts --sql', () => {
