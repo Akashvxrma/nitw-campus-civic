@@ -46,8 +46,18 @@ export const optionalAuth = createMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
+const READ_METHODS = ['GET', 'HEAD', 'OPTIONS'];
+
+/** FR-27 cooldown: read from the database, because an access token outlives the moment of suspension. */
+async function assertNotSuspended(db: Config['DB'], userId: string) {
+  const row = await db.prepare('SELECT is_suspended_until AS until FROM users WHERE id = ?').bind(userId).first<{ until: number | null }>();
+  if (row?.until && row.until > Date.now()) throw new ForbiddenError(`Account suspended until ${new Date(row.until).toISOString().slice(0, 10)}`);
+}
+
 export const requireAuth = createMiddleware<AppEnv & { Variables: { user: AuthUser } }>(async (c, next) => {
-  if (!c.get('user')) throw new UnauthorizedError();
+  const user = c.get('user');
+  if (!user) throw new UnauthorizedError();
+  if (!READ_METHODS.includes(c.req.method)) await assertNotSuspended(c.get('config').DB, user.id);
   await next();
 });
 

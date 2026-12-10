@@ -19,7 +19,10 @@ export const lifecycleRoutes = new Hono<AppEnv>()
     requireRole('RESOLVER', 'MODERATOR_ADMIN'),
     validator('param', (value) => parseInput(issueParamSchema, value)),
     validator('json', (value) => parseInput(statusChangeSchema, value)),
-    async (c) => c.json(await changeStatus(c.get('config'), c.get('user'), c.req.valid('param').publicId, c.req.valid('json')), 200),
+    async (c) => {
+      const result = await changeStatus(c.get('config'), c.get('user'), c.req.valid('param').publicId, c.req.valid('json'));
+      return c.json(result, result.overrideRequested ? 202 : 200);
+    },
   )
   .post(
     '/api/issues/:publicId/verify',

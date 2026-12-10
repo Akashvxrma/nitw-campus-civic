@@ -1,6 +1,6 @@
 import {
   ARCHIVE_REASONS, MAX_PHOTOS, NOTE_PROOF_CATEGORIES, RESOLUTION_NOTE_MIN,
-  type ArchiveReason, type IssueDetail, type IssueStatus,
+  type ArchiveReason, type IssueDetail, type IssueStatus, type StatusChangeResult,
 } from '@nitw/shared';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
@@ -22,6 +22,7 @@ export function ResolverPanel({ issue }: { issue: IssueDetail }) {
   const [override, setOverride] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   if (!issue.viewer?.canManage || !options.length) return null;
 
   const resolving = to === 'Resolved';
@@ -31,12 +32,14 @@ export function ResolverPanel({ issue }: { issue: IssueDetail }) {
     if (!to) return;
     setBusy(true);
     setProblem(null);
+    setNotice(null);
     try {
       const afterMedia = resolving ? await uploadAfter(photos) : [];
-      await change.mutateAsync({
+      const result = (await change.mutateAsync({
         to, note: note.trim(), instantFix, afterMedia, emergencyOverride: override,
         archiveReason: to === 'Archived' && reason ? reason : undefined, resolutionRef: ref.trim() || undefined,
-      });
+      })) as StatusChangeResult;
+      if (result.overrideRequested) setNotice('Override requested. A second moderator must approve it from /admin before this is resolved.');
       setTo('');
       setNote('');
       setPhotos([]);
@@ -83,9 +86,10 @@ export function ResolverPanel({ issue }: { issue: IssueDetail }) {
         <label className="check"><input type="checkbox" checked={instantFix} onChange={(e) => setInstantFix(e.target.checked)} /> Fixed on the spot (instant fix)</label>
       )}
       {resolving && admin && (
-        <label className="check"><input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} /> Emergency override: no photo yet (flags “Pending photo proof”)</label>
+        <label className="check"><input type="checkbox" checked={override} onChange={(e) => setOverride(e.target.checked)} /> Emergency override: no photo yet (needs a second moderator; flags “Pending photo proof”)</label>
       )}
       {problem && <p className="problem" role="alert">{problem}</p>}
+      {notice && <p role="status">{notice}</p>}
       <button type="submit" className="primary" disabled={!to || busy}>{busy ? 'Saving…' : 'Save status'}</button>
     </form>
   );

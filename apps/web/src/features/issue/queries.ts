@@ -1,4 +1,4 @@
-import type { IssueDetail, ObserveInput, StatusChangeInput, VerifyInput } from '@nitw/shared';
+import type { FlagInput, IssueDetail, ObserveInput, StatusChangeInput, VerifyInput } from '@nitw/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api-client';
 import { ApiError, toApiError } from '../../lib/errors';
@@ -50,6 +50,9 @@ export const useObserve = (publicId: string) =>
 
 export const useVerify = (publicId: string) =>
   useIssueAction<VerifyInput>(publicId, (json) => issueApi.verify.$post({ param: { publicId }, json }));
+
+export const useFlag = (publicId: string) =>
+  useIssueAction<FlagInput>(publicId, (json) => issueApi.flag.$post({ param: { publicId }, json }));
 
 export const useStatusChange = (publicId: string) =>
   useIssueAction<StatusChangeInput>(publicId, (json) => issueApi.status.$patch({ param: { publicId }, json }));

@@ -41,6 +41,10 @@ export const scopedPseudonym = (scope: 'quota' | 'upload', userId: string, maste
  */
 export const issueVoterHmac = (userId: string, issueId: string, masterB64: string) => reporterHmac(`issue-voter:${issueId}:${userId}`, masterB64);
 
+/** issue_flags and contact_reports: one pseudonym per target, joinable to neither votes nor other targets. */
+export const issueFlagHmac = (userId: string, issueId: string, masterB64: string) => reporterHmac(`issue-flag:${issueId}:${userId}`, masterB64);
+export const contactFlagHmac = (userId: string, contactId: string, masterB64: string) => reporterHmac(`contact-flag:${contactId}:${userId}`, masterB64);
+
 /** R2 owner tag, per object: two uploads by one person carry unrelated tags, so bucket metadata links nothing. */
 export const uploadOwnerTag = (userId: string, storageKey: string, masterB64: string) =>
   scopedPseudonym('upload', `${userId}:${storageKey}`, masterB64);

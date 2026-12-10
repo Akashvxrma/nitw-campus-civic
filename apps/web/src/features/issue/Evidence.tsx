@@ -38,12 +38,22 @@ function Media({ item }: { item: EvidenceItem }) {
   );
 }
 
-export function EvidencePanel({ evidence }: { evidence: EvidenceItem[] }) {
+export function EvidencePanel({ evidence, hidden = false }: { evidence: EvidenceItem[]; hidden?: boolean }) {
+  const [revealed, setRevealed] = useState(false);
   const photo = (phase: EvidenceItem['phase']) => evidence.find((e) => e.phase === phase && !isVideoType(e.mediaType));
   const before = photo('BEFORE');
   const after = [...evidence].reverse().find((e) => e.phase === 'AFTER' && !isVideoType(e.mediaType));
   const rest = evidence.filter((e) => !(before && after && (e === before || e === after)));
   if (!evidence.length) return <p className="evidence-empty">No photo was attached to this report.</p>;
+  // FR-27: nothing is fetched until the viewer chooses to look.
+  if (hidden && !revealed) {
+    return (
+      <section className="evidence-empty" aria-label="Evidence">
+        <p>Flagged by the community and awaiting a moderator. The attachments may be offensive or show a private space.</p>
+        <button type="button" onClick={() => setRevealed(true)}>Show anyway</button>
+      </section>
+    );
+  }
   return (
     <section className="evidence" aria-label="Evidence">
       {before && after && <CompareSlider before={before} after={after} />}

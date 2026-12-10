@@ -1,16 +1,23 @@
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
+import { adminSpatialRoutes } from './features/admin-spatial/routes';
 import { authRoutes } from './features/auth/routes';
+import { directoryRoutes } from './features/directory/routes';
 import { healthRoutes } from './features/health/routes';
 import { issueRoutes } from './features/issues/routes';
 import { lifecycleRoutes } from './features/lifecycle/routes';
+import { mergeRoutes } from './features/merge/routes';
+import { moderationRoutes } from './features/moderation/routes';
 import { notificationRoutes } from './features/notifications/routes';
 import { observationRoutes } from './features/observations/routes';
+import { pulseRoutes } from './features/pulse/routes';
+import { reportRoutes } from './features/reports/routes';
 import { slaRoutes } from './features/sla/routes';
 import { spatialRoutes } from './features/spatial/routes';
 import { triageRoutes } from './features/triage/routes';
 import { uploadRoutes } from './features/uploads/routes';
+import { zoneRoutes } from './features/zones/routes';
 import { optionalAuth } from './shared/auth';
 import { onError, onNotFound } from './shared/errors';
 import { config, corsAllowList, requestLogger } from './shared/middleware';
@@ -34,6 +41,13 @@ export const app = base
   .route('/', uploadRoutes)
   .route('/', slaRoutes)
   .route('/', triageRoutes)
-  .route('/', notificationRoutes);
+  .route('/', notificationRoutes)
+  .route('/', moderationRoutes)
+  .route('/', mergeRoutes)
+  .route('/', pulseRoutes)
+  .route('/', reportRoutes)
+  .route('/', zoneRoutes)
+  .route('/', directoryRoutes)
+  .route('/', adminSpatialRoutes);
 
 export type AppType = typeof app;

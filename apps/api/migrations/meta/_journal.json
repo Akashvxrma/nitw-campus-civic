@@ -57,6 +57,13 @@
       "when": 1796901774556,
       "tag": "0007_triage_sla_notifications",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1796903142229,
+      "tag": "0008_moderation_merge_flags",
+      "breakpoints": true
     }
   ]
 }

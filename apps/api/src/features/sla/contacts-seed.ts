@@ -1,7 +1,7 @@
 // The Tier 1..4 campus matrix for local development. Every row is an UNVERIFIED placeholder (verified_at NULL):
 // the institute has not confirmed these offices or addresses. Existing rows are never overwritten.
 import type { D1Database } from '@cloudflare/workers-types';
-import { PUBLIC_ID_ZONE_CODES, slaHours, type Category, type PublicIdZoneCode, type Severity } from '@nitw/shared';
+import { PUBLIC_ID_ZONE_CODES, slaHours, type Category, type Department, type PublicIdZoneCode, type Severity } from '@nitw/shared';
 
 const HOSTELS: readonly PublicIdZoneCode[] = ['MHOST', 'OHOSP', 'LHOST'];
 
@@ -35,6 +35,15 @@ export function contactMatrix(): Entry[] {
   ];
 }
 
+/** Directory entries that are not escalation rungs (tier 0). Campus numbers stay empty until NITW confirms them. */
+const SERVICES: [key: string, department: Department, role: string, office: string, phone: string | null][] = [
+  ['security-control', 'SECURITY', 'Security Control Room', 'Campus Security', null],
+  ['dispensary', 'DISPENSARY', 'Medical Officer on duty', 'NITW Dispensary', null],
+  ['emergency', 'HELPLINES', 'Emergency (police, fire, medical)', 'National Emergency Number', '112'],
+  ['ambulance', 'HELPLINES', 'Ambulance', 'State Ambulance Service', '108'],
+  ['anti-ragging', 'HELPLINES', 'Anti-ragging helpline', 'UGC Anti-Ragging', '1800-180-5522'],
+];
+
 const SEVERITY_BY_TIER: Record<number, Severity> = { 1: 'low', 2: 'medium', 3: 'high', 4: 'high' };
 const slug = (text: string) => text.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
@@ -50,6 +59,14 @@ export async function seedEscalationContacts(db: D1Database): Promise<number> {
       )
       .bind(`seed:${key}`, e.zone, e.category, e.tier, e.role, e.office, `placeholder.${slug(`${e.role}-${e.zone ?? e.category ?? 'campus'}`)}@nitw.ac.in`, sla.ack, sla.resolve);
   });
-  const results = await db.batch(statements);
+  const services = SERVICES.map(([key, department, role, office, phone]) =>
+    db
+      .prepare(
+        `INSERT OR IGNORE INTO escalation_contacts (id, tier, role_title, office_name, phone, sla_ack_hours, sla_resolve_hours, department, active)
+           VALUES (?, 0, ?, ?, ?, 1, 24, ?, 1)`,
+      )
+      .bind(`service:${key}`, role, office, phone, department),
+  );
+  const results = await db.batch([...statements, ...services]);
   return results.reduce((n, r) => n + r.meta.changes, 0);
 }

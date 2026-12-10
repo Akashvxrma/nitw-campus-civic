@@ -45,7 +45,7 @@ export const statusChangeSchema = z.strictObject({
   afterMedia: z.array(mediaRef).max(MAX_PHOTOS).default([]),
   /** FR-15 diagnostic reference (ticket, meter reading) for note-proof categories. */
   resolutionRef: z.string().trim().max(120).optional(),
-  /** FR-15 edge case: MODERATOR_ADMIN only; resolves without a photo and flags "Pending photo proof". */
+  /** FR-15 edge case: two distinct MODERATOR_ADMINs; the first call requests, the second resolves as "Pending photo proof". */
   emergencyOverride: z.boolean().default(false),
 });
 
@@ -88,6 +88,7 @@ export type ViewerState = {
   hasVoted: boolean;
   canManage: boolean;
   allowedNext: IssueStatus[];
+  hasFlagged: boolean;
 };
 
 export type IssueDetail = {
@@ -127,6 +128,8 @@ export type IssueDetail = {
   acknowledgedAt: number | null;
   resolvedAt: number | null;
   mergedIntoPublicId: string | null;
+  /** 'flagged' hides the media behind a click-to-reveal warning (FR-27). */
+  moderationState: 'published' | 'flagged' | 'rejected';
   evidence: EvidenceItem[];
   reports: ReportItem[];
   history: HistoryItem[];
@@ -150,7 +153,13 @@ export type DuplicateCandidate = {
 };
 
 export type ObserveResult = { observationCount: number };
-export type StatusChangeResult = { status: IssueStatus; resolutionCycle: number; pendingPhotoProof: boolean };
+export type StatusChangeResult = {
+  status: IssueStatus;
+  resolutionCycle: number;
+  pendingPhotoProof: boolean;
+  /** True: the emergency override was recorded and a second moderator must approve it; nothing else changed. */
+  overrideRequested: boolean;
+};
 export type VerifyResult = {
   status: IssueStatus;
   verifiedCount: number;

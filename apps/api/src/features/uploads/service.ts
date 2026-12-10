@@ -7,6 +7,7 @@ import type { Config } from '../../shared/config';
 import { uploadOwnerTag } from '../../shared/escrow';
 import { mediaUrl } from '../../shared/media-url';
 import { sniffMediaType } from './inspect';
+import { isTakenDown } from './repository';
 import { parseRange, type ByteRange } from './range';
 import { scrubMetadata } from './scrub';
 import { signUploadToken, UPLOAD_TTL_S, verifyUploadToken } from './token';
@@ -45,7 +46,8 @@ export type EvidenceRead =
 
 /** A Range header costs one extra HEAD so the range can be checked against the real size first. */
 export async function readEvidence(config: Config, key: string, rangeHeader: string | undefined): Promise<EvidenceRead> {
-  if (!STORAGE_KEY_PATTERN.test(key)) throw new NotFoundError('Evidence not found');
+  // A rejected (moderated-out) report takes its media with it, signed link or not.
+  if (!STORAGE_KEY_PATTERN.test(key) || (await isTakenDown(config.DB, key))) throw new NotFoundError('Evidence not found');
   let range: ByteRange | null = null;
   if (rangeHeader) {
     const head = await config.MEDIA_BUCKET.head(key);

@@ -42,6 +42,7 @@ beforeAll(async () => {
   await orm.insert(issues).values(issue(3, { status: 'Resolved' }));
   await orm.insert(issues).values(issue(4, { status: 'Archived' }));
   await orm.insert(issues).values(issue(5, { moderationState: 'flagged' }));
+  await orm.insert(issues).values(issue(6, { moderationState: 'rejected' }));
 });
 afterAll(() => test.dispose());
 
@@ -97,18 +98,18 @@ describe('POST /api/spatial/resolve', () => {
 });
 
 describe('GET /api/issues/map', () => {
-  it('returns published, unarchived issues as GeoJSON without private columns', async () => {
+  it('returns unarchived, unrejected issues (flagged ones stay listed) as GeoJSON without private columns', async () => {
     const { status, body } = await get('/api/issues/map');
     expect(status).toBe(200);
     expect(body.type).toBe('FeatureCollection');
-    expect(await ids('')).toEqual(['1', '2', '3']);
-    expect(body.counts).toEqual({ total: 3, active: 2, active_by_zone: { MHOST: 1, UTIL: 1 } });
+    expect(await ids('')).toEqual(['1', '2', '3', '5']);
+    expect(body.counts).toEqual({ total: 4, active: 3, active_by_zone: { MHOST: 2, UTIL: 1 } });
     expect(JSON.stringify(body)).not.toMatch(/secret-hmac|private text|reporter|creator/);
   });
 
   it.each([
     ['?zone=UTIL', ['2']],
-    ['?category=WATER_SUPPLY', ['1', '3']],
+    ['?category=WATER_SUPPLY', ['1', '3', '5']],
     ['?status=In%20progress', ['2']],
     ['?status=Archived', ['4']],
     ['?severity=high', ['2']],

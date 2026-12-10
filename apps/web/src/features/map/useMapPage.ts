@@ -9,7 +9,8 @@ import { onCampus, useRoute } from './useRoute';
 
 /** Everything the two layouts share: filters, what is selected, and where we are heading. */
 export function useMapPage(campus: Campus | undefined, deepLink: MapSearch = {}) {
-  const [filters, setFilters] = useState<Filters>({});
+  // /map?zone=&category= is the drill-down from /pulse and the zone profiles.
+  const [filters, setFilters] = useState<Filters>(() => ({ zone: deepLink.zone, category: deepLink.category }));
   const [mode, setMode] = useState<ViewMode>('markers');
   const [selection, setSelection] = useState<Selection>(null);
   const [focus, setFocus] = useState<Position | null>(null);

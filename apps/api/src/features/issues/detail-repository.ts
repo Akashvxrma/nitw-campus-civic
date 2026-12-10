@@ -1,7 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import { and, asc, eq, sql } from 'drizzle-orm';
+import { and, asc, eq, inArray, or, sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
-import { evidenceMedia, issueReports, issues, spatialAssets, statusHistory, verifications } from '../../shared/db/schema';
+import { evidenceMedia, issueFlags, issueReports, issues, spatialAssets, statusHistory, verifications } from '../../shared/db/schema';
 
 const assetColumns = {
   osmAnchor: spatialAssets.osmAnchor,
@@ -58,9 +58,24 @@ export function findHistory(db: D1Database, issueId: string) {
     .orderBy(asc(statusHistory.createdAt), sql`rowid`);
 }
 
-export async function hasCorroborated(db: D1Database, issueId: string, voterHmac: string) {
+export function findMergedSourceIds(db: D1Database, issueId: string) {
+  return drizzle(db).select({ id: issues.id }).from(issues).where(eq(issues.mergedIntoIssueId, issueId));
+}
+
+/** By any of the caller's voter pseudonyms (one per merged-in issue), or by name. */
+export async function findCorroboration(db: D1Database, issueId: string, userId: string, voterHmacs: string[]) {
   const rows = await drizzle(db).select({ id: issueReports.id }).from(issueReports)
-    .where(and(eq(issueReports.issueId, issueId), eq(issueReports.reporterHmac, voterHmac))).limit(1);
+    .where(and(
+      eq(issueReports.issueId, issueId),
+      inArray(issueReports.kind, ['initial_report', 'observation']),
+      or(inArray(issueReports.reporterHmac, voterHmacs), eq(issueReports.authorUserId, userId)),
+    )).limit(1);
+  return rows.length > 0;
+}
+
+export async function hasFlagged(db: D1Database, issueId: string, flagHmac: string) {
+  const rows = await drizzle(db).select({ id: issueFlags.id }).from(issueFlags)
+    .where(and(eq(issueFlags.issueId, issueId), eq(issueFlags.reporterHmac, flagHmac))).limit(1);
   return rows.length > 0;
 }
 

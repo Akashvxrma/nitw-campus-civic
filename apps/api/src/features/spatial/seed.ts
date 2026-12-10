@@ -1,6 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { campusData } from '@nitw/shared/campus';
 import { CAMP_ZONE, centroid, describeAssets, type Geometry, type Position } from '@nitw/shared/spatial';
+import { listOverrides } from '../admin-spatial/repository';
 import { upsertSpatial } from './seed-repository';
 
 function bboxOf(geometry: Geometry): [number, number, number, number] {
@@ -47,6 +48,12 @@ export async function seedSpatial(db: D1Database, sourceSha: string) {
     centroidLat: a.centroid[1],
     lastSyncedSha: sourceSha,
   }));
-  await upsertSpatial(db, zones, assets);
+  // Local names saved from /admin/spatial win over the bundled ones, so a re-seed keeps them.
+  const local = new Map((await listOverrides(db)).map((o) => [o.osmAnchor, o]));
+  const merged = assets.map((a) => {
+    const mine = local.get(a.osmAnchor);
+    return mine ? { ...a, overrideName: mine.name ?? a.overrideName, aliases: [...new Set([...(a.aliases ?? []), ...mine.aliases])] } : a;
+  });
+  await upsertSpatial(db, zones, merged);
   return { zones: zones.length, assets: assets.length };
 }

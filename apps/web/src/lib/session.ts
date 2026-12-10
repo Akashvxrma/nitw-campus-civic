@@ -2,6 +2,7 @@
 // The httpOnly refresh cookie (Path=/api/auth) restores it after a reload.
 import type { SessionResponse, SessionUser } from '@nitw/shared';
 import { useSyncExternalStore } from 'react';
+import { clearWatchlist } from './watchlist';
 
 type State = { token: string | null; user: SessionUser | null; ready: boolean; authRequired: boolean };
 
@@ -37,6 +38,8 @@ export function createAuthFetch(baseUrl: string, fetchImpl: Fetch = (...args) =>
       .then(async (res) => {
         // 200 = new session; 204 = no session cookie; 401 = dead token.
         const ok = res.status === 200;
+        // The server says there is no session any more (expired, revoked, suspended). A 5xx or a lost network says nothing.
+        if ([204, 401, 403].includes(res.status)) clearWatchlist();
         setSession(ok ? ((await res.json()) as SessionResponse) : null);
         return ok;
       })

@@ -14,7 +14,7 @@ export async function findLadder(db: D1Database, zoneCode: string, category: str
   const { results } = await db
     .prepare(
       `SELECT id, tier, role_title, office_name, officer_name, email, phone, whatsapp_enabled, verified_at FROM escalation_contacts
-       WHERE active = 1 AND (zone_code = ?1 OR zone_code IS NULL) AND (category = ?2 OR category IS NULL)
+       WHERE active = 1 AND tier >= 1 AND (zone_code = ?1 OR zone_code IS NULL) AND (category = ?2 OR category IS NULL)
        ORDER BY tier, (category IS NOT NULL) DESC, (zone_code IS NOT NULL) DESC, id`,
     )
     .bind(zoneCode, category)

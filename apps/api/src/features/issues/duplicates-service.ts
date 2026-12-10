@@ -57,7 +57,7 @@ export async function findDuplicates(config: Config, query: DuplicatesQuery, now
       distanceM: indoor ? null : Math.round(distance),
       floorMatch: indoor ? (sameFloor ? ('same_floor' as const) : ('floor_unknown' as const)) : null,
       observationCount: row.observationCount, createdAt: row.createdAt.getTime(),
-      thumbnailUrl: row.primaryImageKey ? await mediaUrl(config, row.primaryImageKey) : null,
+      thumbnailUrl: row.primaryImageKey && row.moderationState === 'published' ? await mediaUrl(config, row.primaryImageKey) : null,
     })),
   );
   return { candidates };

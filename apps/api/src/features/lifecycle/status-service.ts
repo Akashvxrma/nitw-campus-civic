@@ -12,11 +12,12 @@ import { loadIssue } from '../issues/detail-service';
 import { checkEvidence, type CheckedFile } from '../issues/evidence';
 import { deliverPending } from '../notifications/delivery';
 import { reopenAlerts, statusAlerts } from './alerts';
-import { applyTransition, type TransitionKind } from './repository';
+import { findOverride, requestOverride } from './override-repository';
+import { applyTransition, type Approval, type TransitionKind } from './repository';
 
 const field = (path: string, message: string) => [{ path, message }];
 
-/** Which proof a resolution has, or a 422 naming what is missing. Admin override needs a note and flags the issue. */
+/** Which proof a resolution has, or a 422 naming what is missing. An override needs a note, flags the issue and takes two moderators. */
 function resolutionProof(category: Category, input: StatusChangeInput, user: AuthUser, photos: CheckedFile[]) {
   const noted = input.note.length >= RESOLUTION_NOTE_MIN;
   const noteProof = NOTE_PROOF_CATEGORIES.includes(category);
@@ -50,17 +51,29 @@ export async function changeStatus(config: Config, user: AuthUser, publicId: str
     note: text, actor_role: user.role, actor_label: label, created_at: now, ...overrides,
   });
 
+  const unchanged: StatusChangeResult = { status: from, resolutionCycle: issue.resolutionCycle, pendingPhotoProof: false, overrideRequested: false };
   let change: TransitionKind = { kind: 'plain', to };
   let historyNote = note || null;
   const reopen = to === 'Reopened' ? await reopenAlerts(config, issue, now) : null;
   if (to === 'Resolved') {
     const photos = await checkEvidence(config, user.id, input.afterMedia, 'AFTER', { photosOnly: true });
     const { pendingPhotoProof } = resolutionProof(issue.category, input, user, photos);
+    let override: Approval | undefined;
+    if (pendingPhotoProof) {
+      const pending = await findOverride(config.DB, issue.id, issue.resolutionCycle);
+      if (!pending) {
+        const requested = history('MODERATED', 'Emergency override requested: a second moderator must approve', { from_status: null, to_status: null });
+        await requestOverride(config.DB, { id: crypto.randomUUID(), cycle: issue.resolutionCycle, userId: user.id, note }, from, requested);
+        return { ...unchanged, overrideRequested: true };
+      }
+      if (pending.requestedBy === user.id) throw new ConflictError('A second moderator must approve your override request');
+      override = { id: pending.id, approverId: user.id };
+      historyNote = `Pending photo proof (override requested by ${pending.requesterName}, approved by ${label}). ${note}`;
+    }
     const reportId = crypto.randomUUID();
     const body = [note, input.resolutionRef && `Ref: ${input.resolutionRef}`].filter(Boolean).join('\n') || null;
-    if (pendingPhotoProof) historyNote = `Pending photo proof (moderator override). ${note}`;
     change = {
-      kind: 'resolve', resolverId: user.id, pendingPhotoProof,
+      kind: 'resolve', resolverId: user.id, pendingPhotoProof, override,
       report: { id: reportId, issue_id: issue.id, author_user_id: user.id, is_pseudonymous: false, author_label: label, kind: 'resolution_note', body, severity_vote: null, reporter_hmac: null, created_at: now },
       evidence: photos.map((f) => ({
         id: crypto.randomUUID(), issue_id: issue.id, report_id: reportId, storage_key: f.storageKey, public_url: evidencePath(f.storageKey), media_type: f.mediaType,
@@ -82,5 +95,5 @@ export async function changeStatus(config: Config, user: AuthUser, publicId: str
   await reopen?.send();
   await deliverPending(config);
   const after = await loadIssue(config, publicId, user);
-  return { status: after.issue.status, resolutionCycle: after.issue.resolutionCycle, pendingPhotoProof: after.issue.pendingPhotoProof };
+  return { status: after.issue.status, resolutionCycle: after.issue.resolutionCycle, pendingPhotoProof: after.issue.pendingPhotoProof, overrideRequested: false };
 }

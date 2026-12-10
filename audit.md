@@ -1,4 +1,4 @@
-# Audit: Phase A re-audit of Parts 0 to 3, and Parts 4 and 5 review
+# Audit: Phase A re-audit of Parts 0 to 3, and Parts 4 to 6 review
 
 Date: 2026-12-10. Scope: `apps/api`, `apps/web`, `packages/shared` at commit 691fc43 plus the Part 4 working tree.
 Method: code reading of auth, escrow, issues, uploads and map modules; targeted tests for every fix
@@ -39,23 +39,40 @@ access-control break), Medium (security hardening or a broken requirement), Low 
 |---|---|---|
 | R1 | Timing correlation by a database-level attacker: rate-limit rows use a stable keyed quota pseudonym, and a pseudonymous dispute note shares a millisecond with its `verifications` row (which holds `user_id`, as FR-16 specifies). | No direct identifier leaks. Options: drop `verifications.user_id` for a per-cycle voter HMAC (spec change), or coarsen timestamps. |
 | R2 | Signed media links are bearer capabilities for ≤15 min (+60 s skew). | Short TTL, private caching, never logged by the API. |
-| R3 | FR-15 says *dual*-moderator emergency override; implemented as a single MODERATOR_ADMIN, as Part 4 specified. It still needs a note and flags "Pending photo proof". | Second approval needs an approvals flow (Part 6). |
+| R3 | **Closed in Part 6.** An emergency override takes two distinct MODERATOR_ADMINs: the first `PATCH …/status` records a request (202), a different one resolves. Self-approval is 409, and a CHECK constraint refuses it in the database. | `lifecycle.test.ts` "two different moderators". |
 | R4 | **Closed in Part 5.** Auto and staff reopens write `escalation_logs` (Tier 2, Tier 3 from the third reopen) and notify resolvers and watchers in the same guarded batch. | `sla-sweep.test.ts` "reopen alerts". |
 | R5 | **Closed in Part 5.** `priorityScore` = severity weight (low 10, medium 20, high 40) + log2(observations) + whole hours overdue; the weights are our choice, the spec gives none. | `sla.test.ts`, `triage.test.ts` "priority". |
-| R6 | FR-13 merge endpoint not built (plan places it in Part 6); `/i/:id` already shows the "Merged into" banner from `merged_into_issue_id`. | Part 6. |
+| R6 | **Closed in Part 6** for moderators: `POST /api/admin/issues/merge`. FR-13 also lets scoped resolvers merge "subject to review"; that path is not built. | `merge.test.ts`. |
 | R7 | Location QR pre-fills `/report` (anchor, floor, room) but does not lock the pin, and opens at the Photo step. The server re-resolves every point, so this is UX, not integrity. | Lock in a later UX pass. |
 | R8 | `email_hash` and signed links depend on `ESCROW_ENCRYPTION_KEY`; rotating it re-keys every lookup. The legacy upgrade runs one indexed UPDATE per sign-in. | Document rotation; remove the upgrade once no SHA-256 rows remain. |
 | R9 | Pre-0004 pseudonymous reports have `reporter_hmac` NULL (the key is not available to SQL). | Creator self-corroboration is still blocked via `issues.creator_user_id` / `issues.reporter_hmac`. |
 | R10 | `maplibre-gl` chunk (973 kB) exceeds Vite's 500 kB warning; pre-existing and lazy. | Acceptable; it loads only on map routes. |
 | R11 | Untested on real devices: iOS Safari playback, jsQR fallback in browsers without `BarcodeDetector`. | Range semantics are HTTP-tested; jsQR is lazy-loaded. |
 | R12 | **No email or push is sent.** The sender is a log stub, and `users` keeps only a keyed email hash, so there is no address to send to. Instant and Daily digest differ only in stub output; the in-app inbox is complete. | Decide how to collect opt-in addresses (encrypted column or provider-side), then implement `NotificationSender`. |
-| R13 | All 32 escalation contacts are placeholders (`verified_at` NULL); the UI says so and offers no mail link. The SLA hours still await SRS 9.3 sign-off. | Load real offices before any deploy. `pnpm db:seed` writes only to local D1. |
+| R13 | **Tool built in Part 6; data still open.** `/admin/spatial` edits a contact and stamps `verified_at`, but all escalation contacts are still placeholders until someone enters real ones (0 verified locally). Contact SLA hours are shown only; deadlines still come from `slaHours`. | Enter real offices and get SRS 9.3 sign-off before any deploy. |
 | R14 | Outbound delivery is at-most-once: a row is claimed before sending, so a Worker killed mid-send drops that copy. It also runs inside the request. | Move to Queues or `waitUntil` with the real provider. |
 | R15 | The sweep handles 200 issues per run, several queries each. D1 caps queries per invocation (much lower on the free plan), so a large backlog could fail a run part-way; later runs resume safely. | Check the plan limit before deploy; lower `MAX_PER_RUN` or batch contact lookups. |
-| R16 | The anonymous watchlist is cleared on sign-out but not when a session merely expires, so a shared browser can still show it. | Shown only under "This device", with a Remove action. |
+| R16 | **Closed in Part 6.** A refresh answered with 204, 401 or 403 clears the anonymous watchlist; a 5xx or a network failure does not. | `session.test.ts`; Part 6 smoke. |
 | R17 | A transfer rewrites `zone_code`, so zone counts follow the new owner while the pin stays put; the public ID keeps the old zone code, and the SLA window is not recalculated for the new category. | As specified (public ID and clock preserved). |
 | R18 | There is no separate watch toggle: watchers are the named reporter and named "I saw it too" users. | Add an opt-out if users ask. |
 | R19 | FR-24 also lists acknowledgement targets (2 h / 6 h / 24 h). They are defined in `slaHours` and stored on contacts, but nothing shows or escalates a missed acknowledgement; only the resolve deadline drives the tiers. | Add an ack-breach rule if the institute wants one. |
+| R20 | A merge cannot count every person once. `issue_reports.reporter_hmac` is per issue (A1b), so an anonymous *observer* of both issues is counted twice. Matching a named user to an anonymous reporter is deliberately not done either: the drop in the count would identify them. Named duplicates, and one anonymous *reporter* of both issues, are counted once. | FR-13 asks for unique votes. Closing the gap needs a cross-issue pseudonym, which would undo A1b. New votes after a merge are still refused. |
+| R21 | Moderators cannot suspend the author of an anonymous report: the console never opens identity escrow, which `decryptIdentity` reserves for dual-custody unmasking. | **Needs a decision.** A blind suspension (server decrypts, moderator learns nothing) is possible if the institute allows it. |
+| R22 | A suspension covers the issue's named author only (not an abusive observer), lasts at most 30 days and has no lift button. As before Part 6, a suspended account also cannot sign in or refresh, so it loses signed-in reads within 15 minutes. | Add a lift action and observer targeting if moderators need them. |
+| R23 | Three colluding accounts can hide any report's media until review. Title and description stay visible, so a flag cannot bury a complaint. | By design (FR-27). Flags are rate-limited; moderator decisions are logged. |
+| R24 | FR-28 is partial: the console shows a SHA-256 of the seeded map files, not the upstream git commit; there is no zone-boundary editor or room-name suggestion queue; retired OSM ids are listed but not re-anchored. Local names appear on profiles, issues, reports and server search, not on map labels. | Add if the institute wants in-app boundary editing. |
+| R25 | `/api/pulse`, `/api/zones` and the topic summaries read every counted issue on each request, with no cache or rate limit (CSV export is limited per IP). | Fine at campus scale; add a short cache before heavy public traffic. |
+| R26 | Report topics are our reading of the spec: dark spots = all `ELECTRICAL_LIGHTING`; hostel sanitation = washrooms and garbage in MHOST, OHOSP, LHOST. Statistics leave out issues archived without ever being resolved. | Change `REPORT_TOPICS` or `counted` if the institute reads them differently. |
+
+## Part 6 security properties (by construction and tested)
+
+- Flags and contact reports store no user id: each has its own per-target pseudonym, unrelated to the voter pseudonym. The queue returns reasons and notes only.
+- Every `/api/admin/*` route needs a signed-in MODERATOR_ADMIN. Writes by a suspended account are 403 from the database, not from the token.
+- Flag-to-hide, restore, reject, merge and override approval are guarded D1 batches; a lost race writes nothing. `moderation_actions` is append-only by trigger and never records who was suspended.
+- Merge refuses a merged source or target (so no loops), archived targets, unreviewed flagged sources and unconfirmed cross-zone pairs.
+- Rejected issues 404 for the public and their media stops being served (cached copies expire within an hour).
+- The CSV has the 14 specified columns only, with no ids of people, titles, descriptions or room labels; text cells starting `= + - @`, tab or CR are neutralised.
+- Changed behaviour: flagged issues now stay on the map and in duplicate checks (previously excluded); only rejected and merged ones are hidden.
 
 ## Part 5 security properties (by construction and tested)
 

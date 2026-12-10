@@ -27,6 +27,13 @@ export class ApiError extends Error {
 export const userMessage = (error: unknown) =>
   error instanceof ApiError ? (error.detail ?? error.message) : error instanceof Error ? error.message : 'Something went wrong.';
 
+/** For queries and mutations: the typed body, or the ApiError. */
+export async function unwrap<T>(request: Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>): Promise<T> {
+  const res = await request;
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()) as T;
+}
+
 export async function toApiError(res: { status: number; json: () => Promise<unknown> }): Promise<ApiError> {
   // A proxy or crash can return a non-JSON body; the status alone still maps to a message.
   const body = await res.json().catch(() => null);

@@ -25,6 +25,9 @@ export function AppShell() {
     if (pathname !== '/auth') void navigate({ to: '/auth', search: { redirect: href } });
   }, [authRequired, pathname, href, navigate]);
 
+  const queuedBadge = queued > 0 && <span className="queue-badge" aria-label={`${queued} queued offline`}>{queued}</span>;
+  const unreadBadge = unread > 0 && <span className="queue-badge" aria-label={`${unread} unread notifications`}>{unread > 99 ? '99+' : unread}</span>;
+
   const onSignOut = () => {
     void signOut().finally(() => void invalidateUserData(queryClient));
   };
@@ -32,29 +35,18 @@ export function AppShell() {
   return (
     <div className="app">
       <header className="top">
-        <h1>NITW Civic Grid</h1>
+        <h1><Link to="/">NITW Civic Grid</Link></h1>
+        {/* Desktop shows everything; on phones the links marked "wide" move to the bottom tab bar. */}
         <nav aria-label="Primary">
-          <Link to="/report">
-            Report
-            {queued > 0 && (
-              <span className="queue-badge" aria-label={`${queued} queued offline`}>
-                {queued}
-              </span>
-            )}
-          </Link>
-          <Link to="/map">Map</Link>
+          <Link to="/map" className="wide">Map</Link>
+          <Link to="/pulse" className="wide">Pulse</Link>
+          <Link to="/report" className="wide">Report{queuedBadge}</Link>
+          <Link to="/zones">Zones</Link>
+          <Link to="/directory" className="wide">Directory</Link>
+          <Link to="/my-reports" className="wide">My reports{unreadBadge}</Link>
           {staff && <Link to="/triage">Triage</Link>}
-          <Link to="/my-reports">
-            <span className="nav-wide">My reports</span>
-            <span className="nav-narrow">Mine</span>
-            {unread > 0 && (
-              <span className="queue-badge" aria-label={`${unread} unread notifications`}>
-                {unread > 99 ? '99+' : unread}
-              </span>
-            )}
-          </Link>
+          {user?.role === 'MODERATOR_ADMIN' && <Link to="/admin">Admin</Link>}
           <Link to="/scan">Scan</Link>
-          <Link to="/">Status</Link>
         </nav>
         {user ? (
           <div className="session">
@@ -79,6 +71,13 @@ export function AppShell() {
       <main>
         <Outlet />
       </main>
+      <nav className="tabbar" aria-label="Tabs">
+        <Link to="/map">Map</Link>
+        <Link to="/pulse">Pulse</Link>
+        <Link to="/report" className="tab-report">Report{queuedBadge}</Link>
+        <Link to="/directory">Directory</Link>
+        <Link to="/my-reports">Mine{unreadBadge}</Link>
+      </nav>
     </div>
   );
 }

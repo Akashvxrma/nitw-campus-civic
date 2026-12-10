@@ -89,7 +89,7 @@ describe('the AFTER-photo gate (FR-15)', () => {
     expect((await patchStatus(env, resolver.token, id, { to: 'Resolved', afterMedia: [{ storageKey: before.storageKey }] })).status).toBe(422);
     const res = await patchStatus(env, resolver.token, id, { to: 'Resolved', note: NOTE, afterMedia: await afterPhoto() });
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ status: 'Resolved', resolutionCycle: 1, pendingPhotoProof: false });
+    expect(await res.json()).toEqual({ status: 'Resolved', resolutionCycle: 1, pendingPhotoProof: false, overrideRequested: false });
 
     const issue = (await issueRow(test.db, id))!;
     expect(issue.resolved_by_user_id).toBe(resolver.id);
@@ -112,14 +112,24 @@ describe('the AFTER-photo gate (FR-15)', () => {
     expect(note!.body).toContain('Ref: PWD-4471');
   });
 
-  it('allows only a moderator emergency override, flagged Pending photo proof', async () => {
+  it('needs two different moderators for an emergency override (audit R3), flagged Pending photo proof', async () => {
+    const second = await makeUser(env, 'MODERATOR_ADMIN');
     const id = await electrical('Fixed after dark');
     await patchStatus(env, admin.token, id, { to: 'In progress' });
-    expect((await patchStatus(env, resolver.token, id, { to: 'Resolved', note: NOTE, emergencyOverride: true })).status).toBe(403);
-    const res = await patchStatus(env, admin.token, id, { to: 'Resolved', note: NOTE, emergencyOverride: true });
-    expect(res.status).toBe(200);
-    expect((await issueRow(test.db, id))!.pending_photo_proof).toBe(1);
-    expect((await history(id)).results.at(-1)!.note).toMatch(/^Pending photo proof/);
+    const override = { to: 'Resolved', note: NOTE, emergencyOverride: true };
+    expect((await patchStatus(env, resolver.token, id, override)).status).toBe(403);
+
+    const requested = await patchStatus(env, admin.token, id, override);
+    expect(requested.status).toBe(202);
+    expect(await requested.json()).toMatchObject({ status: 'In progress', overrideRequested: true });
+    expect((await issueRow(test.db, id))!.status).toBe('In progress');
+    // The requester can neither approve through the API nor in the database.
+    expect((await patchStatus(env, admin.token, id, override)).status).toBe(409);
+    await expect(test.db.prepare('UPDATE emergency_overrides SET approved_by = requested_by').run()).rejects.toThrow(/CHECK/);
+
+    expect((await patchStatus(env, second.token, id, override)).status).toBe(200);
+    expect(await issueRow(test.db, id)).toMatchObject({ status: 'Resolved', pending_photo_proof: 1 });
+    expect((await history(id)).results.at(-1)!.note).toMatch(/^Pending photo proof \(override requested by .+, approved by .+\)/);
   });
 });
 

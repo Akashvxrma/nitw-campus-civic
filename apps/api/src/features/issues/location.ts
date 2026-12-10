@@ -2,7 +2,7 @@
 import { ValidationError, type CreateIssueInput } from '@nitw/shared';
 import { resolvePoint } from '../spatial/service';
 
-export function resolveReportLocation({ point, floorLevel, roomLabel, landmarkNote }: CreateIssueInput) {
+export function resolveReportLocation({ point, floorLevel, roomLabel, landmarkNote, category }: CreateIssueInput) {
   const spot = resolvePoint(point);
   if (!spot.inside_campus || !spot.zone_code || !spot.snap_type) {
     throw new ValidationError('That location is outside the NITW campus boundary', [{ path: 'point', message: 'Outside campus' }]);
@@ -16,5 +16,7 @@ export function resolveReportLocation({ point, floorLevel, roomLabel, landmarkNo
   }
   // No landmark column exists; it shares the free-text location label.
   const label = [roomLabel, landmarkNote && `Near ${landmarkNote}`].filter(Boolean).join(' · ');
-  return { zoneCode: spot.zone_code, osmAnchor: spot.osm_anchor, snapType: spot.snap_type, floorLevel, roomLabel: label || null };
+  // FR-22: a hazard at a decommissioned building goes to the Estate Office zone.
+  const zoneCode = spot.is_abandoned && category === 'SAFETY_HAZARD' ? ('UTIL' as const) : spot.zone_code;
+  return { zoneCode, osmAnchor: spot.osm_anchor, snapType: spot.snap_type, floorLevel, roomLabel: label || null };
 }

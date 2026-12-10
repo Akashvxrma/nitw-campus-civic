@@ -9,7 +9,9 @@ packages/shared/
                        lifecycle (TRANSITIONS, ARCHIVE_REASONS, NOTE_PROOF_CATEGORIES, relatedCategories, DEDUPE, VERIFY,
                        OBSERVE_LIMIT, progressStage), issue-detail-schemas (duplicates/observe/status/verify Zod,
                        IssueDetail, DuplicateCandidate, issueParamSchema), sla (FR-24 schedule, slaProgress,
-                       priorityScore, 14-day pause cap), triage-schemas (Part 5 bodies and response types)
+                       priorityScore, 14-day pause cap), triage-schemas (Part 5 bodies and response types),
+                       moderation-schemas (flags, moderate, merge, contacts, spatial overrides),
+                       insight-schemas (REPORT_TOPICS, CSV_COLUMNS, MIN_SAMPLE, profile/directory types, anchorSlug)
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
                        campus.ts = vendor data + overlays wired up (import @nitw/shared/campus)
@@ -33,7 +35,8 @@ apps/api/
   src/features/observations/ POST /api/issues/:publicId/observe (FR-12; 30/h, Turnstile, guarded batch)
   src/features/lifecycle/ PATCH /api/issues/:publicId/status (status-service: FR-14 matrix, FR-15 AFTER gate),
                        POST /api/issues/:publicId/verify (verify-service: FR-16 votes, Verified, auto-reopen),
-                       repository (guarded batches, REOPEN_SET), alerts (status notices, reopen escalation)
+                       repository (guarded batches, REOPEN_SET), override-repository (two-moderator emergency override),
+                       alerts (status notices, reopen escalation)
   src/features/sla/    POST /api/issues/:publicId/escalate (USER_TAP log), sweep (100% -> Tier 2, 150% -> Tier 3),
                        scheduled (cron; 02:30 UTC also sends daily digests), contacts-seed (placeholder matrix)
   src/features/triage/ GET /api/triage, POST /api/triage/bulk-acknowledge, PATCH /api/triage/:publicId/{ticket,reassign}
@@ -42,12 +45,22 @@ apps/api/
                        delivery (claim, batch > 50 observations, digest), sender (interface + log stub)
   src/features/uploads/ POST /api/uploads/presign (AFTER: resolvers only), PUT /api/uploads/object,
                        GET /api/public/evidence/:key (Range 206/416, ?exp&sig links); range, inspect, scrub, token
+  src/features/moderation/ POST /api/issues/:publicId/flag (3 distinct -> media hidden), GET /api/admin/moderation,
+                       POST /api/admin/issues/:publicId/moderate (restore | reject | suspend named author)
+  src/features/merge/  POST /api/admin/issues/merge (FR-13: one guarded batch; reports and media move, chains stay flat)
+  src/features/pulse/  GET /api/pulse (KPIs, 12-week series, zone leaderboard)
+  src/features/reports/ GET /api/reports/:topic and /export.csv (keyset-streamed, formula-guarded)
+  src/features/zones/  GET /api/zones, /api/zones/:zoneId, /api/blocks/:anchorId (`way-123` slug)
+  src/features/directory/ GET /api/directory, POST /api/directory/:contactId/flag
+  src/features/admin-spatial/ GET /api/admin/spatial/status, PATCH /api/admin/spatial/overrides, PATCH /api/admin/contacts/:contactId
+  src/shared/metrics.ts scorecard, weeklySeries (IST weeks); db/metric-rows.ts `counted` (what statistics include); csv.ts
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
   src/shared/rate-limit.ts D1 sliding window (consume, rateLimit); turnstile.ts (siteverify)
   src/shared/auth.ts   access JWT (HS256, 15 min), optionalAuth, requireAuth, requireRole,
-                       requireResolverScope + pure inResolverScope
+                       requireResolverScope + pure inResolverScope; requireAuth also refuses writes while suspended
   src/shared/escrow.ts HKDF subkeys: reporter_hmac, identity escrow (AES-256-GCM), scopedPseudonym (quota),
+                       issueFlagHmac, contactFlagHmac,
                        issueVoterHmac (per issue), uploadOwnerTag (per object), emailHash (keyed), toPublicIssue
   src/shared/media-url.ts signed evidence links (15 min, HKDF media-url subkey), mediaUrl (plain when public)
   src/shared/issue-policy.ts pure rules: isCreator, isAssignee, canManage, allowedNext, observeDenial, verifyDenial
@@ -55,7 +68,7 @@ apps/api/
   src/shared/db/notify.ts  notification fan-out (WATCHERS, RESOLVERS) and escalation_logs statements
   src/shared/db/contacts.ts escalation ladder lookup; sla-sql.ts releasePause; ../sla-view.ts row -> SlaProgress
   src/shared/db/       schema.ts -> core.ts + support.ts + auth.ts (auth_sessions),
-                       rate-limit.ts (rate_limit_hits), columns.ts
+                       rate-limit.ts (rate_limit_hits), moderation.ts (Part 6 tables), columns.ts
   src/test/            d1.ts (in-memory D1), env.ts (test secrets), auth-helpers (local Google
                        signer, stubbed fetch), r2.ts (in-memory R2 with ranges), report-helpers, lifecycle-helpers
                        (makeUser, fileIssue, insertIssueRow), part5-helpers; suites: see testing.md
@@ -64,7 +77,9 @@ apps/api/
                        0004 issue_reports (nullable author + CHECK, reporter_hmac unique), 0005 lifecycle columns
                        (resolution_cycle, resolved_by_user_id, verified_at, chronic_reopen, pending_photo_proof,
                        archive_reason), 0006 issues(category, latitude) index, 0007 SLA window and pause columns,
-                       users.notification_frequency, notifications.dispatched_at, SLA backfill
+                       users.notification_frequency, notifications.dispatched_at, SLA backfill, 0008 issue_flags,
+                       emergency_overrides, contact_reports, spatial_overrides, moderation_actions (append-only),
+                       escalation_contacts.department (tier 0 = directory only), evidence storage-key index
   wrangler.jsonc       cron */15, D1 binding DB, R2 binding MEDIA_BUCKET, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
   .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY)
 
@@ -95,6 +110,11 @@ apps/web/
   src/features/triage/ "/triage" (lazy, staff only): TriagePage, TriageCard, CardForms, queries
   src/features/my-reports/ "/my-reports" (lazy): MyReportsPage (Reported, Watching, This device,
                        Notifications), Inbox, IssueList, DeviceTab, queries (useInbox drives the badge)
+  src/features/pulse/  "/pulse" (lazy): PulsePage, charts (Recharts, only in this chunk)
+  src/features/reports/ "/reports", "/reports/$topic" (lazy): bars by zone/building, CSV download
+  src/features/zones/  "/zones", "/zones/$zoneId", "/blocks/$anchorId" (lazy)
+  src/features/directory/ "/directory" (lazy): instant search, chips, call/email/copy/report
+  src/features/admin/  "/admin", "/admin/spatial" (lazy, MODERATOR_ADMIN): queue, override approval, merge, contacts, names
   src/features/scan/   "/scan" (lazy): ScanPage, useCamera, decode (BarcodeDetector, lazy jsqr), target (in-app only)
   src/features/report/ "/report?anchor=&floor=&room=": ReportPage, useReport, MediaStep (BlurCanvas),
                        LocationStep (PinMap), DetailsStep (EmergencyBanner), Preview, Outcome,
@@ -104,11 +124,12 @@ apps/web/
     location/          campus-resolver (shared resolver in the browser)
     outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send (uploadFile by phase), index
                        (sync triggers), owner, turnstile
-  src/lib/watchlist.ts anonymous follows, localStorage only, cleared on sign-out
+  src/lib/watchlist.ts anonymous follows, localStorage only, cleared on sign-out and when the session dies
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
                        deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme
-  src/components/      SlaBadge, AppShell (Triage link for staff, unread badge, role badge, sign in/out, authRequired -> /auth), RouteError
-  src/styles/          base, map, panels, auth, report, issue (also /scan), triage (also /my-reports)
+  src/components/      SlaBadge, AppShell (top nav >=1024px; compact bar + 5-slot bottom tabs below; Triage/Admin
+                       links by role; authRequired -> /auth), RouteError, QueryState, Scorecard, ProfileIssues, ContactCard
+  src/styles/          base, map, panels, auth, report, issue (also /scan), triage (also /my-reports), insights (Part 6 pages)
 
 vendor/nitw.map/       read-only campus data and ES modules
 ```
@@ -135,4 +156,7 @@ vendor/nitw.map/       read-only campus data and ES modules
   from verifications or HMACs, and never exclude the actor on a pseudonymous issue (both would identify them).
 - SLA pause is a clock stop: `sla_started_at` and `sla_due_at` shift together; `releasePause` returns unused time.
 - Cron locally: `wrangler dev --test-scheduled`, then GET `/__scheduled?cron=*/15+*+*+*+*`.
-- Open items (Part 6): merge endpoint, dual-moderator override, real email/push and verified contacts; see audit.md.
+- Merged issues: reports keep the voter pseudonym of the issue they were filed on; use `hasCorroborated` (detail-service), never a single HMAC lookup.
+- `moderation_state`: `flagged` stays listed with media hidden; only `rejected` (and merged) issues disappear.
+- Local building names live in `spatial_overrides`; `seedSpatial` reapplies them.
+- Open items: anonymous-author suspension (decision), real contacts, email/push; see audit.md.

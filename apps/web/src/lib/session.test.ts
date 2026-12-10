@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAuthFetch, sessionStore, setSession } from './session';
+import { readWatchlist, watch } from './watchlist';
 
 const user = { id: 'u1', displayName: 'Dev', role: 'STUDENT' as const, assignedZoneIds: [], assignedCategories: [] };
 const BASE = 'http://api.test';
@@ -65,5 +66,41 @@ describe('401 handling', () => {
     await createAuthFetch(BASE, fetchImpl).authFetch(`${BASE}/api/auth/google`, { method: 'POST' });
     expect(fetchImpl).toHaveBeenCalledTimes(1);
     expect(sessionStore.get().authRequired).toBe(false);
+  });
+});
+
+describe('anonymous watchlist (audit R16)', () => {
+  const stored = new Map<string, string>();
+  const stubStorage = () => {
+    vi.stubGlobal('window', {
+      localStorage: {
+        getItem: (k: string) => stored.get(k) ?? null,
+        setItem: (k: string, v: string) => stored.set(k, v),
+        removeItem: (k: string) => stored.delete(k),
+      },
+    });
+    watch({ publicId: 'NITW-INFRA-MHOST-000001', title: 'Anonymous report', kind: 'reported' });
+  };
+  /** An API call whose token has expired, followed by a refresh answering `status`. */
+  const expire = async (status: number) => {
+    setSession({ accessToken: 'expired', user });
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      if (!String(input).endsWith('/refresh')) return json(401);
+      return status === 204 ? new Response(null, { status }) : json(status, { accessToken: 'fresh', user });
+    });
+    await createAuthFetch(BASE, fetchImpl).authFetch(`${BASE}/api/my-reports`);
+  };
+
+  it.each([401, 204, 403])('is cleared when the expired session cannot be refreshed (%s)', async (status) => {
+    stubStorage();
+    expect(readWatchlist()).toHaveLength(1);
+    await expire(status);
+    expect(readWatchlist()).toEqual([]);
+  });
+
+  it.each([200, 500])('is kept when the refresh says %s (signed in again, or only a server fault)', async (status) => {
+    stubStorage();
+    await expire(status);
+    expect(readWatchlist()).toHaveLength(1);
   });
 });

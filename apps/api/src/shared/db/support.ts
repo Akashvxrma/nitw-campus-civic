@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, NOTIFICATION_TYPES, REPORT_KINDS, SEVERITIES, STATUS_EVENTS, USER_ROLES } from '@nitw/shared';
+import { CATEGORIES, DEPARTMENTS, ISSUE_STATUSES, MEDIA_TYPES, NOTIFICATION_TYPES, REPORT_KINDS, SEVERITIES, STATUS_EVENTS, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 import { issues, users, zones } from './core';
 
@@ -56,7 +56,11 @@ export const evidenceMedia = sqliteTable(
     accuracyM: real('accuracy_m'),
     createdAt: createdAt(),
   },
-  (t) => [index('evidence_media_issue_idx').on(t.issueId, t.phase)],
+  (t) => [
+    index('evidence_media_issue_idx').on(t.issueId, t.phase),
+    // Moderation takedown check on every evidence read.
+    index('evidence_media_key_idx').on(t.storageKey),
+  ],
 );
 
 export const statusHistory = sqliteTable(
@@ -120,6 +124,8 @@ export const escalationContacts = sqliteTable(
     slaResolveHours: integer('sla_resolve_hours').notNull(),
     verifiedAt: timestamp('verified_at'),
     active: bool('active').notNull().default(true),
+    /** Directory grouping for rows that are not escalation rungs (tier 0). NULL: derived from zone and category. */
+    department: text('department', { enum: DEPARTMENTS }),
   },
   (t) => [index('escalation_contacts_route_idx').on(t.zoneCode, t.category, t.tier)],
 );

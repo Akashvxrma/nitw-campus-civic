@@ -9,7 +9,7 @@ import { insertWhere, type Condition } from './guarded';
 export type Audience = 'WATCHERS' | 'RESOLVERS';
 
 const AUDIENCE_SQL: Record<Audience, string> = {
-  WATCHERS: `SELECT creator_user_id FROM issues WHERE id = ?1 AND creator_user_id IS NOT NULL
+  WATCHERS: `SELECT creator_user_id FROM issues WHERE (id = ?1 OR merged_into_issue_id = ?1) AND creator_user_id IS NOT NULL
     UNION SELECT author_user_id FROM issue_reports WHERE issue_id = ?1 AND kind = 'observation' AND is_pseudonymous = 0 AND author_user_id IS NOT NULL`,
   RESOLVERS: `SELECT r.id FROM users r JOIN issues i ON i.id = ?1 WHERE r.role = 'RESOLVER'
     AND EXISTS (SELECT 1 FROM json_each(r.assigned_zone_ids) WHERE value = i.zone_code)

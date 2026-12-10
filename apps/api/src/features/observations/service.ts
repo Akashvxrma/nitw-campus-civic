@@ -8,7 +8,7 @@ import { evidencePath } from '../../shared/media-url';
 import { consume } from '../../shared/rate-limit';
 import { verifyTurnstile } from '../../shared/turnstile';
 import { findDisplayName } from '../issues/create-repository';
-import { loadIssue } from '../issues/detail-service';
+import { hasCorroborated, loadIssue } from '../issues/detail-service';
 import { checkEvidence } from '../issues/evidence';
 import * as repo from './repository';
 
@@ -21,6 +21,7 @@ export async function observeIssue(config: Config, user: AuthUser, publicId: str
   const { issue } = await loadIssue(config, publicId, user);
   const denial = observeDenial(issue, user, isCreator(issue, user.id, await reporterHmac(user.id, key)));
   if (denial) throw denial;
+  if (await hasCorroborated(config, issue.id, user.id)) throw new ConflictError('You have already confirmed this issue');
   const files = await checkEvidence(config, user.id, input.media, 'OBSERVATION', { max: 1 });
 
   const anonymous = input.isPseudonymous;

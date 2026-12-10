@@ -1,5 +1,5 @@
 // The only record of what was filed or confirmed anonymously: the server keeps no user link, so it lives in
-// this browser. Cleared on sign-out, so the next person on a shared machine cannot read it.
+// this browser. Cleared on sign-out and when the session dies, so the next person on a shared machine cannot read it.
 const KEY = 'nitw-anon-watch';
 const MAX = 50;
 
@@ -31,4 +31,5 @@ export function watch(entry: Omit<Watched, 'at'>): boolean {
 }
 
 export const unwatch = (publicId: string) => window.localStorage.setItem(KEY, JSON.stringify(readWatchlist().filter((w) => w.publicId !== publicId)));
-export const clearWatchlist = () => window.localStorage.removeItem(KEY);
+// Optional access: the session store also calls this where there is no window (tests, workers).
+export const clearWatchlist = () => globalThis.window?.localStorage?.removeItem(KEY);

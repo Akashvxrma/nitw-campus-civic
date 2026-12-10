@@ -6,7 +6,8 @@ import { issues, spatialAssets } from '../../shared/db/schema';
 
 export const MAP_LIMIT = 500;
 
-const visible = and(eq(issues.moderationState, 'published'), isNull(issues.mergedIntoIssueId));
+// A flagged issue stays listed (FR-27 hides its media, not the complaint); rejected and merged ones do not.
+const visible = and(ne(issues.moderationState, 'rejected'), isNull(issues.mergedIntoIssueId));
 
 // instr() rather than LIKE: no wildcard escaping, and D1 caps LIKE patterns at 50 bytes.
 const mentions = (column: SQLWrapper, needle: string) => sql`instr(lower(coalesce(${column}, '')), ${needle}) > 0`;
@@ -77,7 +78,7 @@ export function findDuplicateCandidates(db: D1Database, { categories, resolvedSi
     .select({
       publicId: issues.publicId, title: issues.title, category: issues.category, status: issues.status, osmAnchor: issues.osmAnchor,
       floorLevel: issues.floorLevel, latitude: issues.latitude, longitude: issues.longitude, observationCount: issues.observationCount,
-      createdAt: issues.createdAt, primaryImageKey: issues.primaryImageKey,
+      createdAt: issues.createdAt, primaryImageKey: issues.primaryImageKey, moderationState: issues.moderationState,
       asset: { osmAnchor: spatialAssets.osmAnchor, assetType: spatialAssets.assetType, zoneCode: spatialAssets.zoneCode, osmName: spatialAssets.osmName, overrideName: spatialAssets.overrideName },
     })
     .from(issues)

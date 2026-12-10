@@ -16,11 +16,18 @@ const inState = (issueId: string, status: string, cycle: number): Condition => (
   sql: 'EXISTS (SELECT 1 FROM issues WHERE id = ? AND status = ? AND resolution_cycle = ?)',
   params: [issueId, status, cycle],
 });
+const unapproved = ({ id, approverId }: Approval): Condition => ({
+  sql: 'EXISTS (SELECT 1 FROM emergency_overrides WHERE id = ? AND approved_by IS NULL AND requested_by <> ?)',
+  params: [id, approverId],
+});
 const chronic = (issueId: string): Condition => ({ sql: `EXISTS (SELECT 1 FROM issues WHERE id = ? AND reopen_count >= ${VERIFY.chronicAt})`, params: [issueId] });
+
+/** The second moderator's approval of an emergency override, applied with the resolution it unlocks. */
+export type Approval = { id: string; approverId: string };
 
 export type TransitionKind =
   | { kind: 'plain'; to: string }
-  | { kind: 'resolve'; resolverId: string; pendingPhotoProof: boolean; report: ReportRow; evidence: EvidenceRow[] }
+  | { kind: 'resolve'; resolverId: string; pendingPhotoProof: boolean; report: ReportRow; evidence: EvidenceRow[]; override?: Approval }
   | { kind: 'archive'; reason: ArchiveReason }
   | { kind: 'reopen'; slaDueAt: number; escalation: HistoryRow };
 
@@ -48,14 +55,23 @@ export async function applyTransition(db: D1Database, history: HistoryRow, cycle
   const set = setClause(change, history.created_at);
   // Any move ends a WAITING_PARTS pause; a reopen starts a new window instead.
   const release = change.kind === 'reopen' ? null : releasePause(history.created_at);
+  const override = change.kind === 'resolve' ? change.override : undefined;
+  const current = inState(history.issue_id, history.from_status ?? '', cycle);
   const statements: D1PreparedStatement[] = [
-    insertWhere(db, 'status_history', history, inState(history.issue_id, history.from_status ?? '', cycle)),
+    insertWhere(db, 'status_history', history, override ? both(current, unapproved(override)) : current),
     db
       .prepare(`UPDATE issues SET ${set.sql}${release ? `, ${release.sql}` : ''} WHERE id = ? AND ${guard.sql}`)
       .bind(...set.params, ...(release?.params ?? []), history.issue_id, ...guard.params),
   ];
   if (change.kind === 'resolve') {
     statements.push(insertWhere(db, 'issue_reports', change.report, guard), ...change.evidence.map((row) => insertWhere(db, 'evidence_media', row, guard)));
+  }
+  if (override) {
+    statements.push(
+      db
+        .prepare(`UPDATE emergency_overrides SET approved_by = ?, approved_at = ? WHERE id = ? AND ${guard.sql}`)
+        .bind(override.approverId, history.created_at, override.id, ...guard.params),
+    );
   }
   if (change.kind === 'reopen') statements.push(insertWhere(db, 'status_history', change.escalation, both(guard, chronic(history.issue_id))));
   statements.push(...alerts(guard));

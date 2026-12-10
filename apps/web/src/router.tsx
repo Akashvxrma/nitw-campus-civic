@@ -67,8 +67,67 @@ const myReportsRoute = createRoute({
   errorComponent: RouteError,
 });
 
+// Part 6: analytics, places and the moderator console. All lazy; Recharts ships only with /pulse.
+const pulseRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/pulse',
+  component: lazyRouteComponent(() => import('./features/pulse/PulsePage'), 'PulsePage'),
+  errorComponent: RouteError,
+});
+const reportsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reports',
+  component: lazyRouteComponent(() => import('./features/reports/ReportsIndexPage'), 'ReportsIndexPage'),
+  errorComponent: RouteError,
+});
+const topicRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/reports/$topic',
+  component: lazyRouteComponent(() => import('./features/reports/TopicPage'), 'TopicPage'),
+  errorComponent: RouteError,
+});
+const zonesRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/zones',
+  component: lazyRouteComponent(() => import('./features/zones/ZonesPage'), 'ZonesPage'),
+  errorComponent: RouteError,
+});
+const zoneRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/zones/$zoneId',
+  component: lazyRouteComponent(() => import('./features/zones/ZonePage'), 'ZonePage'),
+  errorComponent: RouteError,
+});
+const blockRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/blocks/$anchorId',
+  component: lazyRouteComponent(() => import('./features/zones/BlockPage'), 'BlockPage'),
+  errorComponent: RouteError,
+});
+const directoryRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/directory',
+  component: lazyRouteComponent(() => import('./features/directory/DirectoryPage'), 'DirectoryPage'),
+  errorComponent: RouteError,
+});
+const adminRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin',
+  component: lazyRouteComponent(() => import('./features/admin/AdminPage'), 'AdminPage'),
+  errorComponent: RouteError,
+});
+const adminSpatialRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/admin/spatial',
+  component: lazyRouteComponent(() => import('./features/admin/SpatialPage'), 'SpatialPage'),
+  errorComponent: RouteError,
+});
+
 export const router = createRouter({
-  routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute, triageRoute, myReportsRoute]),
+  routeTree: rootRoute.addChildren([
+    indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute, triageRoute, myReportsRoute,
+    pulseRoute, reportsRoute, topicRoute, zonesRoute, zoneRoute, blockRoute, directoryRoute, adminRoute, adminSpatialRoute,
+  ]),
 });
 
 declare module '@tanstack/react-router' {

@@ -4,6 +4,7 @@ import { ApiError, userMessage } from '../../lib/errors';
 import '../../styles/issue.css';
 import { CommunityActions } from './CommunityActions';
 import { EvidencePanel } from './Evidence';
+import { FlagControl } from './FlagControl';
 import { IssueNotFound } from './IssueNotFound';
 import { IssueTabs, NavigateLink, placeOf } from './IssueTabs';
 import { QrTag } from './QrTag';
@@ -50,10 +51,11 @@ export function IssuePage() {
       </header>
       <div className="ticket-grid">
         <div className="ticket-main">
-          <EvidencePanel evidence={issue.evidence} />
+          <EvidencePanel key={issue.publicId} evidence={issue.evidence} hidden={issue.moderationState === 'flagged'} />
           <CommunityActions issue={issue} />
           <ProgressBar issue={issue} />
           <IssueTabs issue={issue} />
+          <FlagControl key={`flag-${issue.publicId}`} issue={issue} />
         </div>
         <aside className="ticket-side">
           <section className="side-card" aria-label="At a glance">

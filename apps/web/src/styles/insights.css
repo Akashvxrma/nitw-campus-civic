@@ -1,0 +1,47 @@
+/* /pulse, /reports, /zones, /blocks, /directory and /admin. Cards and pills come from issue.css and triage.css. */
+@import './triage.css';
+
+.insights { display: grid; gap: 16px; align-content: start; max-width: 64rem; margin: 0 auto; padding: 16px; --series-opened: #3987e5; --series-resolved: #d95926; }
+:root[data-theme='light'] .insights { --series-opened: #2a78d6; --series-resolved: #eb6834; }
+.insights > header, .stack { display: grid; gap: 8px; align-content: start; min-width: 0; }
+.insights label { display: grid; gap: 4px; font-weight: 500; }
+.insights summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 500; }
+.insights textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: inherit; font: inherit; }
+.insights label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.insights label.check input { flex: none; width: 24px; min-height: 24px; height: 24px; accent-color: var(--accent); }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.banner { padding: 12px 14px; border: 2px dashed var(--accent); border-radius: 8px; font-weight: 500; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr)); gap: 8px; margin: 0; }
+.kpis > div { display: grid; gap: 2px; align-content: start; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.kpis dt { color: var(--dim); font-size: 0.85rem; }
+.kpis dd { margin: 0; font-size: 1.7rem; font-weight: 600; }
+.kpis dd[data-small='true'] { font-size: 1rem; line-height: 2.3rem; }
+
+.panel { display: grid; gap: 10px; align-content: start; min-width: 0; padding: 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.chart { width: 100%; min-width: 0; }
+.chart .recharts-legend-item-text { color: var(--ink) !important; }
+.chart-tip { padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); }
+.table-wrap { overflow-x: auto; }
+.insights table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.insights th, .insights td { padding: 8px 6px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+.insights th:first-child, .insights td:first-child { text-align: left; white-space: normal; }
+
+.bars { display: grid; gap: 8px; }
+.bars li { display: grid; grid-template-columns: minmax(6rem, 14rem) 1fr auto; gap: 8px; align-items: center; }
+.bars .track { height: 10px; }
+.bars .fill { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--series-opened); }
+.bars b { font-weight: 500; font-variant-numeric: tabular-nums; }
+
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 10px; align-content: start; }
+.tiles > li { display: grid; gap: 6px; align-content: start; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+.insights .zone-card { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.reveal { display: grid; gap: 8px; justify-items: center; padding: 20px; border: 2px dashed var(--accent); border-radius: 8px; text-align: center; }
+.mod-media { display: grid; grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: 8px; }
+.mod-media img, .mod-media video { width: 100%; height: auto; border-radius: 6px; }
+
+@media (min-width: 1024px) {
+  .two-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+}

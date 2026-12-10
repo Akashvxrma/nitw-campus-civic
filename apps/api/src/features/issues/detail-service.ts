@@ -1,7 +1,7 @@
 // FR-09/FR-13/FR-14: the permanent issue page, with reporter identifiers stripped and media links minted per read.
 import { ANONYMOUS_AUTHOR, NotFoundError, type AuthUser, type IssueDetail, type PublicIdZoneCode, type ViewerState } from '@nitw/shared';
 import type { Config } from '../../shared/config';
-import { issueVoterHmac, reporterHmac } from '../../shared/escrow';
+import { issueFlagHmac, issueVoterHmac, reporterHmac } from '../../shared/escrow';
 import { allowedNext, canManage, isCreator, observeDenial, verifyDenial, type PolicyIssue } from '../../shared/issue-policy';
 import { findLadder, toPublicContact } from '../../shared/db/contacts';
 import { mediaUrl } from '../../shared/media-url';
@@ -18,12 +18,24 @@ export async function loadIssue(config: Config, publicId: string, user?: AuthUse
   return row;
 }
 
+/**
+ * Has this person already counted towards the issue? Reports moved in by a merge keep the pseudonym of the issue
+ * they were filed on, so the caller's pseudonym for each merged-in issue is derived too.
+ */
+export async function hasCorroborated(config: Config, issueId: string, userId: string) {
+  const sources = await repo.findMergedSourceIds(config.DB, issueId);
+  const ids = [issueId, ...sources.map((s) => s.id)].slice(0, 90); // D1 caps bound parameters at 100
+  const hmacs = await Promise.all(ids.map((id) => issueVoterHmac(userId, id, config.ESCROW_ENCRYPTION_KEY)));
+  return repo.findCorroboration(config.DB, issueId, userId, hmacs);
+}
+
 async function viewerState(config: Config, issue: IssueRow & PolicyIssue, user: AuthUser): Promise<ViewerState> {
   const key = config.ESCROW_ENCRYPTION_KEY;
   const creator = isCreator(issue, user.id, await reporterHmac(user.id, key));
-  const [hasObserved, hasVoted] = await Promise.all([
-    repo.hasCorroborated(config.DB, issue.id, await issueVoterHmac(user.id, issue.id, key)),
+  const [hasObserved, hasVoted, hasFlagged] = await Promise.all([
+    hasCorroborated(config, issue.id, user.id),
     repo.hasVoted(config.DB, issue.id, issue.resolutionCycle, user.id),
+    repo.hasFlagged(config.DB, issue.id, await issueFlagHmac(user.id, issue.id, key)),
   ]);
   return {
     isCreator: creator,
@@ -33,6 +45,7 @@ async function viewerState(config: Config, issue: IssueRow & PolicyIssue, user: 
     canVerify: !hasVoted && verifyDenial(issue, user) === null,
     canManage: canManage(issue, user),
     allowedNext: allowedNext(issue, user),
+    hasFlagged,
   };
 }
 
@@ -58,7 +71,7 @@ export async function getIssueDetail(config: Config, publicId: string, user?: Au
     chronicReopen: issue.chronicReopen, pendingPhotoProof: issue.pendingPhotoProof, archiveReason: issue.archiveReason,
     escalationTier: issue.escalationTier, slaDueAt: ms(issue.slaDueAt), sla, ladder: ladder.map(toPublicContact),
     externalTicketRef: issue.externalTicketRef, waitingPartsEta: sla?.pausedUntil ? ms(issue.waitingPartsEta) : null, createdAt: issue.createdAt.getTime(), updatedAt: issue.updatedAt.getTime(),
-    acknowledgedAt: ms(issue.acknowledgedAt), resolvedAt: ms(issue.resolvedAt), mergedIntoPublicId,
+    acknowledgedAt: ms(issue.acknowledgedAt), resolvedAt: ms(issue.resolvedAt), mergedIntoPublicId, moderationState: issue.moderationState,
     evidence: await Promise.all(
       evidence.map(async (e) => ({ url: await mediaUrl(config, e.storageKey), phase: e.phase, mediaType: e.mediaType, width: e.width, height: e.height, createdAt: e.createdAt.getTime() })),
     ),

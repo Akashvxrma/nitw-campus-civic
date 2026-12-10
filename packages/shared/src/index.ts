@@ -10,3 +10,5 @@ export * from './schemas';
 export * from './upload-schemas';
 export * from './sla';
 export * from './triage-schemas';
+export * from './insight-schemas';
+export * from './moderation-schemas';
