@@ -1,7 +1,7 @@
 // FR-24 automated escalation: >=100% of the SLA window reaches Tier 2, >=150% reaches Tier 3.
 import { SLA } from '@nitw/shared';
 import type { Config } from '../../shared/config';
-import { findContact, type Contact } from '../../shared/db/contacts';
+import { findContact, mailable } from '../../shared/db/contacts';
 import { logger } from '../../shared/logger';
 import { deliverPending } from '../notifications/delivery';
 import { logSender, type NotificationSender } from '../notifications/sender';
@@ -18,7 +18,7 @@ const owedTiers = (issue: Overdue, now: number) => {
 };
 
 export async function runSlaSweep(config: Config, now = Date.now(), sender: NotificationSender = logSender) {
-  const digests = new Map<string, { contact: Contact; lines: string[] }>();
+  const digests = new Map<string, { email: string; tier: number; lines: string[] }>();
   let escalated = 0;
   for (const issue of await findOwedEscalation(config.DB, now, MAX_PER_RUN)) {
     for (const tier of owedTiers(issue, now)) {
@@ -37,18 +37,19 @@ export async function runSlaSweep(config: Config, now = Date.now(), sender: Noti
       });
       if (!applied) continue;
       escalated++;
-      if (!contact?.email) continue;
-      const digest = digests.get(contact.id) ?? { contact, lines: [] };
+      const email = mailable(contact);
+      if (!contact || !email) continue;
+      const digest = digests.get(contact.id) ?? { email, tier: contact.tier, lines: [] };
       digest.lines.push(`${issue.public_id} (Tier ${tier}): ${issue.title}`);
       digests.set(contact.id, digest);
     }
   }
   // One message per office, however many of its issues slipped in this run.
-  for (const { contact, lines } of digests.values()) {
+  for (const { email, tier, lines } of digests.values()) {
     try {
-      await sender.send({ type: 'SLA_ESCALATED', title: `${lines.length} overdue campus issue(s)`, body: lines.join('\n'), officeEmails: [contact.email!] });
+      await sender.send({ type: 'SLA_ESCALATED', title: `${lines.length} overdue campus issue(s)`, body: lines.join('\n'), officeEmails: [email] });
     } catch (error) {
-      logger.error('escalation digest failed', { tier: contact.tier, error: String(error) });
+      logger.error('escalation digest failed', { tier, error: String(error) });
     }
   }
   await deliverPending(config, 'INSTANT', sender);

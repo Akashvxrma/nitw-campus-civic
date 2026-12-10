@@ -13,7 +13,12 @@
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply nitw-civic --local",
-    "db:seed": "tsx scripts/seed.ts"
+    "db:seed": "tsx scripts/seed.ts",
+    "build:prod-check": "wrangler deploy --dry-run --env production --outdir dist/production && vitest run src/test/deploy-config.test.ts",
+    "db:migrate:remote": "wrangler d1 migrations apply nitw-civic --remote --env production",
+    "db:seed:sql": "tsx scripts/seed.ts --sql dist/seed.sql",
+    "db:seed:remote": "pnpm run db:seed:sql && wrangler d1 execute nitw-civic --remote --env production --file dist/seed.sql",
+    "admin:grant-role": "tsx scripts/grant-role.ts"
   },
   "dependencies": {
     "@nitw/shared": "workspace:*",

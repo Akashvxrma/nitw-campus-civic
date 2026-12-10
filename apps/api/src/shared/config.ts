@@ -39,11 +39,26 @@ const envSchema = z
     AI_PROVIDER: optional(z.enum(['gemini', 'stub'])),
     GEMINI_API_KEY: optional(z.string().min(1)),
     GEMINI_MODEL: optional(z.string().regex(/^[a-z0-9.-]+$/)),
+    // Optional override, e.g. a Vertex AI regional endpoint ending in /models. https only.
+    GEMINI_API_BASE: optional(z.url({ protocol: /^https$/ }).transform((v) => v.replace(/\/+$/, ''))),
+    // R12: optional outbound email (Resend). Both or neither; without them delivery stays log-only.
+    RESEND_API_KEY: optional(z.string().min(1)),
+    EMAIL_FROM: optional(z.email()),
   })
   .refine((env) => !env.DEV_AUTH_BYPASS || env.ENVIRONMENT === 'development', {
     path: ['DEV_AUTH_BYPASS'],
     message: 'Only allowed in development',
-  });
+  })
+  .refine((env) => env.ENVIRONMENT !== 'production' || env.ALLOWED_ORIGINS.every((o) => o.startsWith('https://') && !isLoopback(o)), {
+    path: ['ALLOWED_ORIGINS'],
+    message: 'Production origins must be https and not localhost',
+  })
+  .refine((env) => !env.RESEND_API_KEY === !env.EMAIL_FROM, { path: ['EMAIL_FROM'], message: 'Set with RESEND_API_KEY' });
+
+function isLoopback(origin: string): boolean {
+  const host = new URL(origin).hostname;
+  return host === 'localhost' || host.endsWith('.localhost') || host === '[::1]' || host.startsWith('127.');
+}
 
 export type Bindings = z.input<typeof envSchema>;
 export type Config = z.output<typeof envSchema>;

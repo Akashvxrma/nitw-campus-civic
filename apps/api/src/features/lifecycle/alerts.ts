@@ -2,10 +2,10 @@
 // transition's own guarded batch, so an alert exists exactly when the change it describes does.
 import { VERIFY, type IssueStatus } from '@nitw/shared';
 import type { Config } from '../../shared/config';
-import { findContact } from '../../shared/db/contacts';
+import { findContact, mailable } from '../../shared/db/contacts';
 import { escalationLogStatement, notifyStatement, type Audience } from '../../shared/db/notify';
 import { logger } from '../../shared/logger';
-import { logSender } from '../notifications/sender';
+import { notificationSender } from '../notifications/sender';
 import type { Alerts } from './repository';
 
 type Subject = { id: string; publicId: string; title: string; zoneCode: string; category: string; reopenCount: number };
@@ -36,15 +36,17 @@ export async function reopenAlerts(config: Config, issue: Subject, now: number) 
     body: `${issue.publicId} was reopened; Tier ${tier} has been alerted.`,
     now,
   };
+  const sender = notificationSender(config);
+  const email = mailable(contact);
   const audiences: Audience[] = ['RESOLVERS', 'WATCHERS'];
   const alerts: Alerts = (guard) => [
-    ...(contact ? [escalationLogStatement(config.DB, { issueId: issue.id, contactId: contact.id, tier, channel: logSender.channel, triggeredBy: 'AUTO_SLA', now }, guard)] : []),
+    ...(contact ? [escalationLogStatement(config.DB, { issueId: issue.id, contactId: contact.id, tier, channel: sender.channel, triggeredBy: 'AUTO_SLA', now }, guard)] : []),
     notifyStatement(config.DB, audiences, notice, guard),
   ];
   const send = async () => {
-    if (!contact?.email) return;
+    if (!email) return;
     try {
-      await logSender.send({ type: notice.type, title: notice.title, body: notice.body, officeEmails: [contact.email] });
+      await sender.send({ type: notice.type, title: notice.title, body: notice.body, officeEmails: [email] });
     } catch (error) {
       logger.error('reopen alert send failed', { issue: issue.publicId, error: String(error) });
     }

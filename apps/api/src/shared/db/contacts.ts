@@ -30,6 +30,9 @@ export async function findLadder(db: D1Database, zoneCode: string, category: str
   return [...byTier.values()];
 }
 
+/** R12/R13: email goes only to an office address a moderator has verified, never to a seeded placeholder. */
+export const mailable = (contact: Contact | undefined): string | null => (contact?.verified && contact.email ? contact.email : null);
+
 export const findContact = async (db: D1Database, zoneCode: string, category: string, tier: number) =>
   (await findLadder(db, zoneCode, category)).find((c) => c.tier === tier);
 

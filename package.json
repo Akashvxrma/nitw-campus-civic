@@ -12,7 +12,11 @@
     "test": "pnpm -r run test",
     "db:generate": "pnpm --filter @nitw/api run db:generate",
     "db:migrate:local": "pnpm --filter @nitw/api run db:migrate:local",
-    "db:seed": "pnpm --filter @nitw/api run db:seed"
+    "db:seed": "pnpm --filter @nitw/api run db:seed",
+    "build:prod-check": "pnpm --filter @nitw/api run build:prod-check",
+    "db:migrate:remote": "pnpm --filter @nitw/api run db:migrate:remote",
+    "db:seed:remote": "pnpm --filter @nitw/api run db:seed:remote",
+    "admin:grant-role": "pnpm --filter @nitw/api run admin:grant-role"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

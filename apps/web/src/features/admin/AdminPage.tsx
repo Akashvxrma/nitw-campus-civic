@@ -5,6 +5,7 @@ import { AdminGate } from './AdminGate';
 import { MergeForm } from './MergeForm';
 import { ModerationCard } from './ModerationCard';
 import { OverrideCard } from './OverrideCard';
+import { UsersPanel } from './UsersPanel';
 import { useModerationQueue } from './queries';
 
 function Console() {
@@ -29,6 +30,7 @@ function Console() {
         </section>
       )}
       <MergeForm />
+      <UsersPanel />
     </section>
   );
 }

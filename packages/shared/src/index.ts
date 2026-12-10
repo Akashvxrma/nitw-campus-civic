@@ -15,3 +15,4 @@ export * from './sla';
 export * from './triage-schemas';
 export * from './insight-schemas';
 export * from './moderation-schemas';
+export * from './role-schemas';

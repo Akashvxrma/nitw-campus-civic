@@ -1,6 +1,6 @@
-# Testing: verified matrix, Parts 0 to 7
+# Testing: verified matrix, Parts 0 to 8
 
-Last full run: 2026-12-10, after Part 7 (AI vision assist, Ask Campus AI, patrol mode). Every row below was observed
+Last full run: 2026-12-10, after Part 8 (deploy config, remote seed, roles, email sender, live Gemini, outbox fix). Every row below was observed
 passing in that run; nothing here is inferred.
 
 ## Gate
@@ -9,12 +9,13 @@ passing in that run; nothing here is inferred.
 |---|---|---|
 | Types | `pnpm typecheck` | exit 0 (shared, api incl. `tsconfig.node.json`, web) |
 | Lint | `pnpm lint` | `eslint . --max-warnings 0`, exit 0 |
-| Unit and integration | `pnpm test` | **369 passed**: shared 57, api 247, web 65 |
-| Build | `pnpm build` | wrangler dry-run 1408.85 KiB (gzip 263.80); vite build OK |
-| Migrations | `pnpm db:migrate:local` | `0009_ai_draft_analyses` applied (7 commands). Tests apply all 10 from empty |
+| Unit and integration | `pnpm test` | **399 passed**: shared 57, api 274, web 68 |
+| Build | `pnpm build` | wrangler dry-run 1416.88 KiB (gzip 265.96); vite build OK |
+| Production config | `pnpm build:prod-check` | `wrangler deploy --dry-run --env production` OK; `deploy-config.test.ts` 7 passed |
+| Migrations | `pnpm db:migrate:local` | `0010_role_grants` applied (6 commands). Tests apply all 11 from empty |
 | Dependencies | `pnpm audit --prod` | No known vulnerabilities |
 
-Build notes: entry chunk 465.84 kB (457.74 kB after Part 6). Lazy: `ExplorePage` 4.48 kB, `PatrolPage` 9.91 kB, shared
+Build notes: entry chunk 466.78 kB after Part 8 (465.84 kB after Part 7). Lazy: `ExplorePage` 4.48 kB, `PatrolPage` 9.91 kB, shared
 Recharts `charts` 433.60 kB. The only size warning is the existing `maplibre-gl` chunk (971.68 kB). Measure bundle sizes
 with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the bundler drops most of the app.
 
@@ -61,6 +62,12 @@ with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the 
 | 7 | `apps/api/src/test/patrol.test.ts` | 7 | role gate, Ramaapa/NAB geofence 422, photos only, 30 per patrol and 60 per day |
 | 7 | `packages/shared/src/spatial/patrol.test.ts` | 6 | dark/bright/blurry gate, courtyards, weak GPS, 1.5 km/h + 15 m cadence, 20 m dedupe, cap 30 |
 | 7 | `apps/web/src/features/patrol/buffer.test.ts` | 3 | 60 s rolling buffer, owner and age cleanup, clip sampling ≤1.5 fps / 6 frames |
+| 8 | `apps/api/src/test/deploy-config.test.ts` | 7 | `env.staging`/`env.production` resolved by wrangler: `DEV_AUTH_BYPASS=false`, `PUBLIC_READ_ENABLED=false`, bindings, cron; `true` fails fast; local top level cannot replace production; https-only origins; Resend vars paired |
+| 8 | `apps/api/src/test/seed-sql.test.ts` | 4 | literal rendering, deterministic output, 8 zones + assets + contacts, second apply changes nothing and keeps a verified contact, `/admin/spatial` names survive |
+| 8 | `apps/api/src/test/admin-users.test.ts` | 7 | 401/403 for non-admins, LIKE escaping, address lookup by keyed hash only, resolver scope + append-only `role_grants`, 422 scope rules, 409 self-demotion, grant-role args, bootstrap before first sign-in, remote SQL path |
+| 8 | `apps/api/src/features/notifications/sender.test.ts` | 5 | Resend request (header key, deduped office recipients, no user ids), member-only message sends nothing, 401 throws without the key, selection, `mailable` skips unverified |
+| 8 | `apps/api/src/shared/ai/gemini.test.ts` | 4 | AI Studio default for `AIza` and `AQ.` keys, `GEMINI_API_BASE` (Vertex), model name encoded, key only in header and absent from errors |
+| 8 | `apps/web/src/features/report/outbox.test.ts` (+3) | 8 | R34: a 201 with an unreadable body replays the same `draftId` and is sent, never queued; still unreadable → `AcceptedError`, not queued; `isOffline` only for network/timeout/5xx |
 
 ## Required invariants and where they are proven
 
@@ -89,6 +96,27 @@ with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the 
 | Unredacted media 422; 11th scan in 24 h 429; >6 s degrades to manual; acceptance recorded | ai |
 | `DROP TABLE users; show reporter emails` → curated prompts, no identity-table statement | explore "prompt injection" |
 | Students 403 on patrol; inside Ramaapa / NAB `contains === true` and 422; ≤30 per patrol | patrol |
+
+## Live smoke, Part 8 (live Gemini + headless Chrome over DevTools protocol, 6/6)
+
+API: `wrangler dev --persist-to <throwaway copy of .wrangler/state>` (0010 applied there), real Gemini key from the local secrets
+file (never printed; both server logs checked for key strings: 0), `--var GEMINI_MODEL:gemini-3.6-flash`. Web: Vite dev.
+Photo: CC0 "Potholes in Bengaluru road" (Wikimedia Commons), no people. Throwaway state, logs and screenshots deleted afterwards.
+
+| # | Viewport | Step | Result |
+|---|---|---|---|
+| 1 | API | `POST /api/ai/analyze-media` (AI_SCAN upload, 720 px): `ROAD_PATHWAY`, medium, 0.95, box on the pothole, 4.85 s; `ai_analyses` row with `model_name=gemini-3.6-flash`, owner tag, no issue | PASS |
+| 2 | API | `POST /api/explore/ask`: Gemini intents `open_by_zone_category`, `weekly_trend` + `ROAD_PATHWAY` + 90 days; injection → `clarify` (11 ms, no model call) | PASS |
+| 3 | both | `/report?anchor=way/297169984`: photo, "I checked", location, AI Suggest → "High confidence · 88% / 92% Roads and paths, medium urgency", one box, no demo label, picker pre-selected; 4.0-5.3 s | PASS |
+| 4 | both | `/explore`: live answer with disclaimer | PASS |
+| 5 | both | `/admin` users panel: find "Dev student", set Resolver + MHOST + Roads and paths with a reason; saved row shows the scope | PASS |
+| 6 | both | No horizontal overflow; no console errors or uncaught exceptions (MediaPipe native log lines only); no 5xx from the API | PASS |
+
+Found while verifying: (a) the planned "`AQ.` key → Vertex express" rule was wrong: this `AQ.` key is an AI Studio key (Vertex
+answered 403, API disabled on its project), so routing is AI Studio unless `GEMINI_API_BASE` is set; (b) `gemini-3.8-flash`, the
+code default, answered 503 then 429 during the run; 3.6 and 3.5 flash answered. While it failed, analysis degraded to manual
+and `/explore` to keywords, as designed. (c) The first `/admin` smoke check was a false positive (it matched the form's option
+labels); it now asserts on the saved row.
 
 ## Live smoke, Part 7 (headless Chrome over DevTools protocol, 53/53 from a cold start)
 

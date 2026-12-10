@@ -87,40 +87,76 @@ access-control break), Medium (security hardening or a broken requirement), Low 
   tracks and clears the 60 s buffer when it pauses; nothing uploads before review, face blur and confirmation.
 - R21 (blind suspension of an anonymous author) is still **off**: no code path opens identity escrow.
 
-## Production deployment checklist
+## Production deployment checklist (re-scored after Part 8, 2026-12-10)
 
-**Not ready to deploy.** Nothing below has been done against a real Cloudflare account.
+**Code-complete; ship with documented exceptions.** No step below has been run against a real Cloudflare account yet.
 
-Blockers:
+### Closed in code (Part 8)
 
-- [ ] **Never deploy `wrangler.jsonc` as it stands:** its `vars` are local defaults (`ENVIRONMENT=development`,
-      `DEV_AUTH_BYPASS=true`), which would let anyone sign in as a moderator. Add per-environment values:
-      `ENVIRONMENT`, real `ALLOWED_ORIGINS`, **`DEV_AUTH_BYPASS=false`**, **`PUBLIC_READ_ENABLED=false`** (until SRS 9.3 sign-off).
-- [ ] `wrangler d1 create nitw-civic` and put the real `database_id` in place of the zeros;
-      `wrangler r2 bucket create nitw-civic-media`.
-- [ ] `wrangler secret put` for each of: `GOOGLE_CLIENT_ID`, `JWT_SECRET`, `ESCROW_ENCRYPTION_KEY`, `TURNSTILE_SECRET_KEY`,
-      and `GEMINI_API_KEY` if AI is on. Back up the escrow key (R8).
-- [ ] `wrangler d1 migrations apply nitw-civic --remote`, then seed zones and spatial assets. **`pnpm db:seed` writes only
-      to the local database**, so a remote seeding step must be written; without it no issue can be filed.
-- [ ] Assign the first moderator and resolver roles and scopes. No screen or script does this; it is manual SQL today.
-- [ ] Enter real `escalation_contacts` and verify them in `/admin/spatial` (all are placeholders, R13).
-- [ ] Replace the log-only `NotificationSender` (`features/notifications/sender.ts`) and decide how addresses are collected (R12).
-- [ ] Fill NITW Security and Dispensary numbers in `apps/web/src/features/report/emergency-contacts.ts` (both `null`).
+- [x] Blocker 1, deploy safety: `wrangler.jsonc` top level is local-only (`nitw-civic-api-local`, all-zero D1 id, so a bare
+      `wrangler deploy` cannot replace production). `env.staging` / `env.production` pin `ENVIRONMENT`, `DEV_AUTH_BYPASS=false`,
+      `PUBLIC_READ_ENABLED=false`, `AI_PROVIDER=gemini`, an https origin, and their own D1/R2 bindings. Config also refuses
+      http or localhost origins in production. Proven by `deploy-config.test.ts` and `pnpm build:prod-check` (in CI).
+- [x] Blocker 4, remote seed: `pnpm db:seed:remote` renders the real seed code to idempotent SQL (`seed.ts --sql`) and applies it
+      with `wrangler d1 execute --remote --env production`. It upserts zones (7 + CAMP) and assets, re-applies `/admin/spatial`
+      names, and never overwrites existing contacts. Tested by applying the SQL twice.
+- [x] Blocker 5, roles: `pnpm admin:grant-role --email --role [--zones --categories] [--env production]` bootstraps the first
+      MODERATOR_ADMIN by keyed email hash, before or after their first sign-in. `/admin` has a "Roles and resolver scope" panel
+      (`GET /api/admin/users?q=`, `PATCH /api/admin/users/:id/role`, MODERATOR_ADMIN only, no self-demotion). Every change is
+      written to the append-only `role_grants` table (0010); `moderation_actions` is per issue (`issue_id NOT NULL`), so it could
+      not hold these. Role changes reach a member's token at their next refresh (<= 15 min).
+- [x] Blocker 6 / R12, outbound email: `resendSender` (Resend over `fetch`, 10 s timeout) is used when `RESEND_API_KEY` and
+      `EMAIL_FROM` are both set, otherwise the log stub. It is contact-only: it emails only **verified** escalation-contact office
+      addresses, never members (no member addresses are stored) and never seeded placeholders. Member notifications stay in-app.
+- [x] Gemini: AI Studio endpoint by default for any key; Vertex AI or another endpoint only via `GEMINI_API_BASE`. Not by key
+      prefix: the live check showed an `AQ.` key that works on AI Studio while the Vertex API is disabled on its project (403).
+      The key travels only in `x-goog-api-key`; tests check it is absent from the URL and from errors.
+- [x] R34, the queued submit: `isOffline` treated **any** non-API exception as offline, and the reply body of an accepted (201)
+      `POST /api/issues` was read under the same 20 s timeout. A failed body read after the server accepted the report therefore
+      showed "Saved on this device". Now a 2xx is final: an unreadable reply replays the same `draftId` (the server returns the same
+      issue) and only fetch's own network or timeout errors and 5xx queue. Regression tests in `outbox.test.ts`.
+- [x] CI: `.github/workflows/ci.yml` runs frozen install, typecheck, lint, test, build, `build:prod-check`, `pnpm audit --prod`.
 
-Before launch:
+### Ops inputs the NITW team enters at deploy time (not code)
 
-- [ ] AI: either `AI_PROVIDER=gemini` with the key and a real staging scan (R28), or leave it unset (photo assist answers 503
-      and the report form carries on; `/explore` uses keywords).
-- [ ] Web build with `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_TURNSTILE_SITE_KEY`; web and API must be same-site (cookie).
-- [ ] Staging smoke on real phones (Android Chrome, iOS Safari): camera, GPS fence, video range playback.
-- [ ] Check the D1 per-invocation query limit against the SLA sweep (R15); confirm the cron fires.
-- [ ] CI for typecheck, lint, test, build; alerts on 5xx and latency; an independent security review.
-- [ ] Rollback: `wrangler rollback` for the Worker, D1 Time Travel for data. Migration `0009` rebuilds `ai_analyses`
-      (empty before this release) and the older Worker does not use it.
+- [ ] **Cloudflare resources:** `wrangler d1 create nitw-civic` (and `nitw-civic-staging`), `wrangler r2 bucket create nitw-civic-media`
+      (and `-staging`); put the real `database_id`s and the real web origins into `env.*` of `wrangler.jsonc`.
+- [ ] **Secrets:** `wrangler secret put <NAME> --env production` for `GOOGLE_CLIENT_ID`, `JWT_SECRET`, `ESCROW_ENCRYPTION_KEY`,
+      `TURNSTILE_SECRET_KEY`, `GEMINI_API_KEY`, and optionally `RESEND_API_KEY` + `EMAIL_FROM` (verified sender domain). Back up
+      the escrow key (R8): it also keys every email lookup, so `admin:grant-role --env` needs the same value in the shell.
+- [ ] **Verified contacts:** real `escalation_contacts` verified in `/admin/spatial` (R13), and the NITW Security and Dispensary
+      numbers in `apps/web/src/features/report/emergency-contacts.ts` (both `null`).
 
-Release readiness against the six gates of `release-checklist.md` (0 to 2 each): functional 1 (no live model, no real devices),
-non-functional 1 (no load test, metrics or alerts), security 1 (tests and self-review; `pnpm audit --prod` clean),
-deployment 0, execution plan 1, post-release 0. **Total 4/12; the checklist says do not release below 10.**
+### Release runbook (Gate 5)
+
+1. `pnpm build:prod-check` and a green CI run on the release commit.
+2. `pnpm db:migrate:remote` (0000 to 0010, all additive), then `pnpm db:seed:remote`.
+3. `ESCROW_ENCRYPTION_KEY=... pnpm admin:grant-role --email <first admin> --role MODERATOR_ADMIN --env production`;
+   resolvers can then be scoped in `/admin`.
+4. `wrangler deploy --env production` (from `apps/api`); web built with `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`,
+   `VITE_TURNSTILE_SITE_KEY`, same-site with the API.
+5. Smoke: `/health` and `/ready` 200; Google sign-in; file one report with AI Suggest; `/explore`; cron fires (`wrangler tail`).
+6. Rollback: `wrangler rollback --env production` for the Worker, D1 Time Travel for data. 0010 only adds a table the older
+   Worker ignores.
+
+### Post-release validation (Gate 6)
+
+0-30 min: `wrangler tail --env production` shows no `level:error` bursts and no 5xx. Cron logs `sla sweep complete` every 15 min,
+AI calls stay under 6 s or degrade to manual. 24 h: daily digest at 08:00 IST, `notification delivered` (or `send failed; will
+retry`) for verified offices, D1 query counts per sweep within limits (R15). Set Cloudflare notifications for Worker 5xx rate.
+
+### Still open before launch (documented exceptions)
+
+- Staging smoke on real phones (Android Chrome, iOS Safari): camera, GPS fence, video range playback.
+- No load test, metrics dashboard or alerting beyond Cloudflare's built-ins (Gate 2). An independent security review.
+- `gemini-3.8-flash` (the code default) answered 503/429 during the check; set `GEMINI_MODEL` to a model with quota.
+
+Release readiness against the six gates of `release-checklist.md` (0 to 2 each): functional 2 (unit and integration suites plus
+the live Gemini and browser smoke at both viewports; real-device runs are a listed exception), non-functional 1 (timeouts,
+rate limits and health checks, but no load test, metrics or alerts), security 2 (server-side validation, RBAC tests, key
+redaction tests, deploy guard, `pnpm audit --prod` clean), deployment 1 (CI, prod-check, additive migrations and remote seed
+exist, but CI has not yet run on GitHub and staging is not provisioned), execution plan 2 (runbook above), post-release plan 2.
+**Total 10/12 (was 4/12): ship with documented exceptions, owners assigned by the NITW team.**
 
 ## Part 6 security properties (by construction and tested)
 

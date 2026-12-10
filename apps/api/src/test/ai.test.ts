@@ -162,7 +162,7 @@ describe('Gemini adapter', () => {
     ['nothing configured', {}],
   ])('fails closed with 503 in production: %s', async (_name, extra) => {
     const user = await makeUser(env, 'STUDENT');
-    const production = { ...env, ENVIRONMENT: 'production', DEV_AUTH_BYPASS: 'false', ...extra };
+    const production = { ...env, ENVIRONMENT: 'production', ALLOWED_ORIGINS: 'https://civic.nitw.ac.in', DEV_AUTH_BYPASS: 'false', ...extra };
     expect((await analyze(user, [`${crypto.randomUUID()}.jpg`], production)).status).toBe(503);
   });
 });

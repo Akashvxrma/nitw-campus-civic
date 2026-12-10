@@ -20,7 +20,9 @@ export const DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
  */
 export function aiProvider(config: Config, use: 'vision' | 'intent'): AiProvider {
   const selected = config.AI_PROVIDER ?? (config.GEMINI_API_KEY ? 'gemini' : 'stub');
-  if (selected === 'gemini' && config.GEMINI_API_KEY) return createGemini(config.GEMINI_API_KEY, config.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL);
+  if (selected === 'gemini' && config.GEMINI_API_KEY) {
+    return createGemini(config.GEMINI_API_KEY, config.GEMINI_MODEL ?? DEFAULT_GEMINI_MODEL, config.GEMINI_API_BASE);
+  }
   const development = config.ENVIRONMENT === 'development';
   if (!development && (selected === 'gemini' || use === 'vision')) throw new UnavailableError('AI assist is not configured');
   return stubProvider;

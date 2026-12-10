@@ -129,7 +129,7 @@ describe('valid questions', () => {
 });
 
 it('keeps working on keywords in production, but fails closed if Gemini is selected without a key', async () => {
-  const production = { ...env, ENVIRONMENT: 'production', DEV_AUTH_BYPASS: 'false' };
+  const production = { ...env, ENVIRONMENT: 'production', ALLOWED_ORIGINS: 'https://civic.nitw.ac.in', DEV_AUTH_BYPASS: 'false' };
   expect((await ask('weekly trend', production)).body.kind).toBe('answer');
   expect((await ask('weekly trend', { ...production, AI_PROVIDER: 'gemini' })).status).toBe(503);
 });

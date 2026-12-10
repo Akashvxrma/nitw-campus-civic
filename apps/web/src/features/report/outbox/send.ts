@@ -36,15 +36,44 @@ export async function sendDraft(draft: Draft): Promise<CreatedIssue> {
   for (const [index, file] of draft.files.entries()) {
     media.push({ storageKey: await uploadFile(file, index), width: file.width, height: file.height });
   }
-  const turnstileToken = await getTurnstileToken();
-  const res = await api.api.issues.$post({ json: { ...draft.fields, draftId: draft.draftId, media, turnstileToken } }, { init: timeout() });
-  if (!res.ok) throw await toApiError(res);
-  const created = await res.json();
+  const created = await fileIssue(draft, media);
   if (draft.fields.isPseudonymous) watch({ publicId: created.publicId, title: draft.fields.title, kind: 'reported' });
   return created;
 }
 
-/** No answer, or a server fault: the same draft may well succeed later. */
-export const isOffline = (error: unknown) => !(error instanceof ApiError) || error.status >= 500;
+/**
+ * A 2xx means the server has the report, so it must never end up queued. Its body is read under the same
+ * timeout and can still fail (slow link, dropped connection): the same draftId then replays to the same issue.
+ */
+async function fileIssue(draft: Draft, media: { storageKey: string; width?: number; height?: number }[]): Promise<CreatedIssue> {
+  for (let attempt = 1; ; attempt++) {
+    const turnstileToken = await getTurnstileToken(); // single-use, so one per request
+    const res = await api.api.issues.$post({ json: { ...draft.fields, draftId: draft.draftId, media, turnstileToken } }, { init: timeout() });
+    if (!res.ok) throw await toApiError(res);
+    try {
+      return await res.json();
+    } catch {
+      if (attempt >= 2) throw new AcceptedError();
+    }
+  }
+}
+
+/** The server accepted the report but its reply could not be read twice. Not a connectivity failure: never queued. */
+export class AcceptedError extends Error {
+  constructor() {
+    super('Your report was received. Open My reports to see it.');
+    this.name = 'AcceptedError';
+  }
+}
+
+const NETWORK_ERRORS = ['TimeoutError', 'AbortError', 'NetworkError'];
+/**
+ * No answer, or a server fault: the same draft may well succeed later. Only fetch's own failures count
+ * (TypeError for an unreachable network, DOMException for a timeout); any other exception is a bug or a refusal.
+ */
+export const isOffline = (error: unknown) =>
+  error instanceof ApiError
+    ? error.status >= 500
+    : error instanceof TypeError || (error instanceof DOMException && NETWORK_ERRORS.includes(error.name));
 /** Worth keeping and trying again, as opposed to a draft the server will always refuse. */
 export const isRetryable = (error: unknown) => isOffline(error) || [401, 429].includes((error as ApiError).status);

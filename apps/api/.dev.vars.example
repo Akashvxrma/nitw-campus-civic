@@ -21,3 +21,12 @@ AI_PROVIDER=stub
 GEMINI_API_KEY=
 # Optional model override (default gemini-3.8-flash).
 GEMINI_MODEL=
+# Optional endpoint override ending in /models (https). Unset: AI Studio (generativelanguage.googleapis.com) for any key,
+# AIza... or AQ.... For Vertex AI express mode set https://aiplatform.googleapis.com/v1/publishers/google/models
+# (needs the Vertex AI API enabled on the key's project). The key always travels in a header, never in the URL.
+GEMINI_API_BASE=
+
+# R12 outbound email (optional, both or neither). Unset: notifications are in-app only and delivery just logs counts.
+# Only verified escalation-contact office addresses are ever emailed; members are never emailed (no addresses stored).
+RESEND_API_KEY=
+EMAIL_FROM=

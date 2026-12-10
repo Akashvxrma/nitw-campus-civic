@@ -1,4 +1,4 @@
-import type { ContactPatchInput, MergeInput, MergeResult, ModerateInput, ModerationQueue, SpatialOverrideInput, SpatialStatus, StatusChangeInput } from '@nitw/shared';
+import type { AdminUser, ContactPatchInput, MergeInput, MergeResult, ModerateInput, ModerationQueue, SpatialOverrideInput, SpatialStatus, StatusChangeInput, RoleAssignment } from '@nitw/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../../lib/api-client';
 import { unwrap } from '../../lib/errors';
@@ -29,3 +29,14 @@ export const useSaveContact = (contactId: string) =>
   useAdminAction((json: ContactPatchInput) => unwrap(api.api.admin.contacts[':contactId'].$patch({ param: { contactId }, json })));
 
 export const useSaveOverride = () => useAdminAction((json: SpatialOverrideInput) => unwrap(api.api.admin.spatial.overrides.$patch({ json })));
+
+/** Part 8: role and resolver scope. A full address is matched server-side by its keyed hash. */
+export const useUserSearch = (q: string) =>
+  useQuery({
+    queryKey: ['admin-users', q],
+    enabled: q.trim().length >= 2,
+    queryFn: () => unwrap<{ users: AdminUser[] }>(api.api.admin.users.$get({ query: { q: q.trim() } })),
+  });
+
+export const useAssignRole = (id: string) =>
+  useAdminAction((json: RoleAssignment) => unwrap<{ user: AdminUser }>(api.api.admin.users[':id'].role.$patch({ param: { id }, json })));

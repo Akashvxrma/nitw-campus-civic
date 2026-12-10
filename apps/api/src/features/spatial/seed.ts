@@ -11,7 +11,7 @@ function bboxOf(geometry: Geometry): [number, number, number, number] {
   return [Math.min(...lngs), Math.min(...lats), Math.max(...lngs), Math.max(...lats)];
 }
 
-function zoneRows() {
+function zoneRows(now: Date) {
   const perimeter = campusData.boundary.features[0];
   if (!perimeter) throw new Error('boarder.json has no campus polygon');
   const sectors = campusData.zones.features.map((z) => ({ ...z.properties, geometry: z.geometry }));
@@ -26,14 +26,14 @@ function zoneRows() {
       centroidLng: lng,
       bbox: bboxOf(z.geometry),
       displayOrder: z.display_order,
-      updatedAt: new Date(),
+      updatedAt: now,
     };
   });
 }
 
 /** Idempotent: rows are keyed by zone code and OSM id, and re-running only rewrites changes. */
-export async function seedSpatial(db: D1Database, sourceSha: string) {
-  const zones = zoneRows();
+export async function seedSpatial(db: D1Database, sourceSha: string, now = new Date()) {
+  const zones = zoneRows(now);
   const assets = [...describeAssets(campusData).values()].map((a) => ({
     osmAnchor: a.osmAnchor,
     assetType: a.assetType,

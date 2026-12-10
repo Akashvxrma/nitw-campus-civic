@@ -4,9 +4,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/errors';
 import { listDrafts, MAX_DRAFTS, saveDraft, type Draft } from './outbox/db';
 import { createOutbox } from './outbox/outbox';
+import { AcceptedError, isOffline } from './outbox/send';
 
-// The default sender talks to the API; every test injects its own.
-vi.mock('../../lib/api-client', () => ({}));
+// Most tests inject their own sender; the regression tests below drive the real sendDraft through this mock.
+const post = vi.hoisted(() => vi.fn());
+vi.mock('../../lib/api-client', () => ({ api: { api: { issues: { $post: post } } }, apiBaseUrl: 'http://api.test', authFetch: vi.fn() }));
+vi.mock('./outbox/turnstile', () => ({ getTurnstileToken: async () => 'turnstile-token' }));
 
 const draft = (patch: Partial<Draft> = {}): Draft => ({
   draftId: crypto.randomUUID(),
@@ -69,5 +72,39 @@ describe('offline outbox', () => {
   it(`holds at most ${MAX_DRAFTS} drafts`, async () => {
     for (let i = 0; i < MAX_DRAFTS; i++) await saveDraft(draft());
     await expect(saveDraft(draft())).rejects.toThrow(/full/);
+  });
+});
+
+describe('"Saved on this device" after an accepted report (audit R34)', () => {
+  const created = (json: () => Promise<unknown>) => ({ ok: true, status: 201, json });
+  const noFiles = () => draft({ files: [] });
+
+  it('a 201 whose body read times out replays the same draft and is sent, never queued', async () => {
+    post.mockReset();
+    post
+      .mockResolvedValueOnce(created(() => Promise.reject(new DOMException('body read', 'TimeoutError'))))
+      .mockResolvedValueOnce(created(async () => sent));
+    const d = noFiles();
+    await expect(createOutbox({ online: () => true }).submit(d)).resolves.toEqual({ status: 'sent', issue: sent });
+    expect(post).toHaveBeenCalledTimes(2);
+    expect(post.mock.calls.map(([body]) => body.json.draftId)).toEqual([d.draftId, d.draftId]);
+    expect(await listDrafts()).toEqual([]);
+  });
+
+  it('a 201 that stays unreadable is reported as received, not queued', async () => {
+    post.mockReset();
+    post.mockResolvedValue(created(() => Promise.reject(new SyntaxError('Unexpected token'))));
+    await expect(createOutbox({ online: () => true }).submit(noFiles())).rejects.toBeInstanceOf(AcceptedError);
+    expect(await listDrafts()).toEqual([]);
+  });
+
+  it('queues only real connectivity failures and 5xx', () => {
+    expect(isOffline(new TypeError('Failed to fetch'))).toBe(true);
+    expect(isOffline(new DOMException('slow', 'TimeoutError'))).toBe(true);
+    expect(isOffline(new ApiError(503))).toBe(true);
+    expect(isOffline(new SyntaxError('bad json'))).toBe(false);
+    expect(isOffline(new Error('bug'))).toBe(false);
+    expect(isOffline(new AcceptedError())).toBe(false);
+    expect(isOffline(new ApiError(422))).toBe(false);
   });
 });

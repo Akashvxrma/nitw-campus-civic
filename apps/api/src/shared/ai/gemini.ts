@@ -2,7 +2,18 @@
 import { AI_TIMEOUT_MS, CATEGORIES, EXPLORE_INTENTS, SEVERITIES, UnavailableError, ZONE_CODES } from '@nitw/shared';
 import type { AiProvider, Frame } from './provider';
 
-const ENDPOINT = 'https://generativelanguage.googleapis.com/v1beta/models';
+const AI_STUDIO = 'https://generativelanguage.googleapis.com/v1beta/models';
+/** Vertex AI express mode (global endpoint, API key instead of project and location). Opt-in via GEMINI_API_BASE. */
+export const VERTEX_EXPRESS = 'https://aiplatform.googleapis.com/v1/publishers/google/models';
+
+/**
+ * The model URL. AI Studio unless GEMINI_API_BASE says otherwise: the key prefix does not identify the service
+ * (AI Studio now issues `AQ.` keys as well as `AIza` ones; verified live 2026-12-10), so it is never guessed from it.
+ * Never carries the key: that goes in the `x-goog-api-key` header on every route.
+ */
+export function geminiUrl(model: string, base = AI_STUDIO): string {
+  return `${base}/${encodeURIComponent(model)}:generateContent`;
+}
 
 type Part = { text: string } | { inline_data: { mime_type: string; data: string } };
 type Reply = { candidates?: { content?: { parts?: { text?: string }[] } }[] };
@@ -25,12 +36,14 @@ function base64(bytes: Uint8Array): string {
   return btoa(binary);
 }
 
-export function createGemini(apiKey: string, model: string): AiProvider {
+export function createGemini(apiKey: string, model: string, base?: string): AiProvider {
+  const url = geminiUrl(model, base);
   async function generate(parts: Part[]): Promise<unknown> {
-    const res = await fetch(`${ENDPOINT}/${model}:generateContent`, {
+    const res = await fetch(url, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: 'application/json' } }),
+      // Vertex requires a role on each content; AI Studio accepts it.
+      body: JSON.stringify({ contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json' } }),
       signal: AbortSignal.timeout(AI_TIMEOUT_MS), // FR-17: 6 s, then the user carries on by hand
     });
     if (!res.ok) throw new UnavailableError(`AI provider answered ${res.status}`);

@@ -1,7 +1,7 @@
 // Part 6 tables: flags, the two-moderator override, contact corrections, local building names and the audit log.
 import { sql } from 'drizzle-orm';
 import { check, index, integer, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { ARCHIVE_REASONS, FLAG_REASONS, MODERATION_ACTIONS } from '@nitw/shared';
+import { ARCHIVE_REASONS, FLAG_REASONS, MODERATION_ACTIONS, USER_ROLES } from '@nitw/shared';
 import { createdAt, id, timestamp } from './columns';
 import { issues, spatialAssets, users } from './core';
 import { escalationContacts } from './support';
@@ -76,4 +76,24 @@ export const moderationActions = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index('moderation_actions_issue_idx').on(t.issueId)],
+);
+
+/**
+ * Part 8: who changed whose role and scope. Append-only by trigger (0010). moderation_actions is per issue
+ * (issue_id NOT NULL), so role changes get their own trail. A NULL actor is the grant-role bootstrap script.
+ */
+export const roleGrants = sqliteTable(
+  'role_grants',
+  {
+    id: id(),
+    userId: text('user_id').notNull().references(() => users.id),
+    actorUserId: text('actor_user_id').references(() => users.id),
+    fromRole: text('from_role', { enum: USER_ROLES }),
+    toRole: text('to_role', { enum: USER_ROLES }).notNull(),
+    assignedZoneIds: text('assigned_zone_ids', { mode: 'json' }).$type<string[]>().notNull(),
+    assignedCategories: text('assigned_categories', { mode: 'json' }).$type<string[]>().notNull(),
+    note: text('note'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('role_grants_user_idx').on(t.userId)],
 );

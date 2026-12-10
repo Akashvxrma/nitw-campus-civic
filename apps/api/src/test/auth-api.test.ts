@@ -133,6 +133,6 @@ describe('dev login', () => {
   it('DEV_AUTH_BYPASS=true outside development fails config validation', async () => {
     expect((await devLogin({ ENVIRONMENT: 'production', DEV_AUTH_BYPASS: 'true' })).status).toBe(500);
     expect(() => loadConfig(env({ ENVIRONMENT: 'staging', DEV_AUTH_BYPASS: 'true' }))).toThrow(/DEV_AUTH_BYPASS/);
-    expect(loadConfig(env({ ENVIRONMENT: 'production' })).DEV_AUTH_BYPASS).toBe(false);
+    expect(loadConfig(env({ ENVIRONMENT: 'production', ALLOWED_ORIGINS: 'https://civic.nitw.ac.in' })).DEV_AUTH_BYPASS).toBe(false);
   });
 });

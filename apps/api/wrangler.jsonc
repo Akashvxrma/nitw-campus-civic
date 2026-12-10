@@ -1,31 +1,78 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "nitw-civic-api",
+  // A bare `wrangler deploy` can never replace the production Worker: different name, and the all-zero D1 id fails the deploy.
+  "name": "nitw-civic-api-local",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
   // FR-24 SLA sweep, outbound notification retries and the 08:00 IST daily digest.
   "triggers": { "crons": ["*/15 * * * *"] },
-  // Non-secret local defaults. Override per environment before any deploy; secrets go in .dev.vars.
+  // Top level = LOCAL DEVELOPMENT ONLY (`wrangler dev`). Deploy only with `--env staging` or `--env production`:
+  // wrangler does not inherit `vars` or bindings into an env, so those blocks below are complete on their own.
   "vars": {
     "ENVIRONMENT": "development",
     "ALLOWED_ORIGINS": "http://localhost:5173",
-    // Local development only. Set per environment before any deploy (code default is "false").
     "PUBLIC_READ_ENABLED": "true",
     // Local only: enables POST /api/auth/dev-login and skips Turnstile. Config rejects it unless ENVIRONMENT=development.
     "DEV_AUTH_BYPASS": "true",
     // FR-17/18. "stub" is the deterministic local adapter; outside development it never fakes a photo analysis.
-    // For Gemini set "gemini" here and `wrangler secret put GEMINI_API_KEY`.
     "AI_PROVIDER": "stub"
   },
   "d1_databases": [
     {
       "binding": "DB",
       "database_name": "nitw-civic",
-      // Placeholder: replace with the id from `wrangler d1 create nitw-civic` before deploying.
+      // Local only. The deployable ids live in env.staging / env.production.
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
   ],
-  // Evidence photos and video. Local dev simulates it; create with `wrangler r2 bucket create` before deploying.
-  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nitw-civic-media" }]
+  // Evidence photos and video. Local dev simulates it.
+  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nitw-civic-media" }],
+  "env": {
+    "staging": {
+      "name": "nitw-civic-api-staging",
+      "vars": {
+        "ENVIRONMENT": "staging",
+        // OPS INPUT: the staging web origin (https, same-site with the API for the refresh cookie). Never localhost.
+        "ALLOWED_ORIGINS": "https://civic-staging.nitw.ac.in",
+        "PUBLIC_READ_ENABLED": "false",
+        "DEV_AUTH_BYPASS": "false",
+        "AI_PROVIDER": "gemini"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "nitw-civic-staging",
+          // OPS INPUT: id from `wrangler d1 create nitw-civic-staging`.
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      // OPS INPUT: `wrangler r2 bucket create nitw-civic-media-staging`.
+      "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nitw-civic-media-staging" }]
+    },
+    "production": {
+      "name": "nitw-civic-api",
+      "vars": {
+        "ENVIRONMENT": "production",
+        // OPS INPUT: the production web origin(s), comma-separated, https only. Never localhost.
+        "ALLOWED_ORIGINS": "https://civic.nitw.ac.in",
+        // SRS 9.3: stays false until the institute signs off anonymous campus reads.
+        "PUBLIC_READ_ENABLED": "false",
+        "DEV_AUTH_BYPASS": "false",
+        "AI_PROVIDER": "gemini"
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "nitw-civic",
+          // OPS INPUT: id from `wrangler d1 create nitw-civic`.
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "migrations"
+        }
+      ],
+      // OPS INPUT: `wrangler r2 bucket create nitw-civic-media`.
+      "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nitw-civic-media" }]
+    }
+  }
 }

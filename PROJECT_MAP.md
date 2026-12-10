@@ -13,7 +13,8 @@ packages/shared/
                        moderation-schemas (flags, moderate, merge, contacts, spatial overrides),
                        insight-schemas (REPORT_TOPICS, CSV_COLUMNS, MIN_SAMPLE, profile/directory types, anchorSlug),
                        ai-schemas (FR-17 limits, suggestion Zod), explore-schemas (FR-18 intents, examples),
-                       frames (brightness/sharpness gates); CATEGORY_LABELS in constants
+                       frames (brightness/sharpness gates); CATEGORY_LABELS in constants,
+                       role-schemas (Part 8: roleAssignmentSchema, user search, AdminUser)
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
                        campus.ts = vendor data + overlays wired up (import @nitw/shared/campus)
@@ -45,7 +46,8 @@ apps/api/
   src/features/triage/ GET /api/triage, POST /api/triage/bulk-acknowledge, PATCH /api/triage/:publicId/{ticket,reassign}
                        service (scope + priority order), actions-service (ticket, WAITING_PARTS pause, transfer)
   src/features/notifications/ GET /api/notifications, PATCH :id/read, PATCH preferences, GET /api/my-reports;
-                       delivery (claim, batch > 50 observations, digest), sender (interface + log stub)
+                       delivery (claim, batch > 50 observations, digest), sender (interface, log stub, resendSender,
+                       notificationSender(config); email only to verified office contacts, never members)
   src/features/uploads/ POST /api/uploads/presign (AFTER: resolvers only), PUT /api/uploads/object,
                        GET /api/public/evidence/:key (Range 206/416, ?exp&sig links); range, inspect, scrub, token
   src/features/moderation/ POST /api/issues/:publicId/flag (3 distinct -> media hidden), GET /api/admin/moderation,
@@ -56,12 +58,15 @@ apps/api/
   src/features/zones/  GET /api/zones, /api/zones/:zoneId, /api/blocks/:anchorId (`way-123` slug)
   src/features/directory/ GET /api/directory, POST /api/directory/:contactId/flag
   src/features/admin-spatial/ GET /api/admin/spatial/status, PATCH /api/admin/spatial/overrides, PATCH /api/admin/contacts/:contactId
+  src/features/admin-users/ GET /api/admin/users?q= (name LIKE, or full address by keyed hash), PATCH /api/admin/users/:id/role
+                       (MODERATOR_ADMIN; no self-demotion); repository.grantStatements = role_grants row + users update, one batch
   src/features/ai/     POST /api/ai/analyze-media (FR-17): frames (privacy gate), image-size, service (10/24 h),
                        repository (ai_analyses; linkAnalysis runs in the issue-create batch)
   src/features/explore/ POST /api/explore/ask (FR-18): service (refusal list, intent), repository (the only
                        query path: issues + zones + spatial_assets), answers (templated summary and chart)
   src/features/patrol/ POST /api/patrol/validate-point (FR-19); service also gates `patrol` submissions in create-service
-  src/shared/ai/       provider (gemini | stub; fail-closed rules), gemini (fetch, 6 s), stub (keywords, demo vision)
+  src/shared/ai/       provider (gemini | stub; fail-closed rules), gemini (fetch, 6 s; AI Studio unless GEMINI_API_BASE),
+                       stub (keywords, demo vision)
   src/shared/metrics.ts scorecard, weeklySeries (IST weeks); db/metric-rows.ts `counted` (what statistics include); csv.ts
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
@@ -75,13 +80,17 @@ apps/api/
   src/shared/issue-policy.ts pure rules: isCreator, isAssignee, canManage, allowedNext, observeDenial, verifyDenial
   src/shared/db/guarded.ts insertWhere/rowExists: conditional multi-statement D1 batches (lost race writes nothing)
   src/shared/db/notify.ts  notification fan-out (WATCHERS, RESOLVERS) and escalation_logs statements
-  src/shared/db/contacts.ts escalation ladder lookup; sla-sql.ts releasePause; ../sla-view.ts row -> SlaProgress
+  src/shared/db/contacts.ts escalation ladder lookup, mailable (verified address or null); sla-sql.ts releasePause; ../sla-view.ts row -> SlaProgress
   src/shared/db/       schema.ts -> core.ts + support.ts + auth.ts (auth_sessions),
-                       rate-limit.ts (rate_limit_hits), moderation.ts (Part 6 tables), columns.ts
+                       rate-limit.ts (rate_limit_hits), moderation.ts (Part 6 tables + role_grants), columns.ts
   src/test/            d1.ts (in-memory D1), env.ts (test secrets), auth-helpers (local Google
                        signer, stubbed fetch), r2.ts (in-memory R2 with ranges), report-helpers, lifecycle-helpers
                        (makeUser, fileIssue, insertIssueRow), part5-helpers; suites: see testing.md
-  scripts/seed.ts      pnpm db:seed (zones 7 + CAMP, spatial_assets, escalation contacts; idempotent)
+  scripts/seed.ts      pnpm db:seed (zones 7 + CAMP, spatial_assets, escalation contacts; idempotent);
+                       --sql <file> -> seed-sql.ts (same seed as SQL) -> pnpm db:seed:remote
+  scripts/sql-render.ts recordingD1 (captures the seed's D1 calls) + literal inlining for `wrangler d1 execute --file`
+  scripts/grant-role.ts pnpm admin:grant-role (local via platform proxy; --env staging|production via SQL file + wrangler);
+                       grant-role-sql.ts = arg Zod + bootstrapStatements (pre-provision by email hash, then grant)
   migrations/          0000 schema, 0001 append-only triggers, 0002 auth_sessions, 0003 rate_limit_hits,
                        0004 issue_reports (nullable author + CHECK, reporter_hmac unique), 0005 lifecycle columns
                        (resolution_cycle, resolved_by_user_id, verified_at, chronic_reopen, pending_photo_proof,
@@ -89,10 +98,12 @@ apps/api/
                        users.notification_frequency, notifications.dispatched_at, SLA backfill, 0008 issue_flags,
                        emergency_overrides, contact_reports, spatial_overrides, moderation_actions (append-only),
                        escalation_contacts.department (tier 0 = directory only), evidence storage-key index,
-                       0009 ai_analyses.evidence_media_id nullable + owner_tag
-  wrangler.jsonc       cron */15, D1 binding DB, R2 binding MEDIA_BUCKET, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
+                       0009 ai_analyses.evidence_media_id nullable + owner_tag, 0010 role_grants (append-only triggers)
+  wrangler.jsonc       top level = local dev only (name nitw-civic-api-local); env.staging / env.production pin
+                       DEV_AUTH_BYPASS=false, PUBLIC_READ_ENABLED=false, AI_PROVIDER=gemini, own D1/R2 (ops fill ids, origins)
   .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY,
-                       optional GEMINI_API_KEY; AI_PROVIDER, GEMINI_MODEL)
+                       optional GEMINI_API_KEY, RESEND_API_KEY + EMAIL_FROM; AI_PROVIDER, GEMINI_MODEL, GEMINI_API_BASE)
+  scripts (package)    build:prod-check, db:migrate:remote, db:seed:sql, db:seed:remote, admin:grant-role (also at root)
 
 apps/web/
   build/nitw-assets.ts serves/emits vendor data, font, style.json at /nitw/ and builds sw.js
@@ -125,7 +136,8 @@ apps/web/
   src/features/reports/ "/reports", "/reports/$topic" (lazy): bars by zone/building, CSV download
   src/features/zones/  "/zones", "/zones/$zoneId", "/blocks/$anchorId" (lazy)
   src/features/directory/ "/directory" (lazy): instant search, chips, call/email/copy/report
-  src/features/admin/  "/admin", "/admin/spatial" (lazy, MODERATOR_ADMIN): queue, override approval, merge, contacts, names
+  src/features/admin/  "/admin", "/admin/spatial" (lazy, MODERATOR_ADMIN): queue, override approval, merge, contacts, names,
+                       UsersPanel (role + resolver zones/categories)
   src/features/scan/   "/scan" (lazy): ScanPage, useCamera, decode (BarcodeDetector, lazy jsqr), target (in-app only)
   src/features/explore/ "/explore" (lazy): ExplorePage, ExploreChart
   src/features/patrol/ "/patrol" (lazy, staff only): PatrolPage, usePatrol (walk loop), capture (GPS fence, camera),
@@ -137,7 +149,8 @@ apps/web/
     media/             sanitize (resize/encode), blur, faces (2.5 s budget), stamp, capture, gate (frame stats)
     ai/                AiSuggest's logic: assist (redacted 720 px frames, light gate), video-frames
     location/          campus-resolver (shared resolver in the browser)
-    outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send (uploadFile by phase), index
+    outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send (uploadFile by phase; a 2xx is final:
+                       unreadable reply replays the draftId, AcceptedError; isOffline = fetch TypeError/timeout or 5xx only), index
                        (sync triggers), owner, turnstile
   src/lib/watchlist.ts anonymous follows, localStorage only, cleared on sign-out and when the session dies
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
@@ -147,6 +160,7 @@ apps/web/
   src/styles/          base, map, panels, auth, report, issue (also /scan), triage (also /my-reports), insights (Part 6 pages)
 
 vendor/nitw.map/       read-only campus data and ES modules
+.github/workflows/ci.yml frozen install, typecheck, lint, test, build, build:prod-check, pnpm audit --prod
 ```
 
 ## Notes
@@ -177,5 +191,7 @@ vendor/nitw.map/       read-only campus data and ES modules
 - AI frames are `AI_SCAN` uploads: a draft has no evidence row yet. Never serve or attach that phase.
 - `ai_analyses` must never hold a user id; its owner tag is cleared when linked to an issue.
 - drizzle-kit table rebuilds can SELECT a newly added column from the old table (0009 was fixed by hand): read the SQL.
-- Open items: anonymous-author suspension (decision, still off), real contacts, email/push, deployment blockers;
-  see the checklist in audit.md.
+- Deploy only with `--env staging|production`. Role changes and the first admin: `/admin` or `pnpm admin:grant-role`.
+- Gemini key prefixes do not identify the service (`AQ.` keys also work on AI Studio): Vertex only via `GEMINI_API_BASE`.
+- Open items: anonymous-author suspension (decision, still off), the three ops inputs (Cloudflare ids/origins, secrets,
+  verified contacts and emergency numbers), real-device staging smoke; see the checklist in audit.md.

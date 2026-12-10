@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { adminSpatialRoutes } from './features/admin-spatial/routes';
+import { adminUserRoutes } from './features/admin-users/routes';
 import { aiRoutes } from './features/ai/routes';
 import { authRoutes } from './features/auth/routes';
 import { directoryRoutes } from './features/directory/routes';
@@ -52,6 +53,7 @@ export const app = base
   .route('/', zoneRoutes)
   .route('/', directoryRoutes)
   .route('/', adminSpatialRoutes)
+  .route('/', adminUserRoutes)
   .route('/', aiRoutes)
   .route('/', exploreRoutes)
   .route('/', patrolRoutes);
