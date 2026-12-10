@@ -2,7 +2,7 @@
 import overrides from '@nitw/shared/data/asset_display_overrides.json';
 import zones from '@nitw/shared/data/zones.json';
 import {
-  centroid, createSpatialResolver, describeAssets, displayName,
+  centroid, createPatrolFence, createSpatialResolver, describeAssets, displayName,
   type AssetOverride, type OsmCollection, type Position, type SpatialData, type ZoneCollection,
 } from '@nitw/shared/spatial';
 
@@ -26,6 +26,8 @@ export async function loadReportCampus() {
     .sort((a, b) => a.name.localeCompare(b.name));
   return {
     resolve: createSpatialResolver(data).resolve,
+    /** FR-19: where the patrol camera may run. */
+    fence: createPatrolFence(data),
     named,
     pointOf: (anchor: string): Position | null => {
       const asset = assets.get(anchor);

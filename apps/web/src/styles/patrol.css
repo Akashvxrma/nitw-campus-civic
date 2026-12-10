@@ -1,0 +1,10 @@
+/* /patrol. Layout and form controls come from report.css. */
+.patrol { grid-template-columns: minmax(0, 32rem); }
+.patrol-state { padding: 12px 14px; border: 2px solid var(--line); border-radius: 8px; font-weight: 600; }
+.patrol-state[data-live='false'] { border-color: #e0484a; border-style: dashed; }
+.patrol-state[data-live='true'] { border-color: var(--accent); }
+.patrol-view { width: 100%; max-height: 40dvh; border-radius: 10px; background: #000; object-fit: cover; }
+.patrol-view[hidden] { display: none; }
+.patrol-queue, .patrol-queue ul, .patrol-queue li { display: grid; gap: 10px; }
+.patrol-queue .actions { display: flex; gap: 8px; }
+.patrol-queue .actions > :first-child { flex: 1; }

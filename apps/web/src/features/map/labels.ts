@@ -1,20 +1,6 @@
-import type { Category, Severity } from '@nitw/shared';
+import { CATEGORY_LABELS, type Severity } from '@nitw/shared';
 
-export const CATEGORY_LABELS: Record<Category, string> = {
-  WATER_SUPPLY: 'Water',
-  WASHROOM_SANITATION: 'Washrooms',
-  ELECTRICAL_LIGHTING: 'Power and lights',
-  WIFI_NETWORK: 'Wi-Fi',
-  HOSTEL_MAINTENANCE: 'Hostel upkeep',
-  MESS_HYGIENE: 'Mess hygiene',
-  ROAD_PATHWAY: 'Roads and paths',
-  DRAINAGE_WATERLOGGING: 'Drainage',
-  GARBAGE_WASTE: 'Garbage',
-  CLASSROOM_LAB_AV: 'Classrooms and labs',
-  SAFETY_HAZARD: 'Safety hazard',
-  TREE_GROUNDS: 'Trees and grounds',
-  OTHER: 'Other',
-};
+export { CATEGORY_LABELS };
 
 export const SEVERITY_COLOURS: Record<Severity, string> = { low: '#7E9A5C', medium: '#E7822B', high: '#E0484A' };
 

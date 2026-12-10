@@ -1,6 +1,7 @@
 import type { D1Database } from '@cloudflare/workers-types';
 import { eq, inArray } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
+import { linkAnalysis } from '../ai/repository';
 import { evidenceMedia, issueReports, issues, reporterIdentityEscrow, statusHistory, users } from '../../shared/db/schema';
 
 export async function findIssueById(db: D1Database, id: string) {
@@ -29,10 +30,12 @@ export type NewIssue = {
   evidence: (typeof evidenceMedia.$inferInsert)[];
   history: typeof statusHistory.$inferInsert;
   escrow: typeof reporterIdentityEscrow.$inferInsert | null;
+  /** FR-17: the suggestion this draft used, claimed in the same batch. */
+  analysis?: Parameters<typeof linkAnalysis>[1] | null;
 };
 
 /** One D1 batch: every row lands or none does. */
-export async function insertIssue(db: D1Database, { issue, report, evidence, history, escrow }: NewIssue) {
+export async function insertIssue(db: D1Database, { issue, report, evidence, history, escrow, analysis }: NewIssue) {
   const d = drizzle(db);
   await d.batch([
     d.insert(issues).values(issue),
@@ -40,5 +43,6 @@ export async function insertIssue(db: D1Database, { issue, report, evidence, his
     d.insert(statusHistory).values(history),
     ...evidence.map((row) => d.insert(evidenceMedia).values(row)),
     ...(escrow ? [d.insert(reporterIdentityEscrow).values(escrow).onConflictDoNothing()] : []),
+    ...(analysis ? [linkAnalysis(db, analysis)] : []),
   ]);
 }

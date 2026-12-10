@@ -4,6 +4,7 @@ import { api, refreshSession } from '../../lib/api-client';
 import { toApiError } from '../../lib/errors';
 import { sessionStore, setSession } from '../../lib/session';
 import { clearWatchlist } from '../../lib/watchlist';
+import { forgetPatrol } from '../patrol/buffer';
 import { forgetUser, markUnreachable } from '../report/outbox/owner';
 
 async function sessionFrom(res: Awaited<ReturnType<typeof api.api.auth.google.$post>>) {
@@ -23,6 +24,7 @@ export async function signOut() {
   } finally {
     forgetUser();
     clearWatchlist();
+    forgetPatrol(); // unreviewed patrol frames are unblurred: they do not outlive the session on this device
     setSession(null); // the in-memory token goes even if the network call fails
   }
 }

@@ -14,6 +14,23 @@ export const CATEGORIES = [
   'OTHER',
 ] as const;
 
+/** How a category reads in the UI and in server-written summaries. */
+export const CATEGORY_LABELS: Record<(typeof CATEGORIES)[number], string> = {
+  WATER_SUPPLY: 'Water',
+  WASHROOM_SANITATION: 'Washrooms',
+  ELECTRICAL_LIGHTING: 'Power and lights',
+  WIFI_NETWORK: 'Wi-Fi',
+  HOSTEL_MAINTENANCE: 'Hostel upkeep',
+  MESS_HYGIENE: 'Mess hygiene',
+  ROAD_PATHWAY: 'Roads and paths',
+  DRAINAGE_WATERLOGGING: 'Drainage',
+  GARBAGE_WASTE: 'Garbage',
+  CLASSROOM_LAB_AV: 'Classrooms and labs',
+  SAFETY_HAZARD: 'Safety hazard',
+  TREE_GROUNDS: 'Trees and grounds',
+  OTHER: 'Other',
+};
+
 export const ISSUE_STATUSES = [
   'Open',
   'Acknowledged',

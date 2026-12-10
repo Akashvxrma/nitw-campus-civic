@@ -1,4 +1,4 @@
-# Audit: Phase A re-audit of Parts 0 to 3, and Parts 4 to 6 review
+# Audit: Phase A re-audit of Parts 0 to 3, Parts 4 to 7 review, release readiness
 
 Date: 2026-12-10. Scope: `apps/api`, `apps/web`, `packages/shared` at commit 691fc43 plus the Part 4 working tree.
 Method: code reading of auth, escrow, issues, uploads and map modules; targeted tests for every fix
@@ -62,7 +62,65 @@ access-control break), Medium (security hardening or a broken requirement), Low 
 | R23 | Three colluding accounts can hide any report's media until review. Title and description stay visible, so a flag cannot bury a complaint. | By design (FR-27). Flags are rate-limited; moderator decisions are logged. |
 | R24 | FR-28 is partial: the console shows a SHA-256 of the seeded map files, not the upstream git commit; there is no zone-boundary editor or room-name suggestion queue; retired OSM ids are listed but not re-anchored. Local names appear on profiles, issues, reports and server search, not on map labels. | Add if the institute wants in-app boundary editing. |
 | R25 | `/api/pulse`, `/api/zones` and the topic summaries read every counted issue on each request, with no cache or rate limit (CSV export is limited per IP). | Fine at campus scale; add a short cache before heavy public traffic. |
+| R27 | Redaction is the client's word. The server checks the flag, the size and the owner, not the pixels. Photos get auto-blur plus the reporter's confirmation; video frames sent to AI get auto-blur only, with no manual review. | AI is opt-in and refuses clips when face detection does not complete. BlazeFace misses faces, number plates and ID cards. |
+| R28 | **Gemini has never been called live** (no key). The adapter follows Google's REST docs and is tested against a stubbed `fetch`; the default model is `gemini-3.8-flash`. Using it sends campus photos and questions to Google. | Run a staging smoke with a real key, read the provider's data-use terms and add this to the SRS 9.3 sign-off. |
+| R29 | A scan copy can be left in R2 if the client never calls analyze, a frame earlier in the same request fails the check, or AI is unconfigured. A draft analysis that is never filed keeps its owner tag. | Copies are never served (404) and cannot be attached. The tag is per analysis and linked to no issue. Add a cleanup job if volume matters. |
+| R30 | The patrol fence is only as good as GPS and OSM: an unmapped building is not fenced, and drift near a wall can read as outdoors. A still phone that stops reporting positions pauses after 20 s. Not tried on a real phone. | Fails closed on no fix, a fix worse than 30 m or silence; courtyards count as indoors. Walk-test around hostels before rollout. |
+| R31 | Patrol access is by role (`RESOLVER`, `MODERATOR_ADMIN`); there is no per-person patrol grant. Patrol filings replace the 10/day citizen quota with 30 per patrol and 60 per day. "Outdoors" includes `NEAR_BUILDING`, `AMENITY`, `ROAD` and `OPEN_ZONE`. The patrol tag is not stored on the issue. | Our choices where the spec is silent. Rejecting `NEAR_BUILDING` would block most campus roads. |
+| R32 | Patrol drafts are unblurred on the device until reviewed. | Kept at most 48 h, shown only to their owner and erased on explicit sign-out (not on session expiry). |
+| R33 | `/explore`: signed-out users share a rate limit per IP (a campus NAT counts as one); the refusal list also turns away harmless questions that mention users, phones or sessions; the keyword fallback knows limited English; each question reads every matching row (as R25). | Private-campus mode limits per user. |
+| R34 | Once, in the first browser smoke, a `/report` submit the server accepted (201, row and `ai_analyses` link present) showed "Saved on this device". It did not recur in later submits, including a cold restart. Cause unknown. | The draft ID makes a resend return the same issue, so no duplicate. Watch for it in staging. |
 | R26 | Report topics are our reading of the spec: dark spots = all `ELECTRICAL_LIGHTING`; hostel sanitation = washrooms and garbage in MHOST, OHOSP, LHOST. Statistics leave out issues archived without ever being resolved. | Change `REPORT_TOPICS` or `counted` if the institute reads them differently. |
+
+## Part 7 security properties (by construction and tested)
+
+- AI reads only the caller's own still images, at most 6, at most 720 px (read from the file header) and marked redacted: filed
+  evidence by `evidence_media.redacted_client_side`, draft frames by the flag signed into their upload slot. Otherwise 422.
+- Draft frames use a separate `AI_SCAN` phase: EXIF-scrubbed on upload, never served, never attachable, deleted once read.
+- 10 scans per user per 24 h. The model call is cut off at 6 s. A model reply must pass a strict shape or it is dropped.
+- `ai_analyses` stores no user id. The per-analysis owner tag is cleared in the batch that links it to an issue.
+- The Gemini key travels in a header, never in a URL or a log. Outside development the vision stub is refused (503).
+- `/explore`: no model writes SQL or statistics. A question becomes one of five Zod-checked intents or nothing; the one query
+  path reads `issues`, `zones` and `spatial_assets` with bound values. Tests record every statement and find none touching
+  `users`, `auth_sessions`, `reporter_identity_escrow` or `issue_reports`. (The rate limiter writes `rate_limit_hits`.)
+- Patrol: staff only (403), outdoor point re-checked by the server (422), photos only, 30 per patrol. The browser stops the camera
+  tracks and clears the 60 s buffer when it pauses; nothing uploads before review, face blur and confirmation.
+- R21 (blind suspension of an anonymous author) is still **off**: no code path opens identity escrow.
+
+## Production deployment checklist
+
+**Not ready to deploy.** Nothing below has been done against a real Cloudflare account.
+
+Blockers:
+
+- [ ] **Never deploy `wrangler.jsonc` as it stands:** its `vars` are local defaults (`ENVIRONMENT=development`,
+      `DEV_AUTH_BYPASS=true`), which would let anyone sign in as a moderator. Add per-environment values:
+      `ENVIRONMENT`, real `ALLOWED_ORIGINS`, **`DEV_AUTH_BYPASS=false`**, **`PUBLIC_READ_ENABLED=false`** (until SRS 9.3 sign-off).
+- [ ] `wrangler d1 create nitw-civic` and put the real `database_id` in place of the zeros;
+      `wrangler r2 bucket create nitw-civic-media`.
+- [ ] `wrangler secret put` for each of: `GOOGLE_CLIENT_ID`, `JWT_SECRET`, `ESCROW_ENCRYPTION_KEY`, `TURNSTILE_SECRET_KEY`,
+      and `GEMINI_API_KEY` if AI is on. Back up the escrow key (R8).
+- [ ] `wrangler d1 migrations apply nitw-civic --remote`, then seed zones and spatial assets. **`pnpm db:seed` writes only
+      to the local database**, so a remote seeding step must be written; without it no issue can be filed.
+- [ ] Assign the first moderator and resolver roles and scopes. No screen or script does this; it is manual SQL today.
+- [ ] Enter real `escalation_contacts` and verify them in `/admin/spatial` (all are placeholders, R13).
+- [ ] Replace the log-only `NotificationSender` (`features/notifications/sender.ts`) and decide how addresses are collected (R12).
+- [ ] Fill NITW Security and Dispensary numbers in `apps/web/src/features/report/emergency-contacts.ts` (both `null`).
+
+Before launch:
+
+- [ ] AI: either `AI_PROVIDER=gemini` with the key and a real staging scan (R28), or leave it unset (photo assist answers 503
+      and the report form carries on; `/explore` uses keywords).
+- [ ] Web build with `VITE_API_URL`, `VITE_GOOGLE_CLIENT_ID`, `VITE_TURNSTILE_SITE_KEY`; web and API must be same-site (cookie).
+- [ ] Staging smoke on real phones (Android Chrome, iOS Safari): camera, GPS fence, video range playback.
+- [ ] Check the D1 per-invocation query limit against the SLA sweep (R15); confirm the cron fires.
+- [ ] CI for typecheck, lint, test, build; alerts on 5xx and latency; an independent security review.
+- [ ] Rollback: `wrangler rollback` for the Worker, D1 Time Travel for data. Migration `0009` rebuilds `ai_analyses`
+      (empty before this release) and the older Worker does not use it.
+
+Release readiness against the six gates of `release-checklist.md` (0 to 2 each): functional 1 (no live model, no real devices),
+non-functional 1 (no load test, metrics or alerts), security 1 (tests and self-review; `pnpm audit --prod` clean),
+deployment 0, execution plan 1, post-release 0. **Total 4/12; the checklist says do not release below 10.**
 
 ## Part 6 security properties (by construction and tested)
 

@@ -42,9 +42,11 @@ export function AppShell() {
           <Link to="/pulse" className="wide">Pulse</Link>
           <Link to="/report" className="wide">Report{queuedBadge}</Link>
           <Link to="/zones">Zones</Link>
+          <Link to="/explore">Ask AI</Link>
           <Link to="/directory" className="wide">Directory</Link>
           <Link to="/my-reports" className="wide">My reports{unreadBadge}</Link>
           {staff && <Link to="/triage">Triage</Link>}
+          {staff && <Link to="/patrol">Patrol</Link>}
           {user?.role === 'MODERATOR_ADMIN' && <Link to="/admin">Admin</Link>}
           <Link to="/scan">Scan</Link>
         </nav>

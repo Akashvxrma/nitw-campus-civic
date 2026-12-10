@@ -97,7 +97,10 @@ export const verifications = sqliteTable(
 export const aiAnalyses = sqliteTable('ai_analyses', {
   id: id(),
   issueId: text('issue_id').references(() => issues.id),
-  evidenceMediaId: text('evidence_media_id').notNull().references(() => evidenceMedia.id),
+  /** NULL while a draft is unfiled: evidence rows exist only once an issue does. */
+  evidenceMediaId: text('evidence_media_id').references(() => evidenceMedia.id),
+  /** Per-analysis keyed tag of who may claim a draft suggestion; cleared when it is linked to an issue. */
+  ownerTag: text('owner_tag'),
   modelName: text('model_name').notNull(),
   suggestedCategory: text('suggested_category', { enum: CATEGORIES }),
   suggestedSeverity: text('suggested_severity', { enum: SEVERITIES }),

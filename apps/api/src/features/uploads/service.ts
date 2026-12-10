@@ -18,8 +18,8 @@ const AFTER_ROLES: readonly AuthUser['role'][] = ['RESOLVER', 'MODERATOR_ADMIN']
 export async function presignUpload(config: Config, user: AuthUser, input: PresignRequest) {
   if (input.phase === 'AFTER' && !AFTER_ROLES.includes(user.role)) throw new ForbiddenError('Only resolvers upload AFTER photos');
   const storageKey = `${crypto.randomUUID()}.${MEDIA_EXTENSIONS[input.contentType]}`;
-  const { contentType, bytes, phase } = input;
-  const token = await signUploadToken({ sub: user.id, key: storageKey, contentType, bytes, phase }, config.JWT_SECRET);
+  const { contentType, bytes, phase, redacted } = input;
+  const token = await signUploadToken({ sub: user.id, key: storageKey, contentType, bytes, phase, redacted }, config.JWT_SECRET);
   return { token, storageKey, expiresInS: UPLOAD_TTL_S };
 }
 
@@ -35,7 +35,11 @@ export async function storeUpload(config: Config, userId: string, token: string 
   // Per-object keyed tag: bucket metadata never names a person and never links two uploads.
   await config.MEDIA_BUCKET.put(claims.key, bytes, {
     httpMetadata: { contentType: claims.contentType },
-    customMetadata: { owner: await uploadOwnerTag(userId, claims.key, config.ESCROW_ENCRYPTION_KEY), phase: claims.phase },
+    customMetadata: {
+      owner: await uploadOwnerTag(userId, claims.key, config.ESCROW_ENCRYPTION_KEY),
+      phase: claims.phase,
+      redacted: String(claims.redacted === true),
+    },
   });
   return { storageKey: claims.key, publicUrl: await mediaUrl(config, claims.key), bytes: bytes.byteLength, mediaType: claims.contentType };
 }
@@ -57,6 +61,7 @@ export async function readEvidence(config: Config, key: string, rangeHeader: str
     range = parsed;
   }
   const object = await config.MEDIA_BUCKET.get(key, range ? { range } : undefined);
-  if (!object) throw new NotFoundError('Evidence not found');
+  // AI scan copies are never served, even in the moment before they are deleted.
+  if (!object || object.customMetadata?.phase === 'AI_SCAN') throw new NotFoundError('Evidence not found');
   return { kind: 'body', object, range };
 }

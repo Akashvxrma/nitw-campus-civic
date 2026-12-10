@@ -62,7 +62,7 @@ export function useReport(prefill: ReportSearch) {
 
   async function submit() {
     const userId = draftOwner();
-    const { point, category, title, description, severity, isPseudonymous, roomLabel, landmarkNote } = form;
+    const { point, category, title, description, severity, isPseudonymous, roomLabel, landmarkNote, aiAnalysisId } = form;
     if (!userId) return setError('Sign in to send this report.');
     if (!point || !category || !spot) return;
     setBusy(true);
@@ -70,7 +70,7 @@ export function useReport(prefill: ReportSearch) {
     try {
       // A floor kept from before the pin moved may not exist in the new building.
       const floorLevel = form.floorLevel !== null && form.floorLevel < floorsOf(spot) ? form.floorLevel : null;
-      const fields = { point, category, title: title.trim(), description: description.trim(), severity, isPseudonymous, floorLevel, roomLabel, landmarkNote };
+      const fields = { point, category, title: title.trim(), description: description.trim(), severity, isPseudonymous, floorLevel, roomLabel, landmarkNote, ...(aiAnalysisId ? { aiAnalysisId } : {}) };
       const files = (evidence ?? []).map((e) => e.file);
       setResult(await outbox.submit({ draftId: draftId.current, userId, createdAt: Date.now(), fields, files }));
       setMedia(NO_MEDIA); // the sent or queued copy is the only one that should remain
@@ -79,6 +79,12 @@ export function useReport(prefill: ReportSearch) {
     } finally {
       setBusy(false);
     }
+  }
+
+  /** A suggestion describes particular pictures; changing them detaches it. */
+  function changeMedia(next: Media) {
+    setMedia(next);
+    set({ aiAnalysisId: null });
   }
 
   function reset() {
@@ -90,7 +96,7 @@ export function useReport(prefill: ReportSearch) {
   }
 
   return {
-    campus, step, setStep, media, setMedia, confirmed, setConfirmed, form, set, spot, evidence, hasMedia, problem, busy, error, result, submit, reset,
+    campus, step, setStep, media, setMedia: changeMedia, confirmed, setConfirmed, form, set, spot, evidence, hasMedia, problem, busy, error, result, submit, reset,
     duplicates: { candidates, observing, observe, separate: () => setSeparateFor(dupeKey) },
   };
 }

@@ -1,4 +1,4 @@
-import { EVIDENCE_PHASES, MEDIA_TYPES, UnauthorizedError } from '@nitw/shared';
+import { MEDIA_TYPES, UnauthorizedError, UPLOAD_PHASES } from '@nitw/shared';
 import { Jwt } from 'hono/utils/jwt';
 import { z } from 'zod';
 
@@ -11,7 +11,8 @@ const claimsSchema = z.object({
   key: z.string(),
   contentType: z.enum(MEDIA_TYPES),
   bytes: z.number().int().positive(),
-  phase: z.enum(EVIDENCE_PHASES),
+  phase: z.enum(UPLOAD_PHASES),
+  redacted: z.boolean().optional(),
 });
 export type UploadClaims = z.infer<typeof claimsSchema>;
 

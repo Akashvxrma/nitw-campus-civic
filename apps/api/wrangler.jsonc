@@ -12,7 +12,10 @@
     // Local development only. Set per environment before any deploy (code default is "false").
     "PUBLIC_READ_ENABLED": "true",
     // Local only: enables POST /api/auth/dev-login and skips Turnstile. Config rejects it unless ENVIRONMENT=development.
-    "DEV_AUTH_BYPASS": "true"
+    "DEV_AUTH_BYPASS": "true",
+    // FR-17/18. "stub" is the deterministic local adapter; outside development it never fakes a photo analysis.
+    // For Gemini set "gemini" here and `wrangler secret put GEMINI_API_KEY`.
+    "AI_PROVIDER": "stub"
   },
   "d1_databases": [
     {

@@ -30,6 +30,10 @@ export const createIssueSchema = z
     landmarkNote: z.string().trim().max(LANDMARK_MAX),
     media: z.array(z.strictObject({ storageKey: storageKeySchema, width: dimension, height: dimension })).max(MAX_PHOTOS),
     turnstileToken: z.string().max(2048).optional(),
+    /** FR-17: the suggestion this draft was pre-filled from, so acceptance can be recorded. */
+    aiAnalysisId: z.uuid().optional(),
+    /** FR-19: filed from a patrol review queue. Staff only, outdoor points and photos only. */
+    patrol: z.strictObject({ patrolId: z.uuid() }).optional(),
   })
   .superRefine((v, ctx) => {
     if (v.category === 'OTHER' && v.description.length < OTHER_DETAILS_MIN) {
@@ -41,4 +45,6 @@ export const createIssueSchema = z
   });
 
 export type CreateIssueInput = z.infer<typeof createIssueSchema>;
+export const patrolPointSchema = z.strictObject({ point: lngLatSchema });
+
 export type CreatedIssue = { publicId: string; evidence: string[] };

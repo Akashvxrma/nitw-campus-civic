@@ -16,6 +16,9 @@ const keySchema = z.string().refine((v) => {
   }
 }, 'Must be 32 bytes, base64');
 
+/** An unfilled `KEY=` line means unset, not a broken deployment. */
+const optional = <S extends z.ZodType>(schema: S) => z.preprocess((v) => (v === '' ? undefined : v), schema.optional());
+
 const envSchema = z
   .object({
     DB: z.custom<D1Database>((v) => typeof v === 'object' && v !== null && 'prepare' in v, 'Missing D1 binding'),
@@ -32,6 +35,10 @@ const envSchema = z
     ESCROW_ENCRYPTION_KEY: keySchema,
     TURNSTILE_SECRET_KEY: z.string().min(1),
     DEV_AUTH_BYPASS: flag,
+    // FR-17/FR-18. Resolution rules live in shared/ai/provider.ts.
+    AI_PROVIDER: optional(z.enum(['gemini', 'stub'])),
+    GEMINI_API_KEY: optional(z.string().min(1)),
+    GEMINI_MODEL: optional(z.string().regex(/^[a-z0-9.-]+$/)),
   })
   .refine((env) => !env.DEV_AUTH_BYPASS || env.ENVIRONMENT === 'development', {
     path: ['DEV_AUTH_BYPASS'],

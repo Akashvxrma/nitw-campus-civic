@@ -123,10 +123,26 @@ const adminSpatialRoute = createRoute({
   errorComponent: RouteError,
 });
 
+// Phase 3. Lazy: Recharts and the patrol camera code stay out of the entry chunk.
+const exploreRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/explore',
+  component: lazyRouteComponent(() => import('./features/explore/ExplorePage'), 'ExplorePage'),
+  errorComponent: RouteError,
+});
+// FR-19: the page itself refuses non-staff; the API enforces it.
+const patrolRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/patrol',
+  component: lazyRouteComponent(() => import('./features/patrol/PatrolPage'), 'PatrolPage'),
+  errorComponent: RouteError,
+});
+
 export const router = createRouter({
   routeTree: rootRoute.addChildren([
     indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute, triageRoute, myReportsRoute,
     pulseRoute, reportsRoute, topicRoute, zonesRoute, zoneRoute, blockRoute, directoryRoute, adminRoute, adminSpatialRoute,
+    exploreRoute, patrolRoute,
   ]),
 });
 

@@ -1,6 +1,7 @@
 import { getRouteApi, Link } from '@tanstack/react-router';
 import { useSession } from '../../lib/session';
 import '../../styles/report.css';
+import { AiSuggest } from './AiSuggest';
 import { DetailsStep } from './DetailsStep';
 import { DuplicateBanner } from './DuplicateBanner';
 import { LocationStep } from './LocationStep';
@@ -63,6 +64,7 @@ export function ReportPage() {
             }}
           >
             <h2>Describe it</h2>
+            {r.hasMedia && <AiSuggest media={r.media} title={r.form.title} set={r.set} />}
             <DetailsStep form={r.form} hasMedia={r.hasMedia} set={r.set} />
             {r.duplicates.candidates.length > 0 && (
               <DuplicateBanner candidates={r.duplicates.candidates} busy={r.duplicates.observing}

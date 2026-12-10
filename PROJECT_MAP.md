@@ -11,10 +11,13 @@ packages/shared/
                        IssueDetail, DuplicateCandidate, issueParamSchema), sla (FR-24 schedule, slaProgress,
                        priorityScore, 14-day pause cap), triage-schemas (Part 5 bodies and response types),
                        moderation-schemas (flags, moderate, merge, contacts, spatial overrides),
-                       insight-schemas (REPORT_TOPICS, CSV_COLUMNS, MIN_SAMPLE, profile/directory types, anchorSlug)
+                       insight-schemas (REPORT_TOPICS, CSV_COLUMNS, MIN_SAMPLE, profile/directory types, anchorSlug),
+                       ai-schemas (FR-17 limits, suggestion Zod), explore-schemas (FR-18 intents, examples),
+                       frames (brightness/sharpness gates); CATEGORY_LABELS in constants
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
                        campus.ts = vendor data + overlays wired up (import @nitw/shared/campus)
+                       patrol.ts (FR-19 indoor fence over building outer rings, cadence, 30 cap)
   data/                zones.json (generated), asset_display_overrides.json
   tools/               build-zones.mjs (zone-layout.mjs is the hand-edited input, dissolve.mjs)
 
@@ -53,6 +56,12 @@ apps/api/
   src/features/zones/  GET /api/zones, /api/zones/:zoneId, /api/blocks/:anchorId (`way-123` slug)
   src/features/directory/ GET /api/directory, POST /api/directory/:contactId/flag
   src/features/admin-spatial/ GET /api/admin/spatial/status, PATCH /api/admin/spatial/overrides, PATCH /api/admin/contacts/:contactId
+  src/features/ai/     POST /api/ai/analyze-media (FR-17): frames (privacy gate), image-size, service (10/24 h),
+                       repository (ai_analyses; linkAnalysis runs in the issue-create batch)
+  src/features/explore/ POST /api/explore/ask (FR-18): service (refusal list, intent), repository (the only
+                       query path: issues + zones + spatial_assets), answers (templated summary and chart)
+  src/features/patrol/ POST /api/patrol/validate-point (FR-19); service also gates `patrol` submissions in create-service
+  src/shared/ai/       provider (gemini | stub; fail-closed rules), gemini (fetch, 6 s), stub (keywords, demo vision)
   src/shared/metrics.ts scorecard, weeklySeries (IST weeks); db/metric-rows.ts `counted` (what statistics include); csv.ts
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
@@ -79,9 +88,11 @@ apps/api/
                        archive_reason), 0006 issues(category, latitude) index, 0007 SLA window and pause columns,
                        users.notification_frequency, notifications.dispatched_at, SLA backfill, 0008 issue_flags,
                        emergency_overrides, contact_reports, spatial_overrides, moderation_actions (append-only),
-                       escalation_contacts.department (tier 0 = directory only), evidence storage-key index
+                       escalation_contacts.department (tier 0 = directory only), evidence storage-key index,
+                       0009 ai_analyses.evidence_media_id nullable + owner_tag
   wrangler.jsonc       cron */15, D1 binding DB, R2 binding MEDIA_BUCKET, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
-  .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY)
+  .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY,
+                       optional GEMINI_API_KEY; AI_PROVIDER, GEMINI_MODEL)
 
 apps/web/
   build/nitw-assets.ts serves/emits vendor data, font, style.json at /nitw/ and builds sw.js
@@ -116,11 +127,15 @@ apps/web/
   src/features/directory/ "/directory" (lazy): instant search, chips, call/email/copy/report
   src/features/admin/  "/admin", "/admin/spatial" (lazy, MODERATOR_ADMIN): queue, override approval, merge, contacts, names
   src/features/scan/   "/scan" (lazy): ScanPage, useCamera, decode (BarcodeDetector, lazy jsqr), target (in-app only)
+  src/features/explore/ "/explore" (lazy): ExplorePage, ExploreChart
+  src/features/patrol/ "/patrol" (lazy, staff only): PatrolPage, usePatrol (walk loop), capture (GPS fence, camera),
+                       buffer (IndexedDB nitw-patrol-buffer; erased on sign-out), ReviewCard (blur, approve via outbox)
   src/features/report/ "/report?anchor=&floor=&room=": ReportPage, useReport, MediaStep (BlurCanvas),
                        LocationStep (PinMap), DetailsStep (EmergencyBanner), Preview, Outcome,
                        form (step rules), evidence (stamped upload bytes), emergency-contacts,
                        duplicates + DuplicateBanner (FR-11 check before submit, Add my observation)
-    media/             sanitize (resize/encode), blur, faces (2.5 s budget), stamp, capture
+    media/             sanitize (resize/encode), blur, faces (2.5 s budget), stamp, capture, gate (frame stats)
+    ai/                AiSuggest's logic: assist (redacted 720 px frames, light gate), video-frames
     location/          campus-resolver (shared resolver in the browser)
     outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send (uploadFile by phase), index
                        (sync triggers), owner, turnstile
@@ -159,4 +174,8 @@ vendor/nitw.map/       read-only campus data and ES modules
 - Merged issues: reports keep the voter pseudonym of the issue they were filed on; use `hasCorroborated` (detail-service), never a single HMAC lookup.
 - `moderation_state`: `flagged` stays listed with media hidden; only `rejected` (and merged) issues disappear.
 - Local building names live in `spatial_overrides`; `seedSpatial` reapplies them.
-- Open items: anonymous-author suspension (decision), real contacts, email/push; see audit.md.
+- AI frames are `AI_SCAN` uploads: a draft has no evidence row yet. Never serve or attach that phase.
+- `ai_analyses` must never hold a user id; its owner tag is cleared when linked to an issue.
+- drizzle-kit table rebuilds can SELECT a newly added column from the old table (0009 was fixed by hand): read the SQL.
+- Open items: anonymous-author suspension (decision, still off), real contacts, email/push, deployment blockers;
+  see the checklist in audit.md.

@@ -14,3 +14,10 @@ JWT_SECRET=dev-only-jwt-secret-change-me-0123456789
 ESCROW_ENCRYPTION_KEY=ZGV2LW9ubHktZXNjcm93LWtleS0zMi1ieXRlcyEhISE=
 # Cloudflare's always-pass test secret; use the real one per environment.
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
+
+# FR-17/18 AI assist. Without a key, development uses a deterministic stub (clearly labelled in the UI).
+AI_PROVIDER=stub
+# For real analysis: AI_PROVIDER=gemini plus a key. Selected without a key in staging/production => 503.
+GEMINI_API_KEY=
+# Optional model override (default gemini-3.8-flash).
+GEMINI_MODEL=

@@ -2,8 +2,10 @@ import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { adminSpatialRoutes } from './features/admin-spatial/routes';
+import { aiRoutes } from './features/ai/routes';
 import { authRoutes } from './features/auth/routes';
 import { directoryRoutes } from './features/directory/routes';
+import { exploreRoutes } from './features/explore/routes';
 import { healthRoutes } from './features/health/routes';
 import { issueRoutes } from './features/issues/routes';
 import { lifecycleRoutes } from './features/lifecycle/routes';
@@ -11,6 +13,7 @@ import { mergeRoutes } from './features/merge/routes';
 import { moderationRoutes } from './features/moderation/routes';
 import { notificationRoutes } from './features/notifications/routes';
 import { observationRoutes } from './features/observations/routes';
+import { patrolRoutes } from './features/patrol/routes';
 import { pulseRoutes } from './features/pulse/routes';
 import { reportRoutes } from './features/reports/routes';
 import { slaRoutes } from './features/sla/routes';
@@ -48,6 +51,9 @@ export const app = base
   .route('/', reportRoutes)
   .route('/', zoneRoutes)
   .route('/', directoryRoutes)
-  .route('/', adminSpatialRoutes);
+  .route('/', adminSpatialRoutes)
+  .route('/', aiRoutes)
+  .route('/', exploreRoutes)
+  .route('/', patrolRoutes);
 
 export type AppType = typeof app;

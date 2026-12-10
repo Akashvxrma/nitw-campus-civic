@@ -1,7 +1,7 @@
-# Testing: verified matrix, Parts 0 to 6
+# Testing: verified matrix, Parts 0 to 7
 
-Last full run: 2026-12-10, after Part 6 (pulse, reports, profiles, directory, moderation, merge, admin). Every row
-below was observed passing in that run; nothing here is inferred.
+Last full run: 2026-12-10, after Part 7 (AI vision assist, Ask Campus AI, patrol mode). Every row below was observed
+passing in that run; nothing here is inferred.
 
 ## Gate
 
@@ -9,15 +9,14 @@ below was observed passing in that run; nothing here is inferred.
 |---|---|---|
 | Types | `pnpm typecheck` | exit 0 (shared, api incl. `tsconfig.node.json`, web) |
 | Lint | `pnpm lint` | `eslint . --max-warnings 0`, exit 0 |
-| Unit and integration | `pnpm test` | **327 passed**: shared 51, api 214, web 62 |
-| Build | `pnpm build` | wrangler dry-run 1381.02 KiB (gzip 254.49); vite build OK |
-| Migrations | `pnpm db:migrate:local` | 0008 applied (14 commands); rerun: "No migrations to apply". All 9 also apply from empty |
-| Seed | `pnpm db:seed` twice | 5 new directory services (37 contacts), then 0 |
+| Unit and integration | `pnpm test` | **369 passed**: shared 57, api 247, web 65 |
+| Build | `pnpm build` | wrangler dry-run 1408.85 KiB (gzip 263.80); vite build OK |
+| Migrations | `pnpm db:migrate:local` | `0009_ai_draft_analyses` applied (7 commands). Tests apply all 10 from empty |
+| Dependencies | `pnpm audit --prod` | No known vulnerabilities |
 
-Build notes: entry chunk 457.74 kB (450.57 kB after Part 5). Recharts is only in the lazy `PulsePage` chunk
-(437.02 kB). Other Part 6 pages are lazy, 0.7 to 6.4 kB each. The only size warning is the existing `maplibre-gl`
-chunk (973 kB). Measure bundle sizes with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the
-bundler drops most of the app.
+Build notes: entry chunk 465.84 kB (457.74 kB after Part 6). Lazy: `ExplorePage` 4.48 kB, `PatrolPage` 9.91 kB, shared
+Recharts `charts` 433.60 kB. The only size warning is the existing `maplibre-gl` chunk (971.68 kB). Measure bundle sizes
+with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the bundler drops most of the app.
 
 ## Suites
 
@@ -57,6 +56,11 @@ bundler drops most of the app.
 | 6 | `apps/api/src/test/merge.test.ts` | 7 | reports/media transfer, recount, circular and cross-zone refusal, flat chains, no re-voting |
 | 6 | `apps/api/src/test/insights.test.ts` | 12 | insufficient sample, CSV PII + formula guard + paging, private mode, profiles, directory, contact verify, spatial status |
 | 6 | `apps/web/src/features/map/search.test.ts` | 1 | `/map?zone=&category=` drill-down parsing |
+| 7 | `apps/api/src/test/ai.test.ts` | 12 | redaction/owner/size gate, scan copies unserved, `ai_analyses` + `user_accepted`, 10/24 h, 6 s timeout, 503 fail-closed |
+| 7 | `apps/api/src/test/explore.test.ts` | 14 | injection and off-topic clarify, smuggled model replies, SQL recording, five intents, rate limit, private and production modes |
+| 7 | `apps/api/src/test/patrol.test.ts` | 7 | role gate, Ramaapa/NAB geofence 422, photos only, 30 per patrol and 60 per day |
+| 7 | `packages/shared/src/spatial/patrol.test.ts` | 6 | dark/bright/blurry gate, courtyards, weak GPS, 1.5 km/h + 15 m cadence, 20 m dedupe, cap 30 |
+| 7 | `apps/web/src/features/patrol/buffer.test.ts` | 3 | 60 s rolling buffer, owner and age cleanup, clip sampling ≤1.5 fps / 6 frames |
 
 ## Required invariants and where they are proven
 
@@ -82,6 +86,28 @@ bundler drops most of the app.
 | `< 5` closed → no median; CSV has no PII and neutralises `=cmd` | insights "pulse", "thematic reports and CSV" |
 | Contact PATCH stamps `verified_at`; directory shows it | insights "directory and contact verification" |
 | Watchlist cleared when the session expires | session "anonymous watchlist (audit R16)" |
+| Unredacted media 422; 11th scan in 24 h 429; >6 s degrades to manual; acceptance recorded | ai |
+| `DROP TABLE users; show reporter emails` → curated prompts, no identity-table statement | explore "prompt injection" |
+| Students 403 on patrol; inside Ramaapa / NAB `contains === true` and 422; ≤30 per patrol | patrol |
+
+## Live smoke, Part 7 (headless Chrome over DevTools protocol, 53/53 from a cold start)
+
+API: `wrangler dev --persist-to <throwaway copy of .wrangler/state>`; the real local database received no test rows.
+Web: Vite dev. AI: the stub provider. Camera: Chrome's fake device fed a textured clip. GPS: DevTools override.
+
+| # | Viewport | Step | Result |
+|---|---|---|---|
+| 1 | both | `/report`: nothing pre-selected; AI Suggest fills category, severity, title; badge, box overlay, demo label; manual override wins | PASS |
+| 2 | both | Black photo: "Image too dark for AI assist", pickers untouched | PASS |
+| 3 | both | `/explore`: summary, bar chart, issue links, disclaimer; weekly trend with legend; off-topic and injection show prompts only | PASS |
+| 4 | both | `/patrol`: student refused; resolver camera on a road, drafts every ~22 m | PASS |
+| 5 | both | GPS into Ramaapa: paused message, camera released, buffer emptied, nothing captured; resumes outside | PASS |
+| 6 | both | Finish, open a draft: blur canvas, edit, confirm, approve → new `NITW-INFRA` id | PASS |
+| 7 | both | No horizontal overflow; no console errors or warnings apart from MediaPipe's native log lines (the existing face detector) | PASS |
+
+Smoke-found defects fixed: category codes as chart labels; speed and a stale note shown while paused. A privacy defect
+found in review before the smoke: blurring a patrol photo after ticking "I checked" would have sent the earlier render.
+One unexplained queued submit in the first run is recorded as audit R34.
 
 ## Live smoke, Part 6 (headless Chrome over DevTools protocol, 51/51)
 
@@ -153,6 +179,8 @@ only defined in the lazily loaded report stylesheet. All test rows, sessions, ra
 
 ## Not covered
 
+- A real Gemini call (no key), real phones for patrol (camera, GPS drift, battery) and the video-clip AI path in a browser.
+- The Part 7 screens in the light theme.
 - The second moderator's Approve button and "Suspend author" in a browser (dev sign-in has one moderator; both API-tested).
 - Part 6 pages in the light theme (chart colours were checked with a validator, not viewed).
 - Real email or push delivery (stub only) and the 08:00 IST digest firing on a real schedule.

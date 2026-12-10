@@ -1,5 +1,5 @@
 // One draft to the server: presign and upload each file, then file the issue.
-import type { CreatedIssue, EvidencePhase } from '@nitw/shared';
+import type { CreatedIssue, UploadPhase } from '@nitw/shared';
 import { api, apiBaseUrl, authFetch } from '../../../lib/api-client';
 import { ApiError, toApiError } from '../../../lib/errors';
 import { watch } from '../../../lib/watchlist';
@@ -10,10 +10,13 @@ const TIMEOUT_MS = 20_000;
 const UPLOAD_TIMEOUT_MS = 90_000;
 const timeout = (ms = TIMEOUT_MS) => ({ signal: AbortSignal.timeout(ms) });
 
-/** Presign then PUT one file. Also used for OBSERVATION and AFTER photos on the issue page. */
-export async function uploadFile(file: DraftFile, index: number, phase: EvidencePhase = 'BEFORE'): Promise<string> {
+/**
+ * Presign then PUT one file. Also used for OBSERVATION and AFTER photos on the issue page, and for AI_SCAN
+ * frames, which are declared redacted: only pass that phase for frames already blurred on this device.
+ */
+export async function uploadFile(file: DraftFile, index: number, phase: UploadPhase = 'BEFORE'): Promise<string> {
   const presign = await api.api.uploads.presign.$post(
-    { json: { filename: `evidence-${index + 1}`, contentType: file.type, bytes: file.data.byteLength, phase } },
+    { json: { filename: `evidence-${index + 1}`, contentType: file.type, bytes: file.data.byteLength, phase, ...(phase === 'AI_SCAN' ? { redacted: true } : {}) } },
     { init: timeout() },
   );
   if (!presign.ok) throw await toApiError(presign);

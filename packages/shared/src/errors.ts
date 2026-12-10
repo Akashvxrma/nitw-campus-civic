@@ -40,6 +40,12 @@ export class ConflictError extends AppError {
   }
 }
 
+export class UnavailableError extends AppError {
+  constructor(message = 'Temporarily unavailable', details?: unknown) {
+    super(message, 'UNAVAILABLE', 503, details);
+  }
+}
+
 export class RateLimitError extends AppError {
   constructor(message = 'Too many requests', details?: { retryAfterS: number }) {
     super(message, 'RATE_LIMITED', 429, details);

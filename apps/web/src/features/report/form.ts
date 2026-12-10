@@ -12,11 +12,13 @@ export type Form = {
   description: string;
   severity: Severity;
   isPseudonymous: boolean;
+  /** FR-17: set when a suggestion pre-filled this draft. */
+  aiAnalysisId: string | null;
 };
 
 export const EMPTY_FORM: Form = {
   point: null, floorLevel: null, roomLabel: '', landmarkNote: '',
-  category: null, title: '', description: '', severity: 'medium', isPseudonymous: false,
+  category: null, title: '', description: '', severity: 'medium', isPseudonymous: false, aiAnalysisId: null,
 };
 
 const inBuilding = (spot: ResolveResult) => spot.snap_type === 'INSIDE_BUILDING' || spot.snap_type === 'NEAR_BUILDING';
