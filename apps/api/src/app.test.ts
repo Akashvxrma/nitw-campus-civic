@@ -13,6 +13,7 @@ import {
 import { app } from './app';
 import { onError } from './shared/errors';
 import { logger } from './shared/logger';
+import { testSecrets } from './test/env';
 import type { AppEnv } from './shared/types';
 
 vi.spyOn(logger, 'info').mockImplementation(() => {});
@@ -24,7 +25,7 @@ const brokenDb = {
     throw new Error('d1 is down');
   },
 };
-const env = { DB: brokenDb, ENVIRONMENT: 'development', ALLOWED_ORIGINS: 'http://localhost:5173' };
+const env = { DB: brokenDb, ENVIRONMENT: 'development', ALLOWED_ORIGINS: 'http://localhost:5173', ...testSecrets };
 
 async function errorOf(res: Response) {
   return errorResponseSchema.parse(await res.json()).error;
@@ -66,6 +67,7 @@ describe('app', () => {
     const ok = await app.request('/health', { headers: { Origin: 'http://localhost:5173' } }, env);
     const bad = await app.request('/health', { headers: { Origin: 'https://evil.example' } }, env);
     expect(ok.headers.get('access-control-allow-origin')).toBe('http://localhost:5173');
+    expect(ok.headers.get('access-control-allow-credentials')).toBe('true');
     expect(bad.headers.get('access-control-allow-origin')).toBeNull();
   });
 
@@ -85,6 +87,9 @@ describe('app', () => {
     ['wildcard origin', { ...env, ALLOWED_ORIGINS: '*' }],
     ['missing origins', { ...env, ALLOWED_ORIGINS: undefined }],
     ['missing D1', { ...env, DB: undefined }],
+    ['missing JWT secret', { ...env, JWT_SECRET: undefined }],
+    ['short escrow key', { ...env, ESCROW_ENCRYPTION_KEY: btoa('too short') }],
+    ['DEV_AUTH_BYPASS outside development', { ...env, ENVIRONMENT: 'production', DEV_AUTH_BYPASS: 'true' }],
   ])('fails fast on %s', async (_name, badEnv) => {
     const res = await app.request('/health', {}, badEnv);
     expect(res.status).toBe(500);

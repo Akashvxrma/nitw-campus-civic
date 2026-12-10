@@ -1,0 +1,47 @@
+.session { display: flex; align-items: center; gap: 6px; }
+.session .ghost, .sign-in { white-space: nowrap; }
+.role-badge {
+  padding: 2px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.sign-in {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.auth-page { display: grid; place-items: center; min-height: 100%; padding: 24px 16px; }
+.auth-card {
+  display: grid;
+  gap: 14px;
+  width: min(420px, 100%);
+  padding: 24px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.auth-note { color: var(--dim); font-size: 0.9rem; }
+.auth-error { color: #ff8a80; }
+.auth-google { display: grid; gap: 10px; justify-items: start; min-height: 44px; }
+.auth-dev { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
+.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+
+@media (max-width: 1023px) {
+  .top h1 { font-size: 1rem; }
+  .session .ghost { padding: 0 8px; }
+}
+@media (max-width: 479px) {
+  .top { gap: 6px; }
+  .top nav a { padding: 0 4px; }
+}

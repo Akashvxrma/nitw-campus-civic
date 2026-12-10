@@ -1,5 +1,16 @@
-# Copy to .dev.vars only to override the defaults in wrangler.jsonc.
+# Copy to .dev.vars (never commit it). Values below are local-only placeholders.
 ENVIRONMENT=development
 ALLOWED_ORIGINS=http://localhost:5173
 # Anonymous campus reads. Defaults to false when unset.
 PUBLIC_READ_ENABLED=true
+# Dev role switcher + Turnstile skip. Defaults to false; config fails if true outside development.
+DEV_AUTH_BYPASS=true
+
+# Secrets: set with `wrangler secret put <NAME>` for staging/production.
+GOOGLE_CLIENT_ID=replace-me.apps.googleusercontent.com
+# At least 32 characters: openssl rand -base64 48
+JWT_SECRET=dev-only-jwt-secret-change-me-0123456789
+# Exactly 32 bytes, base64: openssl rand -base64 32
+ESCROW_ENCRYPTION_KEY=ZGV2LW9ubHktZXNjcm93LWtleS0zMi1ieXRlcyEhISE=
+# Cloudflare's always-pass test secret; use the real one per environment.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA

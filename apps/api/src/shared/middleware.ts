@@ -27,12 +27,16 @@ export const corsAllowList = createMiddleware<AppEnv>((c, next) => {
   const allowed = c.get('config').ALLOWED_ORIGINS;
   return cors({
     origin: (origin) => (allowed.includes(origin) ? origin : null),
+    allowHeaders: ['Content-Type', 'Authorization'],
     exposeHeaders: ['X-Request-Id'],
+    // The refresh cookie rides on credentialed requests; safe only because origin is an allow-list.
+    credentials: true,
+    maxAge: 600,
   })(c, next);
 });
 
-/** Guards campus reads until Part 2 adds sessions. */
+/** Campus reads: open when PUBLIC_READ_ENABLED, otherwise a user attached by optionalAuth is required. */
 export const publicRead = createMiddleware<AppEnv>(async (c, next) => {
-  if (!c.get('config').PUBLIC_READ_ENABLED) throw new UnauthorizedError('Sign in to view campus data');
+  if (!c.get('config').PUBLIC_READ_ENABLED && !c.get('user')) throw new UnauthorizedError('Sign in to view campus data');
   await next();
 });

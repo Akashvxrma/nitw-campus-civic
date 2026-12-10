@@ -1,0 +1,46 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { getRouteApi, useNavigate } from '@tanstack/react-router';
+import { useCallback, useState } from 'react';
+import { useSession } from '../../lib/session';
+import { invalidateUserData } from './api';
+import { DevRoleSwitcher } from './DevRoleSwitcher';
+import { GoogleSignIn } from './GoogleSignIn';
+import { roleLabel } from './roles';
+
+const route = getRouteApi('/auth');
+
+export function AuthPage() {
+  const { redirect } = route.useSearch();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const { user } = useSession();
+  const [error, setError] = useState<string | null>(null);
+
+  const onSignedIn = useCallback(() => {
+    setError(null);
+    void invalidateUserData(queryClient);
+    void navigate({ href: redirect ?? '/map', replace: true });
+  }, [navigate, queryClient, redirect]);
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h2>Sign in</h2>
+        {redirect && !user && <p role="status">Sign in with your NITW account to view campus data.</p>}
+        {user && (
+          <p role="status">
+            Signed in as {user.displayName} ({roleLabel(user.role)}).
+          </p>
+        )}
+        <p className="auth-note">Use your @student.nitw.ac.in or @nitw.ac.in Google account. Other accounts are refused.</p>
+        <GoogleSignIn onSignedIn={onSignedIn} onError={setError} />
+        {error && (
+          <p className="auth-error" role="alert">
+            {error}
+          </p>
+        )}
+        {import.meta.env.DEV && <DevRoleSwitcher onSignedIn={onSignedIn} onError={setError} />}
+      </div>
+    </div>
+  );
+}

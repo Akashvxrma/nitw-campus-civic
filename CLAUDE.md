@@ -8,6 +8,7 @@ Campus issue reporting. Plan: `implementation_plan.md`. Spec: `SRS_NITW_Campus_C
 ```bash
 pnpm install
 cp apps/web/.env.example apps/web/.env.local   # once
+cp apps/api/.dev.vars.example apps/api/.dev.vars # once (local secrets)
 pnpm db:migrate:local      # apply D1 migrations to the local database
 pnpm dev                   # API on :8787, web on :5173
 pnpm typecheck             # tsc --noEmit in every package

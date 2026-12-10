@@ -8,7 +8,9 @@
     "ENVIRONMENT": "development",
     "ALLOWED_ORIGINS": "http://localhost:5173",
     // Local development only. Set per environment before any deploy (code default is "false").
-    "PUBLIC_READ_ENABLED": "true"
+    "PUBLIC_READ_ENABLED": "true",
+    // Local only: enables POST /api/auth/dev-login and skips Turnstile. Config rejects it unless ENVIRONMENT=development.
+    "DEV_AUTH_BYPASS": "true"
   },
   "d1_databases": [
     {

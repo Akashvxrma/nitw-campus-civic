@@ -1,20 +1,26 @@
 import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
+import { authRoutes } from './features/auth/routes';
 import { healthRoutes } from './features/health/routes';
 import { issueRoutes } from './features/issues/routes';
 import { spatialRoutes } from './features/spatial/routes';
+import { optionalAuth } from './shared/auth';
 import { onError, onNotFound } from './shared/errors';
 import { config, corsAllowList, requestLogger } from './shared/middleware';
 import type { AppEnv } from './shared/types';
 
 const base = new Hono<AppEnv>();
 
-// Order matters: request id, logger, (config), CORS, security headers.
-base.use(requestId(), requestLogger, config, corsAllowList, secureHeaders());
+// Order matters: request id, logger, (config), CORS, security headers, then auth (so 401s keep CORS headers).
+base.use(requestId(), requestLogger, config, corsAllowList, secureHeaders(), optionalAuth);
 base.onError(onError);
 base.notFound(onNotFound);
 
-export const app = base.route('/', healthRoutes).route('/', spatialRoutes).route('/', issueRoutes);
+export const app = base
+  .route('/', healthRoutes)
+  .route('/', authRoutes)
+  .route('/', spatialRoutes)
+  .route('/', issueRoutes);
 
 export type AppType = typeof app;

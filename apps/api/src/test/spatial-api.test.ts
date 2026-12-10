@@ -5,6 +5,7 @@ import { seedSpatial } from '../features/spatial/seed';
 import { issues } from '../shared/db/schema';
 import { logger } from '../shared/logger';
 import { createTestDb } from './d1';
+import { testSecrets } from './env';
 
 vi.spyOn(logger, 'info').mockImplementation(() => {});
 vi.spyOn(logger, 'error').mockImplementation(() => {});
@@ -15,6 +16,7 @@ const env = (publicRead: 'true' | 'false' = 'true') => ({
   ENVIRONMENT: 'development',
   ALLOWED_ORIGINS: 'http://localhost:5173',
   PUBLIC_READ_ENABLED: publicRead,
+  ...testSecrets,
 });
 const get = async (path: string) => {
   const res = await app.request(path, {}, env());

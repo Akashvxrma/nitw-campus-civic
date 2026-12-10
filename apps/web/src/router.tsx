@@ -1,6 +1,8 @@
 import { createRootRoute, createRoute, createRouter, lazyRouteComponent } from '@tanstack/react-router';
 import { AppShell } from './components/AppShell';
 import { RouteError } from './components/RouteError';
+import { AuthPage } from './features/auth/AuthPage';
+import { safeRedirect } from './features/auth/roles';
 import { StatusPage } from './features/status/StatusPage';
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -14,7 +16,14 @@ const mapRoute = createRoute({
   errorComponent: RouteError,
 });
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute]) });
+const authRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/auth',
+  validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({ redirect: safeRedirect(search.redirect) }),
+  component: AuthPage,
+});
+
+export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register {
