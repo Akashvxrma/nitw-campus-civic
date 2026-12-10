@@ -2,6 +2,7 @@ import {
   ARCHIVE_REASONS, MAX_PHOTOS, NOTE_PROOF_CATEGORIES, RESOLUTION_NOTE_MIN,
   type ArchiveReason, type IssueDetail, type IssueStatus, type StatusChangeResult,
 } from '@nitw/shared';
+import { Wrench } from 'lucide-react';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { useSession } from '../../lib/session';
@@ -52,13 +53,13 @@ export function ResolverPanel({ issue }: { issue: IssueDetail }) {
 
   return (
     <form
-      className="resolver"
+      className="resolver card"
       onSubmit={(e) => {
         e.preventDefault();
         void submit();
       }}
     >
-      <h2>Update status</h2>
+      <h2><Wrench size={18} />Update status</h2>
       <label>Move to
         <select value={to} onChange={(e) => setTo(e.target.value as IssueStatus)} required>
           <option value="">Choose…</option>

@@ -1,4 +1,5 @@
 import type { MapIssues } from '@nitw/shared';
+import { Navigation, X } from 'lucide-react';
 import type { describeBuilding } from '../campus';
 import { floorName } from '../labels';
 import type { Destination, Selection } from '../state';
@@ -19,7 +20,7 @@ export function BuildingDrawer({ building, issues, onClose, onOpen, onNavigate }
     <section className="drawer" aria-label={building.name}>
       <header>
         <h2>{building.name}</h2>
-        <button type="button" className="ghost" onClick={onClose} aria-label="Close building">✕</button>
+        <button type="button" className="ghost icon" onClick={onClose} aria-label="Close building"><X size={18} /></button>
       </header>
       <p className="drawer-facts">
         Zone {building.zone}. {building.levels ? `${building.levels} floors.` : 'Floor count not mapped.'} {building.anchor}
@@ -30,7 +31,7 @@ export function BuildingDrawer({ building, issues, onClose, onOpen, onNavigate }
         className="primary"
         onClick={() => onNavigate({ label: building.name, point: building.centroid, anchor: building.anchor })}
       >
-        Navigate
+        <Navigation size={16} />Navigate
       </button>
       {!here.length && <p className="note">No reports in this building match the current filters.</p>}
       <ol className="section">

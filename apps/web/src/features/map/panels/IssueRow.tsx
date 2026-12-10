@@ -1,5 +1,7 @@
 import type { MapIssues } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
+import { ArrowRight, Navigation } from 'lucide-react';
+import { ago } from '../../../lib/time';
 import { CATEGORY_LABELS, SEVERITY_COLOURS } from '../labels';
 import type { Destination, Selection } from '../state';
 
@@ -12,14 +14,6 @@ export const destinationFor = ({ geometry, properties: p }: Issue): Destination 
   floor: p.floor_level,
   room: p.room_label,
 });
-
-const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
-function ago(time: number): string {
-  const minutes = Math.round((time - Date.now()) / 60_000);
-  if (Math.abs(minutes) < 60) return relative.format(minutes, 'minute');
-  if (Math.abs(minutes) < 1440) return relative.format(Math.round(minutes / 60), 'hour');
-  return relative.format(Math.round(minutes / 1440), 'day');
-}
 
 type Props = {
   issue: Issue;
@@ -38,22 +32,23 @@ export function IssueRow({ issue, showPlace, onOpen, onNavigate }: Props) {
         className="issue-main"
         onClick={() => onOpen(p.osm_anchor ? { kind: 'building', anchor: p.osm_anchor } : { kind: 'issue', publicId: p.public_id })}
       >
+        <span className="issue-top">
+          <span className={`badge status-${p.status.toLowerCase().replaceAll(' ', '-')}`}>{p.status.toUpperCase()}</span>
+          <time dateTime={new Date(p.updated_at).toISOString()}>{ago(p.updated_at)}</time>
+        </span>
         <strong>{p.title}</strong>
-        <span>
-          {p.status}, {p.severity} severity, {CATEGORY_LABELS[p.category]}
-        </span>
-        {place && <span>{place}</span>}
         <span className="issue-meta">
-          {p.public_id}, updated {ago(p.updated_at)}
+          {CATEGORY_LABELS[p.category]} · {p.severity} severity{place && ` · ${place}`}
         </span>
+        <span className="issue-id mono">{p.public_id}</span>
       </button>
       <div className="issue-actions">
-        <Link to="/i/$issueId" params={{ issueId: p.public_id }} className="issue-link">
-          Details
-        </Link>
-        <button type="button" className="ghost" onClick={() => onNavigate(destinationFor(issue))}>
-          Navigate
+        <button type="button" className="soft" onClick={() => onNavigate(destinationFor(issue))}>
+          <Navigation size={16} />Navigate
         </button>
+        <Link to="/i/$issueId" params={{ issueId: p.public_id }} className="issue-link">
+          Details<ArrowRight size={16} />
+        </Link>
       </div>
     </li>
   );

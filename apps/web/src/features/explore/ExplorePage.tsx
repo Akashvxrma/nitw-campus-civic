@@ -1,6 +1,7 @@
 import { EXAMPLE_PROMPTS, QUESTION_MAX, type ExploreAnswer } from '@nitw/shared';
 import { useMutation } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
+import { CornerDownLeft, Info, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../lib/api-client';
 import { unwrap, userMessage } from '../../lib/errors';
@@ -9,9 +10,9 @@ import { ExploreChart } from './ExploreChart';
 
 function Examples({ examples, onPick }: { examples: string[]; onPick: (q: string) => void }) {
   return (
-    <ul className="chips">
+    <ul className="chips prompts">
       {examples.map((q) => (
-        <li key={q}><button type="button" onClick={() => onPick(q)}>{q}</button></li>
+        <li key={q}><button type="button" onClick={() => onPick(q)}><CornerDownLeft size={15} />{q}</button></li>
       ))}
     </ul>
   );
@@ -20,7 +21,7 @@ function Examples({ examples, onPick }: { examples: string[]; onPick: (q: string
 function Answer({ answer }: { answer: Extract<ExploreAnswer, { kind: 'answer' }> }) {
   return (
     <div className="panel">
-      <p className="banner">{answer.disclaimer}</p>
+      <p className="disclaimer"><Info size={16} />{answer.disclaimer}</p>
       <h2>{answer.summary}</h2>
       {answer.chart.data.length > 0 && (
         <>
@@ -34,7 +35,7 @@ function Answer({ answer }: { answer: Extract<ExploreAnswer, { kind: 'answer' }>
           <ul className="cited">
             {answer.issues.map((issue) => (
               <li key={issue.publicId}>
-                <Link to="/i/$issueId" params={{ issueId: issue.publicId }}>{issue.publicId}</Link>
+                <Link className="mono" to="/i/$issueId" params={{ issueId: issue.publicId }}>{issue.publicId}</Link>
                 <span className="hint">{issue.place} · {issue.status} · <Link to="/zones/$zoneId" params={{ zoneId: issue.zoneCode }}>{issue.zoneCode}</Link></span>
               </li>
             ))}
@@ -67,6 +68,7 @@ export function ExplorePage() {
           if (question.trim().length >= 3) submit(question);
         }}
       >
+        <Sparkles size={20} aria-hidden="true" />
         <label className="visually-hidden" htmlFor="question">Your question</label>
         <input id="question" value={question} maxLength={QUESTION_MAX} placeholder="Which zone had the slowest water repairs this month?" onChange={(e) => setQuestion(e.target.value)} />
         <button type="submit" className="primary" disabled={question.trim().length < 3 || ask.isPending}>{ask.isPending ? 'Asking…' : 'Ask'}</button>

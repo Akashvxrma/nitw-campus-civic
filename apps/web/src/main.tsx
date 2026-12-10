@@ -7,6 +7,7 @@ import { startOutboxSync } from './features/report/outbox';
 import { ThemeProvider } from './lib/theme';
 import { router } from './router';
 import './styles/base.css';
+import './styles/shell.css';
 import './styles/map.css';
 import './styles/panels.css';
 import './styles/auth.css';

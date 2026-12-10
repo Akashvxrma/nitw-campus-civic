@@ -111,7 +111,8 @@ apps/web/
   public/models/       blaze_face_short_range.tflite (fetched only on the /report media step)
   src/pwa/sw.js        network-first with 4 s fallback (production builds only)
   src/vendor/          typed shims: data, graph, route, search, theme, construction
-  src/features/status/ "/" health check
+  src/features/home/   "/": HomePage (hero, scorecard, open tickets, health pill), queries (signed out uses a plain
+                       client, so a private-mode 401 shows a sign-in prompt instead of redirecting)
   src/features/auth/   "/auth": AuthPage, GoogleSignIn (GIS + Turnstile, scripts.ts loader),
                        DevRoleSwitcher (import.meta.env.DEV only), api (sign in/out, restore,
                        invalidateUserData), roles (labels, safeRedirect)
@@ -127,12 +128,12 @@ apps/web/
                        FallbackList (no WebGL), IssueRow
   src/features/issue/  "/i/$issueId" (lazy): IssuePage, queries (detail + observe/verify/status mutations),
                        StatusStrip (+ProgressBar), Evidence (BEFORE/AFTER slider), CommunityActions, IssueTabs,
-                       MiniMap (lazy), QrTag (lazy qrcode), ResolverPanel, upload-after, SlaLadder
+                       MiniMap (lazy), QrTag + placard.ts (canvas printable tag, lazy qrcode), ResolverPanel, upload-after, SlaLadder
                        (deadline, tiers, "Know your zone"), IssueNotFound
   src/features/triage/ "/triage" (lazy, staff only): TriagePage, TriageCard, CardForms, queries
   src/features/my-reports/ "/my-reports" (lazy): MyReportsPage (Reported, Watching, This device,
                        Notifications), Inbox, IssueList, DeviceTab, queries (useInbox drives the badge)
-  src/features/pulse/  "/pulse" (lazy): PulsePage, charts (Recharts, only in this chunk)
+  src/features/pulse/  "/pulse" (lazy): PulsePage, charts, chart-theme (shared with explore; Recharts only in these chunks)
   src/features/reports/ "/reports", "/reports/$topic" (lazy): bars by zone/building, CSV download
   src/features/zones/  "/zones", "/zones/$zoneId", "/blocks/$anchorId" (lazy)
   src/features/directory/ "/directory" (lazy): instant search, chips, call/email/copy/report
@@ -154,10 +155,13 @@ apps/web/
                        (sync triggers), owner, turnstile
   src/lib/watchlist.ts anonymous follows, localStorage only, cleared on sign-out and when the session dies
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
-                       deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme
-  src/components/      SlaBadge, AppShell (top nav >=1024px; compact bar + 5-slot bottom tabs below; Triage/Admin
-                       links by role; authRequired -> /auth), RouteError, QueryState, Scorecard, ProfileIssues, ContactCard
-  src/styles/          base, map, panels, auth, report, issue (also /scan), triage (also /my-reports), insights (Part 6 pages)
+                       deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme, time (ago)
+  src/components/      SlaBadge, AppShell (icon nav >=1024px; below: compact bar with a "More" menu + 5-slot bottom
+                       tabs; Triage/Patrol/Admin links by role; authRequired -> /auth), RouteError, QueryState,
+                       Scorecard (3 headline + 4 supporting), ProfileIssues, ContactCard
+  src/styles/          "Kakatiya Civic Dispatch". base (tokens for both themes, controls, .badge, shared pieces) and
+                       shell (header, tabs) with map, panels, auth load eagerly; home, report, issue, scan, triage
+                       (also /my-reports), insights, patrol load with their pages. Icons: lucide-react
 
 vendor/nitw.map/       read-only campus data and ES modules
 .github/workflows/ci.yml frozen install, typecheck, lint, test, build, build:prod-check, pnpm audit --prod

@@ -1,16 +1,17 @@
+import { Phone, Siren } from 'lucide-react';
 import { EMERGENCY_CONTACTS } from './emergency-contacts';
 
 export function EmergencyBanner({ contacts = EMERGENCY_CONTACTS }) {
   const missing = contacts.filter((c) => !c.phone).map((c) => c.label);
   return (
     <aside className="emergency" role="alert">
-      <strong>Anyone in danger? Call first, report after.</strong>
+      <strong><Siren size={20} />Anyone in danger? Call first, report after.</strong>
       <div className="emergency-calls">
         {contacts.map(
           (c) =>
             c.phone && (
               <a key={c.label} href={`tel:${c.phone}`}>
-                Call {c.label} {c.phone}
+                <Phone size={16} />Call {c.label} {c.phone}
               </a>
             ),
         )}

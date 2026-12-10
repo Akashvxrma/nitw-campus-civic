@@ -44,21 +44,21 @@ export function IssuePage() {
         </p>
       )}
       <header className="ticket-head">
-        <p className="ticket-id">{issue.publicId}</p>
+        <p className="ticket-id mono">{issue.publicId}</p>
         <h1 id="ticket-title">{issue.title}</h1>
         <p className="ticket-place">{placeOf(issue)} · {issue.zoneCode}</p>
         <StatusStrip issue={issue} />
+        <ProgressBar issue={issue} />
       </header>
       <div className="ticket-grid">
         <div className="ticket-main">
           <EvidencePanel key={issue.publicId} evidence={issue.evidence} hidden={issue.moderationState === 'flagged'} />
           <CommunityActions issue={issue} />
-          <ProgressBar issue={issue} />
           <IssueTabs issue={issue} />
           <FlagControl key={`flag-${issue.publicId}`} issue={issue} />
         </div>
         <aside className="ticket-side">
-          <section className="side-card" aria-label="At a glance">
+          <section className="card" aria-label="At a glance">
             <dl className="glance">
               <div><dt>Saw it</dt><dd>{issue.observationCount}</dd></div>
               <div><dt>Verified</dt><dd>{issue.verifiedCount}</dd></div>

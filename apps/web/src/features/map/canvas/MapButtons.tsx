@@ -1,3 +1,4 @@
+import { LocateFixed, Minus, Plus } from 'lucide-react';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { useState } from 'react';
 import { onCampus } from '../useRoute';
@@ -27,10 +28,10 @@ export function MapButtons({ map, onThreeD }: { map: MapLibreMap; onThreeD: (thr
   return (
     <>
       <div className="map-buttons">
-        <button type="button" aria-label="Zoom in" onClick={() => map.zoomIn()}>+</button>
-        <button type="button" aria-label="Zoom out" onClick={() => map.zoomOut()}>−</button>
+        <button type="button" aria-label="Zoom in" onClick={() => map.zoomIn()}><Plus size={18} /></button>
+        <button type="button" aria-label="Zoom out" onClick={() => map.zoomOut()}><Minus size={18} /></button>
         <button type="button" aria-pressed={threeD} onClick={toggle}>3D</button>
-        <button type="button" aria-label="Show my location" onClick={locate}>◎</button>
+        <button type="button" aria-label="Show my location" onClick={locate}><LocateFixed size={18} /></button>
       </div>
       {notice && <p className="map-notice" role="status">{notice}</p>}
     </>

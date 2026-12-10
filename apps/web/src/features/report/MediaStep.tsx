@@ -1,4 +1,5 @@
 import { MAX_PHOTOS } from '@nitw/shared';
+import { ArrowRight, Camera, Images, ShieldCheck, Trash2, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { BlurCanvas } from './BlurCanvas';
 import { addFiles, NO_MEDIA, type Media } from './media/capture';
@@ -6,9 +7,12 @@ import { loadDetector } from './media/faces';
 
 type Props = { media: Media; setMedia: (m: Media) => void; confirmed: boolean; setConfirmed: (v: boolean) => void; onNext: () => void };
 
-function Picker({ label, camera, primary, onFiles }: { label: string; camera?: boolean; primary?: boolean; onFiles: (f: File[]) => void }) {
+type PickerProps = { label: string; icon: LucideIcon; camera?: boolean; primary?: boolean; onFiles: (f: File[]) => void };
+
+function Picker({ label, icon: Icon, camera, primary, onFiles }: PickerProps) {
   return (
     <label className={primary ? 'pick primary' : 'pick'}>
+      <Icon size={primary ? 30 : 20} />
       {label}
       <input
         type="file"
@@ -49,7 +53,7 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
   return (
     <>
       <h2>Show the problem</h2>
-      <p className="hint">Photograph the fixture: the tap, switchboard or leak. No people, and never inside private sleeping rooms.</p>
+      <p className="privacy-note"><ShieldCheck size={18} />Photograph the fixture: the tap, switchboard or leak. No people, and never inside private sleeping rooms.</p>
       {media.photos.map((photo, i) => (
         <figure key={photo.id} className="shot">
           <BlurCanvas source={photo.canvas} label={`Photo ${i + 1}`} />
@@ -60,7 +64,7 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
                 : 'Automatic face blur is unavailable. Tap or drag to blur sensitive areas.'}
             </span>
             <button type="button" onClick={() => setMedia({ ...media, photos: media.photos.filter((p) => p.id !== photo.id) })}>
-              Remove
+              <Trash2 size={16} />Remove
             </button>
           </figcaption>
         </figure>
@@ -71,7 +75,7 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
           <figcaption>
             <span>Videos cannot be blurred. Check that no face, plate or ID card is visible.</span>
             <button type="button" onClick={() => setMedia(NO_MEDIA)}>
-              Remove
+              <Trash2 size={16} />Remove
             </button>
           </figcaption>
         </figure>
@@ -79,9 +83,18 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
       {busy && <p role="status">Preparing and checking for faces…</p>}
       {error && <p className="problem" role="alert">{error}</p>}
       {!busy && !media.video && media.photos.length < MAX_PHOTOS && (
-        <div className="picks">
-          <Picker label="Quick camera" camera primary={!hasMedia} onFiles={onFiles} />
-          <Picker label="Choose from gallery" onFiles={onFiles} />
+        <div
+          className="picks"
+          onDragOver={(e) => e.preventDefault()}
+          onDrop={(e) => {
+            e.preventDefault();
+            const files = [...e.dataTransfer.files];
+            if (files.length) onFiles(files);
+          }}
+        >
+          <Picker label="Quick camera" icon={Camera} camera primary={!hasMedia} onFiles={onFiles} />
+          <Picker label="Choose from gallery" icon={Images} onFiles={onFiles} />
+          <p className="hint drop-hint">or drop a photo or short video here</p>
         </div>
       )}
       {hasMedia ? (
@@ -91,7 +104,7 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
             I checked: no faces, number plates or ID cards are readable
           </label>
           <button type="button" className="primary" disabled={!confirmed || busy} onClick={onNext}>
-            Confirm location
+            Confirm location<ArrowRight size={18} />
           </button>
         </>
       ) : (

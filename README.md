@@ -12,12 +12,18 @@ photographed and verified by the people who live with it. A student project; not
 
 ![Walkthrough Preview](docs/media/walkthrough-preview.gif)
 
-[Watch the full HD walkthrough (MP4, 49 s)](https://github.com/Akashvxrma/nitw-campus-civic/releases/download/v0.1.0-showcase/walkthrough.mp4)
+[Watch the full HD walkthrough (MP4, 56.7 s)](https://github.com/Akashvxrma/nitw-campus-civic/releases/download/v0.1.0-showcase/walkthrough.mp4)
 
 Recorded on a local build with synthetic data, drawn illustrations in place of photos, the
 development sign-in and the stub AI adapter (its suggestions are fixed samples).
 
 ## Features
+
+### Campus civic desk
+
+The front page: report, open the map or scan a tag, with a live scorecard and what is open now.
+
+![Home page](docs/media/00-home-desktop.png)
 
 ### Interactive 2D/3D map and A* routing
 

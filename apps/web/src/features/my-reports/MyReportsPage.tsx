@@ -34,7 +34,7 @@ export function MyReportsPage() {
   return (
     <section className="queue-page" aria-labelledby="mine-title">
       <h1 id="mine-title">My reports</h1>
-      <div className="segments" role="tablist" aria-label="My reports">
+      <div className="segmented mine-tabs" role="tablist" aria-label="My reports">
         {(Object.keys(TABS) as Tab[]).map((key) => (
           <button key={key} type="button" role="tab" id={`mine-${key}`} aria-controls="mine-panel" aria-selected={tab === key} aria-pressed={tab === key} onClick={() => setTab(key)}>
             {TABS[key]}{key === 'notifications' && unread > 0 ? ` (${unread})` : ''}

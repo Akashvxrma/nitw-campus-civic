@@ -1,5 +1,6 @@
 import { CATEGORIES, ISSUE_STATUSES, PUBLIC_ID_ZONE_CODES, type Category, type IssueStatus, type PublicIdZoneCode, type TriageQuery } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
+import { CheckCheck, Timer } from 'lucide-react';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { useSession } from '../../lib/session';
@@ -60,7 +61,7 @@ export function TriagePage() {
             </select>
           </label>
         )}
-        <button type="button" aria-pressed={filter.overdue === 'true'} onClick={() => set({ overdue: filter.overdue ? undefined : 'true' })}>Overdue only</button>
+        <button type="button" aria-pressed={filter.overdue === 'true'} onClick={() => set({ overdue: filter.overdue ? undefined : 'true' })}><Timer size={16} />Overdue only</button>
       </div>
       {openIds.length > 0 && (
         <div className="queue-bulk">
@@ -69,7 +70,7 @@ export function TriagePage() {
           </button>
           <button type="button" className="primary" disabled={!chosen.length || action.isPending}
             onClick={() => action.mutate({ kind: 'acknowledge', publicIds: chosen.slice(0, 50) }, { onSuccess: () => setSelected([]) })}>
-            Acknowledge {chosen.length || ''}
+            <CheckCheck size={18} />Acknowledge {chosen.length || ''}
           </button>
         </div>
       )}

@@ -1,4 +1,5 @@
 import { CATEGORIES, CATEGORY_LABELS, PUBLIC_ID_ZONE_CODES, USER_ROLES, type AdminUser, type UserRole } from '@nitw/shared';
+import { UserCog, Users } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { userMessage } from '../../lib/errors';
 import { roleLabel } from '../auth/roles';
@@ -35,7 +36,7 @@ function UserRow({ user }: { user: AdminUser }) {
     <li className="notice">
       <p><strong>{user.displayName}</strong> · {roleLabel(user.role)} · @{user.emailDomain}{user.suspended ? ' · Suspended' : ''}</p>
       {scopeText(user) && <p className="hint">{scopeText(user)}</p>}
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Change role</button>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><UserCog size={16} />Change role</button>
       {open && (
         <form className="stack" onSubmit={submit}>
           <label>Role
@@ -65,7 +66,7 @@ export function UsersPanel() {
   const users = search.data?.users ?? [];
   return (
     <section className="stack" aria-labelledby="users-title">
-      <h2 id="users-title">Roles and resolver scope</h2>
+      <h2 id="users-title" className="section-title"><Users size={18} />Roles and resolver scope</h2>
       <label>Find a member (name, or full NITW address)
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Rao or ee.office@nitw.ac.in" autoComplete="off" />
       </label>

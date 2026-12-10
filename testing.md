@@ -1,7 +1,7 @@
 # Testing: verified matrix, Parts 0 to 8
 
-Last full run: 2026-12-10, after Part 8 (deploy config, remote seed, roles, email sender, live Gemini, outbox fix). Every row below was observed
-passing in that run; nothing here is inferred.
+Last full run: 2026-12-10, after the UI redesign (all gate rows except Migrations, which date from Part 8; the redesign adds
+none). Every row below was observed passing; nothing here is inferred.
 
 ## Gate
 
@@ -9,14 +9,14 @@ passing in that run; nothing here is inferred.
 |---|---|---|
 | Types | `pnpm typecheck` | exit 0 (shared, api incl. `tsconfig.node.json`, web) |
 | Lint | `pnpm lint` | `eslint . --max-warnings 0`, exit 0 |
-| Unit and integration | `pnpm test` | **399 passed**: shared 57, api 274, web 68 |
+| Unit and integration | `pnpm test` | **401 passed**: shared 57, api 274, web 70 |
 | Build | `pnpm build` | wrangler dry-run 1416.88 KiB (gzip 265.96); vite build OK |
 | Production config | `pnpm build:prod-check` | `wrangler deploy --dry-run --env production` OK; `deploy-config.test.ts` 7 passed |
 | Migrations | `pnpm db:migrate:local` | `0010_role_grants` applied (6 commands). Tests apply all 11 from empty |
 | Dependencies | `pnpm audit --prod` | No known vulnerabilities |
 
-Build notes: entry chunk 466.78 kB after Part 8 (465.84 kB after Part 7). Lazy: `ExplorePage` 4.48 kB, `PatrolPage` 9.91 kB, shared
-Recharts `charts` 433.60 kB. The only size warning is the existing `maplibre-gl` chunk (971.68 kB). Measure bundle sizes
+Build notes: entry chunk 483.74 kB after the redesign (466.78 kB after Part 8). Lazy: `ExplorePage` 4.89 kB, `PatrolPage` 10.64 kB, shared
+Recharts `charts` 433.99 kB. The only size warning is the existing MapLibre chunk (`createMap`, 971.68 kB). Measure bundle sizes
 with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the bundler drops most of the app.
 
 ## Suites
@@ -68,6 +68,7 @@ with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the 
 | 8 | `apps/api/src/features/notifications/sender.test.ts` | 5 | Resend request (header key, deduped office recipients, no user ids), member-only message sends nothing, 401 throws without the key, selection, `mailable` skips unverified |
 | 8 | `apps/api/src/shared/ai/gemini.test.ts` | 4 | AI Studio default for `AIza` and `AQ.` keys, `GEMINI_API_BASE` (Vertex), model name encoded, key only in header and absent from errors |
 | 8 | `apps/web/src/features/report/outbox.test.ts` (+3) | 8 | R34: a 201 with an unreadable body replays the same `draftId` and is sent, never queued; still unreadable → `AcceptedError`, not queued; `isOffline` only for network/timeout/5xx |
+| UI | `apps/web/src/features/home/home.test.tsx` | 2 | private mode, signed out: sign-in prompt, no error alert (whichever read is refused first), no retry, refresh or `authRequired` redirect |
 
 ## Required invariants and where they are proven
 
@@ -205,15 +206,26 @@ header controls pushed off-screen at 390 px; idle `<video>` showing as a black b
 only defined in the lazily loaded report stylesheet. All test rows, sessions, rate-limit hits, dev accounts and the
 6 R2 objects created by the smoke were removed afterwards (local D1 and local R2 only).
 
+## Live smoke, UI redesign (Playwright MCP, Chromium, synthetic data, local D1/R2 restored afterwards)
+
+| # | Check | Result |
+|---|---|---|
+| 1 | 18 routes × 1280×800 and 390×844 × dark and light, dev server and production build: no horizontal overflow, no button, input or nav link under 44×44, text contrast at AA | PASS (72/72 each) |
+| 2 | Keyboard: 2362 Tab stops, every one with a visible focus ring | PASS |
+| 3 | Console: no page errors; only MediaPipe's own log lines on `/report` | PASS |
+| 4 | Map route dock, bottom sheet tap and drag snaps, building drawer, "More" menu (Escape and navigation close it) | PASS |
+| 5 | Report flow: upload, blur brush, pin, emergency card, duplicate banner, submit, offline note | PASS |
+| 6 | Verify/dispute controls, BEFORE/AFTER slider by keyboard, flag form, printable tag download | PASS |
+| 7 | Patrol live and geofence-paused states (simulated GPS), explore answer chart, decommissioned block, role form | PASS |
+| 8 | Signed out, and a real API run with `PUBLIC_READ_ENABLED=false`: `/` stays put and offers sign-in, one request per read, no redirect loop. The only console lines are the browser's own "Failed to load resource: 401" for `/api/pulse` and `/api/issues/map` | PASS |
+
 ## Not covered
 
 - A real Gemini call (no key), real phones for patrol (camera, GPS drift, battery) and the video-clip AI path in a browser.
-- The Part 7 screens in the light theme.
 - The second moderator's Approve button and "Suspend author" in a browser (dev sign-in has one moderator; both API-tested).
-- Part 6 pages in the light theme (chart colours were checked with a validator, not viewed).
 - Real email or push delivery (stub only) and the 08:00 IST digest firing on a real schedule.
-- The Part 5 screens in the light theme, and the `/triage` admin zone filter in a browser (API-tested).
+- The `/triage` admin zone filter in a browser (API-tested).
 
 - iOS Safari playback itself (the `Range` behaviour it needs is tested at the HTTP level).
 - jsQR fallback decoding in a browser without `BarcodeDetector` (Firefox, iOS Safari).
-- Light theme screenshots; screen-reader pass.
+- Screen-reader pass; the redesigned screens on a real phone (touch drag of the map sheet in particular).

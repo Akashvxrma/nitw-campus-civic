@@ -1,4 +1,5 @@
 import { getRouteApi, Link } from '@tanstack/react-router';
+import { Check, LogIn, Send } from 'lucide-react';
 import { useSession } from '../../lib/session';
 import '../../styles/report.css';
 import { AiSuggest } from './AiSuggest';
@@ -14,7 +15,7 @@ import { QueuedDrafts } from './QueuedDrafts';
 import { useReport } from './useReport';
 
 const route = getRouteApi('/report');
-const STEPS = ['Photo', 'Location', 'Details'];
+const STEPS = ['Evidence & Privacy', 'Pin & Building', 'Details & Submit'];
 
 export function ReportPage() {
   const search = route.useSearch();
@@ -26,8 +27,8 @@ export function ReportPage() {
     return (
       <div className="page-state">
         <p>Sign in with your NITW account to report a problem.</p>
-        <Link to="/auth" search={{ redirect: '/report' }} className="sign-in">
-          Sign in
+        <Link to="/auth" search={{ redirect: '/report' }} className="button primary">
+          <LogIn size={18} />Sign in
         </Link>
       </div>
     );
@@ -39,8 +40,9 @@ export function ReportPage() {
       <div className="report-card">
         <ol className="steps" aria-label="Progress">
           {STEPS.map((label, i) => (
-            <li key={label} aria-current={r.step === i ? 'step' : undefined}>
+            <li key={label} aria-current={r.step === i ? 'step' : undefined} data-done={i < r.step}>
               <button type="button" className="ghost" disabled={i >= r.step} onClick={() => r.setStep(i as 0 | 1 | 2)}>
+                <span className="step-mark mono" aria-hidden="true">{i < r.step ? <Check size={14} /> : i + 1}</span>
                 {label}
               </button>
             </li>
@@ -75,7 +77,7 @@ export function ReportPage() {
             </div>
             {(r.error ?? r.problem) && <p className={r.error ? 'problem' : 'hint'} role="status">{r.error ?? r.problem}</p>}
             <button type="submit" className="primary" disabled={r.problem !== null || r.busy}>
-              {r.busy ? 'Sending…' : 'Submit report'}
+              <Send size={18} />{r.busy ? 'Sending…' : 'Submit report'}
             </button>
           </form>
         )}

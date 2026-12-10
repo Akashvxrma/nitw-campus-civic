@@ -1,10 +1,11 @@
 import { CATEGORIES, PUBLIC_ID_ZONE_CODES, type Category, type PublicIdZoneCode, type PulseQuery } from '@nitw/shared';
 import { Link, useNavigate } from '@tanstack/react-router';
+import { ArrowRight, ChevronDown, Map as MapIcon, Table2 } from 'lucide-react';
 import { useState } from 'react';
 import { QueryState } from '../../components/QueryState';
 import { hoursText, percent, Scorecard } from '../../components/Scorecard';
 import '../../styles/insights.css';
-import { CATEGORY_LABELS } from '../map/labels';
+import { CATEGORY_LABELS, ZONE_COLOURS } from '../map/labels';
 import { BacklogChart, WeeklyChart, weekLabel } from './charts';
 import { usePulse } from './queries';
 
@@ -24,7 +25,7 @@ export function PulsePage() {
         <h1 id="pulse-title">Campus pulse</h1>
         <p className="hint">Resolution speed against the service deadlines. <Link to="/reports">Thematic reports and CSV</Link></p>
       </header>
-      <div className="queue-filters">
+      <div className="toolbar">
         <label>Zone
           <select value={filter.zone ?? ''} onChange={(e) => set({ zone: (e.target.value || undefined) as PublicIdZoneCode | undefined })}>
             <option value="">All campus</option>
@@ -37,15 +38,15 @@ export function PulsePage() {
             {CATEGORIES.map((c) => <option key={c} value={c}>{CATEGORY_LABELS[c]}</option>)}
           </select>
         </label>
-        <Link className="button" to="/map" search={filter}>See these on the map</Link>
+        <Link className="button soft" to="/map" search={filter}><MapIcon size={18} />See these on the map<ArrowRight size={16} /></Link>
       </div>
       <Scorecard score={kpis} />
       <div className="two-up stack">
         <div className="panel">
           <h2>Opened vs resolved, weekly</h2>
           <WeeklyChart weekly={weekly} onSelect={() => void navigate({ to: '/map', search: filter })} />
-          <details>
-            <summary>Figures</summary>
+          <details className="figures">
+            <summary><Table2 size={16} />Figures<ChevronDown size={16} /></summary>
             <table>
               <thead><tr><th scope="col">Week of</th><th scope="col">Opened</th><th scope="col">Resolved</th></tr></thead>
               <tbody>{weekly.map((w) => <tr key={w.weekStart}><td>{weekLabel(w.weekStart)}</td><td>{w.opened}</td><td>{w.resolved}</td></tr>)}</tbody>
@@ -66,10 +67,10 @@ export function PulsePage() {
             <tbody>
               {zones.map((z) => (
                 <tr key={z.zoneCode}>
-                  <td><Link to="/zones/$zoneId" params={{ zoneId: z.zoneCode }}>{z.name}</Link></td>
+                  <td><Link to="/zones/$zoneId" params={{ zoneId: z.zoneCode }}><i className="swatch" style={{ background: ZONE_COLOURS[z.zoneCode] }} aria-hidden="true" />{z.name}</Link></td>
                   <td>{z.slaMetPct === null ? 'Insufficient sample' : percent(z.slaMetPct)}</td>
                   <td>{z.open}</td>
-                  <td>{z.overdue}</td>
+                  <td data-alert={z.overdue > 0}>{z.overdue}</td>
                   <td>{hoursText(z.medianResolveHours, z.closedSample)}</td>
                 </tr>
               ))}

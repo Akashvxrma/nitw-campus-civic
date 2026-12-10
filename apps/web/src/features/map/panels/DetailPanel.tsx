@@ -1,4 +1,5 @@
 import type { MapIssues } from '@nitw/shared';
+import { Navigation, X } from 'lucide-react';
 import { describeBuilding, type Campus } from '../campus';
 import type { Destination, Selection } from '../state';
 import { BuildingDrawer } from './BuildingDrawer';
@@ -28,11 +29,11 @@ export function DetailPanel({ campus, selection, issues, onClose, onOpen, onNavi
     <section className="drawer" aria-label={title}>
       <header>
         <h2>{title}</h2>
-        <button type="button" className="ghost" onClick={onClose} aria-label="Close">✕</button>
+        <button type="button" className="ghost icon" onClick={onClose} aria-label="Close"><X size={18} /></button>
       </header>
       {selection.kind === 'place' && (
         <button type="button" className="primary" onClick={() => onNavigate({ label: selection.name, point: selection.point })}>
-          Navigate
+          <Navigation size={16} />Navigate
         </button>
       )}
       <ul>

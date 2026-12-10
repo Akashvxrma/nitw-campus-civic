@@ -1,4 +1,5 @@
 import type { SlaProgress } from '@nitw/shared';
+import { Pause, Timer } from 'lucide-react';
 
 const day = (t: number) => new Date(t).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 const span = (hours: number) => (hours >= 48 ? `${Math.floor(hours / 24)}d` : `${hours}h`);
@@ -17,8 +18,8 @@ const tone = (sla: SlaProgress) =>
 export function SlaBadge({ sla }: { sla: SlaProgress | null }) {
   if (!sla) return null;
   return (
-    <span className={`pill ${tone(sla)}`}>
-      <i aria-hidden="true">{sla.pausedUntil ? '⏸' : '⏱'}</i> {slaText(sla).toUpperCase()}
+    <span className={`badge ${tone(sla)}`}>
+      {sla.pausedUntil ? <Pause size={14} /> : <Timer size={14} />} {slaText(sla).toUpperCase()}
     </span>
   );
 }

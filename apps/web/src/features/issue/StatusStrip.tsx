@@ -1,12 +1,13 @@
 import { progressStage, type IssueDetail, type IssueStatus, type Severity } from '@nitw/shared';
+import { Archive, BadgeCheck, ChevronDown, CircleCheck, CircleDot, Diamond, Eye, RotateCcw, Search, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
 import { SlaBadge } from '../../components/SlaBadge';
 import { CATEGORY_LABELS } from '../map/labels';
 
-// NFR-05: state is never colour alone; every pill pairs an icon glyph with uppercase text.
-const STATUS_ICON: Record<IssueStatus, string> = {
-  Open: '●', Acknowledged: '◐', 'Under review': '◑', 'In progress': '▶', Resolved: '✓', Reopened: '↺', Archived: '▣',
+// NFR-05: state is never colour alone; every badge pairs an icon with uppercase text.
+const STATUS_ICON: Record<IssueStatus, LucideIcon> = {
+  Open: CircleDot, Acknowledged: Eye, 'Under review': Search, 'In progress': Wrench, Resolved: CircleCheck, Reopened: RotateCcw, Archived: Archive,
 };
-const SEVERITY_ICON: Record<Severity, string> = { high: '▲', medium: '◆', low: '▽' };
+const SEVERITY_ICON: Record<Severity, LucideIcon> = { high: TriangleAlert, medium: Diamond, low: ChevronDown };
 export const statusSlug = (status: IssueStatus) => status.toLowerCase().replace(/\s+/g, '-');
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
@@ -18,18 +19,20 @@ export function fromNow(time: number): string {
 }
 
 export function StatusStrip({ issue }: { issue: IssueDetail }) {
+  const StatusIcon = STATUS_ICON[issue.status];
+  const SeverityIcon = SEVERITY_ICON[issue.severity];
   return (
     <ul className="strip" aria-label="Status">
-      <li className={`pill status-${statusSlug(issue.status)}`}>
-        <i aria-hidden="true">{STATUS_ICON[issue.status]}</i> {issue.status.toUpperCase()}
+      <li className={`badge status-${statusSlug(issue.status)}`}>
+        <StatusIcon size={14} /> {issue.status.toUpperCase()}
       </li>
-      <li className={`pill sev-${issue.severity}`}>
-        <i aria-hidden="true">{SEVERITY_ICON[issue.severity]}</i> {issue.severity.toUpperCase()} SEVERITY
+      <li className={`badge sev-${issue.severity}`}>
+        <SeverityIcon size={14} /> {issue.severity.toUpperCase()} SEVERITY
       </li>
-      <li className="pill">{CATEGORY_LABELS[issue.category].toUpperCase()}</li>
-      {issue.verifiedResolved && <li className="pill flag-ok"><i aria-hidden="true">✓</i> VERIFIED RESOLVED</li>}
-      {issue.pendingPhotoProof && <li className="pill flag-warn"><i aria-hidden="true">⚠</i> PENDING PHOTO PROOF</li>}
-      {issue.chronicReopen && <li className="pill flag-bad"><i aria-hidden="true">↺</i> CHRONIC REOPEN · TIER {issue.escalationTier}</li>}
+      <li className="badge">{CATEGORY_LABELS[issue.category].toUpperCase()}</li>
+      {issue.verifiedResolved && <li className="badge flag-ok"><BadgeCheck size={14} /> VERIFIED RESOLVED</li>}
+      {issue.pendingPhotoProof && <li className="badge flag-warn"><TriangleAlert size={14} /> PENDING PHOTO PROOF</li>}
+      {issue.chronicReopen && <li className="badge flag-bad"><RotateCcw size={14} /> CHRONIC REOPEN · TIER {issue.escalationTier}</li>}
       {issue.sla && !issue.sla.closed && <li><SlaBadge sla={issue.sla} /></li>}
     </ul>
   );

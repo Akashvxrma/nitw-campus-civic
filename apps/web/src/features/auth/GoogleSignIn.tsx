@@ -53,7 +53,7 @@ export function GoogleSignIn({ onSignedIn, onError }: Props) {
     };
   }, [onSignedIn, onError]);
 
-  if (!GOOGLE_CLIENT_ID) return <p className="auth-note">Google sign-in is not configured (VITE_GOOGLE_CLIENT_ID).</p>;
+  if (!GOOGLE_CLIENT_ID) return <p className="hint">Google sign-in is not configured (VITE_GOOGLE_CLIENT_ID).</p>;
   return (
     <div className="auth-google" aria-busy={!ready}>
       <div ref={challengeRef} />

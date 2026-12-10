@@ -11,7 +11,7 @@ function Row({ issue }: { issue: ProfileIssue }) {
     <li className="notice">
       <p className="strip">
         <Link className="triage-id" to="/i/$issueId" params={{ issueId: issue.publicId }}>{issue.publicId}</Link>
-        <span className={`pill status-${statusSlug(issue.status)}`}>{issue.status.toUpperCase()}</span>
+        <span className={`badge status-${statusSlug(issue.status)}`}>{issue.status.toUpperCase()}</span>
       </p>
       <p><strong>{issue.title}</strong></p>
       <p className="hint">{[where, `${issue.observationCount} saw it`, `filed ${fromNow(issue.createdAt)}`].filter(Boolean).join(' · ')}</p>

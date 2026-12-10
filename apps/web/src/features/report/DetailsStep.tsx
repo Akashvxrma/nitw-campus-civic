@@ -36,7 +36,7 @@ export function DetailsStep({ form, hasMedia, set }: Props) {
       </label>
       <fieldset>
         <legend>How urgent?</legend>
-        <div className="segments">
+        <div className="segmented">
           {SEVERITIES.map((severity) => (
             <button key={severity} type="button" aria-pressed={form.severity === severity} onClick={() => set({ severity })}>
               {severity[0]!.toUpperCase() + severity.slice(1)}

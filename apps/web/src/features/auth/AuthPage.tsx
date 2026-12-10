@@ -1,5 +1,7 @@
+import { ANONYMOUS_AUTHOR } from '@nitw/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { getRouteApi, useNavigate } from '@tanstack/react-router';
+import { EyeOff, LockKeyhole } from 'lucide-react';
 import { useCallback, useState } from 'react';
 import { useSession } from '../../lib/session';
 import { invalidateUserData } from './api';
@@ -25,6 +27,7 @@ export function AuthPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
+        <p className="eyebrow">NIT Warangal · members only</p>
         <h2>Sign in</h2>
         {redirect && !user && <p role="status">Sign in with your NITW account to view campus data.</p>}
         {user && (
@@ -32,13 +35,17 @@ export function AuthPage() {
             Signed in as {user.displayName} ({roleLabel(user.role)}).
           </p>
         )}
-        <p className="auth-note">Use your @student.nitw.ac.in or @nitw.ac.in Google account. Other accounts are refused.</p>
+        <p className="hint">Use your @student.nitw.ac.in or @nitw.ac.in Google account. Other accounts are refused.</p>
         <GoogleSignIn onSignedIn={onSignedIn} onError={setError} />
         {error && (
-          <p className="auth-error" role="alert">
+          <p className="problem" role="alert">
             {error}
           </p>
         )}
+        <ul className="auth-promises">
+          <li><EyeOff size={18} /><span><strong>You can hide your name.</strong> A hidden report shows “{ANONYMOUS_AUTHOR}”; your identity is not written on the report.</span></li>
+          <li><LockKeyhole size={18} /><span><strong>Your address is not stored.</strong> The account is matched by a keyed hash of it.</span></li>
+        </ul>
         {import.meta.env.DEV && <DevRoleSwitcher onSignedIn={onSignedIn} onError={setError} />}
       </div>
     </div>

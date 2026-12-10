@@ -1,10 +1,12 @@
 import { anchorSlug, PUBLIC_ID_ZONE_CODES, type PublicIdZoneCode } from '@nitw/shared';
 import { getRouteApi, Link } from '@tanstack/react-router';
+import { ArrowLeft, Map as MapIcon } from 'lucide-react';
 import { ContactCard } from '../../components/ContactCard';
 import { ProfileIssues } from '../../components/ProfileIssues';
 import { QueryState } from '../../components/QueryState';
 import { Scorecard } from '../../components/Scorecard';
 import '../../styles/insights.css';
+import { ZONE_COLOURS } from '../map/labels';
 import { useZone } from './queries';
 
 const route = getRouteApi('/zones/$zoneId');
@@ -15,10 +17,13 @@ function Zone({ zoneId }: { zoneId: PublicIdZoneCode }) {
   const { name, scorecard, active, solved, blocks, contacts } = zone.data;
   return (
     <section className="insights" aria-labelledby="zone-title">
-      <header>
-        <p><Link to="/zones">All zones</Link></p>
+      <header className="place-head" style={{ borderTopColor: ZONE_COLOURS[zoneId] }}>
+        <p><Link to="/zones" className="crumb"><ArrowLeft size={16} />All zones</Link></p>
         <h1 id="zone-title">{name}</h1>
-        <p className="hint">{zoneId} · <Link to="/map" search={{ zone: zoneId }}>See on the map</Link></p>
+        <div className="actions">
+          <span className="badge">{zoneId}</span>
+          <Link className="button soft" to="/map" search={{ zone: zoneId }}><MapIcon size={18} />See on the map</Link>
+        </div>
       </header>
       <Scorecard score={scorecard} />
       <section className="stack" aria-label="Know your zone">

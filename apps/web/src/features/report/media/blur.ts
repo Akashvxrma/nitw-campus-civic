@@ -25,8 +25,8 @@ export function blurFace(canvas: HTMLCanvasElement, face: Box, create?: CreateCa
   pixelate(canvas, box, 6, create);
 }
 
-/** One dab of the manual brush, centred on the touch point. */
-export function brushDab(canvas: HTMLCanvasElement, x: number, y: number, create?: CreateCanvas) {
-  const size = Math.max(canvas.width, canvas.height) * 0.09;
+/** One dab of the manual brush, centred on the touch point; `share` is its width against the long edge. */
+export function brushDab(canvas: HTMLCanvasElement, x: number, y: number, create?: CreateCanvas, share = 0.09) {
+  const size = Math.max(canvas.width, canvas.height) * share;
   pixelate(canvas, { x: x - size / 2, y: y - size / 2, width: size, height: size }, 2, create);
 }

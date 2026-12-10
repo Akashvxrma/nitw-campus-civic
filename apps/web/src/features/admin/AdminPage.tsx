@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Flag, MapPinned, Siren } from 'lucide-react';
 import { QueryState } from '../../components/QueryState';
 import '../../styles/insights.css';
 import { AdminGate } from './AdminGate';
@@ -16,16 +17,16 @@ function Console() {
     <section className="insights" aria-labelledby="admin-title">
       <header>
         <h1 id="admin-title">Moderation</h1>
-        <p className="hint"><Link to="/admin/spatial">Spatial catalogue and contacts</Link></p>
+        <div className="actions"><Link to="/admin/spatial" className="button soft"><MapPinned size={18} />Spatial catalogue and contacts</Link></div>
       </header>
       <section className="stack" aria-label="Flagged reports">
-        <h2>Flagged reports ({items.length})</h2>
+        <h2 className="section-title"><Flag size={18} />Flagged reports ({items.length})</h2>
         {!items.length && <p className="queue-empty">No flags are waiting for review.</p>}
         <ul className="queue-list">{items.map((item) => <ModerationCard key={item.publicId} item={item} />)}</ul>
       </section>
       {overrides.length > 0 && (
         <section className="stack" aria-label="Emergency overrides">
-          <h2>Emergency overrides awaiting approval ({overrides.length})</h2>
+          <h2 className="section-title"><Siren size={18} />Emergency overrides awaiting approval ({overrides.length})</h2>
           <ul className="queue-list">{overrides.map((o) => <OverrideCard key={o.publicId} request={o} />)}</ul>
         </section>
       )}

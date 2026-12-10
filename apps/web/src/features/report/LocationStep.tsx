@@ -1,5 +1,6 @@
 import { LANDMARK_MAX, ROOM_MAX } from '@nitw/shared';
 import type { ResolveResult } from '@nitw/shared/spatial';
+import { ArrowRight, LocateFixed } from 'lucide-react';
 import { useState } from 'react';
 import { floorName } from '../map/labels';
 import { floorsOf, isUnnamed, locationProblem, placeName, type Form } from './form';
@@ -29,7 +30,7 @@ export function LocationStep({ form, spot, campus, set, onNext }: Props) {
       <h2>Confirm the location</h2>
       <div className="row">
         <button type="button" onClick={locate}>
-          Use my location
+          <LocateFixed size={18} />Use my location
         </button>
         <select
           aria-label="Jump to a building"
@@ -80,7 +81,7 @@ export function LocationStep({ form, spot, campus, set, onNext }: Props) {
       )}
       {problem && <p className={spot && !spot.inside_campus ? 'problem' : 'hint'} role="status">{problem}</p>}
       <button type="button" className="primary" disabled={problem !== null} onClick={onNext}>
-        Add details
+        Add details<ArrowRight size={18} />
       </button>
     </>
   );

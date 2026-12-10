@@ -1,57 +1,15 @@
-.session { display: flex; align-items: center; gap: 6px; }
-.session .ghost, .sign-in { white-space: nowrap; }
-.role-badge {
-  padding: 2px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 999px;
-  color: var(--accent);
-  font-size: 0.8rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.sign-in {
-  display: grid;
-  place-items: center;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 6px;
-  background: var(--accent);
-  color: var(--accent-ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.auth-page { display: grid; place-items: center; min-height: 100%; padding: 24px 16px; }
-.auth-card {
-  display: grid;
-  gap: 14px;
-  width: min(420px, 100%);
-  padding: 24px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
-}
-.auth-note { color: var(--dim); font-size: 0.9rem; }
-.auth-error { color: #ff8a80; }
+/* /auth: one centred card, written like a notice. */
+.auth-page { display: grid; place-items: center; min-height: 100%; padding: var(--space-5) var(--space-4); }
+.auth-card { display: grid; gap: var(--space-3); width: min(440px, 100%); padding: clamp(20px, 5vw, 32px); border: 1px solid var(--border-subtle); border-top: 6px solid var(--accent); border-radius: var(--radius-sm) var(--radius-sm) var(--radius-lg) var(--radius-lg); background: var(--bg-surface); box-shadow: var(--shadow-2); }
+.auth-card > h2 { font-size: 2rem; }
 .auth-google { display: grid; gap: 10px; justify-items: start; min-height: 44px; }
-.auth-dev { display: grid; gap: 8px; padding-top: 14px; border-top: 1px dashed var(--line); }
-.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-@media (max-width: 1023px) {
-  .top h1 { font-size: 1rem; }
-  .session .ghost { padding: 0 8px; }
-}
-@media (max-width: 479px) {
-  .top { gap: 6px; }
-  .top nav a { padding: 0 4px; }
-}
-@media (max-width: 479px) {
-  /* Four nav items and the session controls do not leave room for the title; keep it for screen readers. */
-  .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  .top nav { justify-content: flex-start; }
-  /* Session and theme controls never leave the screen: the links scroll if they must, long role names truncate. */
-  .top nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .top nav a { flex: none; }
-  .top > .session, .top > button { flex: none; }
-  .role-badge { max-width: 4.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-}
+.auth-promises { display: grid; gap: var(--space-3); padding: var(--space-3) 0 0; border-top: 1px dashed var(--border-strong); font-size: 0.9rem; }
+.auth-promises li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); color: var(--dim); }
+.auth-promises strong { color: var(--ink); }
+.auth-promises svg { margin-top: 2px; color: var(--accent); }
+.auth-dev { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-canvas); }
+.auth-dev summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); cursor: pointer; list-style: none; }
+.auth-dev summary h2 { flex: 1; font-size: 1rem; }
+.auth-dev details[open] .auth-chevron { transform: rotate(180deg); }
+.auth-dev .hint, .auth-roles { padding: 0 var(--space-3); }
+.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }

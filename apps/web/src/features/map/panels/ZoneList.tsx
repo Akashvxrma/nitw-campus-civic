@@ -17,6 +17,7 @@ export function ZoneList({ selected, counts, assetsByZone, onSelect }: Props) {
         {ZONE_CODES.map((code) => {
           const zone = ZONES.features.find((f) => f.properties.code === code)?.properties;
           const active = counts?.active_by_zone[code] ?? 0;
+          const busiest = Math.max(1, ...Object.values(counts?.active_by_zone ?? {}));
           return (
             <li key={code}>
               <button type="button" aria-pressed={selected === code} onClick={() => onSelect(selected === code ? undefined : code)}>
@@ -28,7 +29,8 @@ export function ZoneList({ selected, counts, assetsByZone, onSelect }: Props) {
                     {assetsByZone ? `, ${assetsByZone[code] ?? 0} mapped places` : ''}
                   </small>
                 </span>
-                <b aria-label={`${active} active reports`}>{counts ? active : '–'}</b>
+                <b className="mono" aria-label={`${active} active reports`}>{counts ? active : '–'}</b>
+                <span className="zone-bar" aria-hidden="true"><span style={{ width: `${(active / busiest) * 100}%`, background: ZONE_COLOURS[code] }} /></span>
               </button>
             </li>
           );

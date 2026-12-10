@@ -1,70 +1,62 @@
-.map-page { display: grid; grid-template-columns: 300px minmax(0, 1fr) 320px; height: 100%; overflow: hidden; }
-.rail { display: flex; flex-direction: column; gap: 16px; min-height: 0; padding: 12px; overflow-y: auto; background: var(--surface); }
-.rail:first-child { border-right: 1px solid var(--line); }
-.rail:last-child { border-left: 1px solid var(--line); }
+/* /map layout: two rails and the campus. Below 1024px the map is full-bleed under the header, with a dock. */
+.map-page { display: grid; grid-template-columns: 288px minmax(0, 1fr) 328px; height: 100%; overflow: hidden; }
+.rail { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; padding: var(--space-3); overflow-y: auto; scrollbar-width: thin; background: var(--bg-surface); }
+.rail > * { flex: none; }
+.rail:first-child { border-right: 1px solid var(--border-subtle); }
+.rail:last-child { border-left: 1px solid var(--border-subtle); }
 
 .stage { position: relative; min-width: 0; min-height: 0; }
 .canvas { position: absolute; inset: 0; }
 /* Two classes: maplibre-gl.css loads later and sets .maplibregl-map to position: relative. */
 .canvas > .canvas-map { position: absolute; inset: 0; }
-.canvas-state { position: absolute; inset: 0; display: grid; place-content: center; padding: 24px; text-align: center; }
-.stage-top { position: absolute; top: 12px; left: 12px; right: 68px; z-index: 2; display: grid; gap: 8px; pointer-events: none; }
+.canvas-state { position: absolute; inset: 0; display: grid; place-content: center; padding: var(--space-5); text-align: center; }
+.stage-top { position: absolute; top: var(--space-3); left: var(--space-3); right: 68px; z-index: 2; display: grid; gap: var(--space-2); pointer-events: none; }
 .stage-top > * { pointer-events: auto; }
-.chips { display: flex; gap: 8px; overflow-x: auto; justify-self: start; max-width: 100%; scrollbar-width: none; }
-.pill { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 22px; background: var(--surface); }
-
-.map-buttons { position: absolute; top: 12px; right: 12px; z-index: 2; display: grid; gap: 6px; }
-.map-buttons button { width: 44px; padding: 0; background: var(--surface); font-size: 1.2rem; }
-.map-buttons button[aria-pressed='true'] { background: var(--accent); }
-.map-notice { position: absolute; right: 68px; bottom: 48px; z-index: 2; max-width: 240px; padding: 8px 12px; border-radius: 6px; background: var(--surface); }
-.maplibregl-ctrl-attrib { color: #23262a; font-family: inherit; }
-
-.route-card { display: grid; gap: 8px; }
-.route-card header { display: flex; justify-content: space-between; align-items: start; gap: 8px; }
-.stage > .route-card {
-  position: absolute;
-  bottom: 40px;
-  left: 12px;
-  z-index: 2;
-  width: min(360px, calc(100% - 24px));
-  padding: 12px;
-  border: 1px solid var(--line);
-  border-top: 4px solid #5bc8ff;
-  border-radius: 8px;
-  background: var(--surface);
-}
-.route-eta strong { margin-right: 8px; font-size: 1.75rem; font-weight: 600; }
-
-.fallback { height: 100%; padding: 76px 16px 140px; overflow: auto; }
-
-@media (max-width: 1023px) {
-  .map-page { display: block; position: relative; height: 100%; }
-  .stage { position: absolute; inset: 0; }
-  .stage-top { top: 60px; }
-  .map-buttons { top: 60px; }
-  .map-notice { bottom: 120px; }
-  /* Lifted clear of the sheet so the map attribution stays visible. */
-  .canvas .maplibregl-ctrl-bottom-right { bottom: 60px; }
-  .sheet-body:first-child { padding-top: 12px; }
-  .sheet {
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 4;
-    display: flex;
-    flex-direction: column;
-    max-height: 62dvh;
-    border-top: 1px solid var(--line);
-    border-radius: 14px 14px 0 0;
-    background: var(--surface);
-  }
-  .sheet-open { height: 62dvh; }
-  /* Directions only need their own height, leaving the route visible above. */
-  .sheet-open:has(.route-card) { height: auto; }
-  .sheet-handle { min-height: 56px; border: 0; border-radius: 14px 14px 0 0; background: transparent; font-weight: 600; }
-  .sheet-handle::before { content: ''; display: block; width: 36px; height: 4px; margin: 0 auto 6px; border-radius: 2px; background: var(--line); }
-  .sheet-body { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 0 12px calc(16px + env(safe-area-inset-bottom)); overflow-y: auto; }
-  .sheet-body > * { flex: none; }
-}
-
+.stage-top .chips { display: flex; flex-wrap: nowrap; justify-self: start; gap: var(--space-2); max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.pill { display: inline-flex; flex: none; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--border-subtle); border-radius: 999px; background: color-mix(in srgb, var(--bg-surface) 90%, transparent); font: 500 0.95rem/1 var(--font-display); white-space: nowrap; backdrop-filter: blur(8px); box-shadow: var(--shadow-1); }
 .pill i { width: 10px; height: 10px; border-radius: 3px; }
 button.pill[aria-pressed='true'] { background: var(--accent); }
+
+.map-buttons { position: absolute; top: var(--space-3); right: var(--space-3); z-index: 2; display: grid; overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); box-shadow: var(--shadow-2); }
+.map-buttons button { width: 44px; padding: 0; border: 0; border-radius: 0; background: transparent; font: 600 0.95rem/1 var(--font-display); }
+.map-buttons button + button { border-top: 1px solid var(--border-subtle); }
+.map-buttons button:focus-visible { outline-offset: -3px; }
+.map-buttons button[aria-pressed='true'] { background: var(--accent); }
+.map-notice { position: absolute; right: 68px; bottom: 48px; z-index: 2; max-width: 240px; padding: var(--space-2) var(--space-3); border-radius: var(--radius-sm); background: var(--bg-surface); box-shadow: var(--shadow-2); }
+.maplibregl-ctrl-attrib { color: #23262a; font-family: inherit; }
+
+.route-card { display: grid; gap: var(--space-2); }
+.route-card header { display: flex; justify-content: space-between; align-items: start; gap: var(--space-2); }
+.route-card header > div { display: grid; gap: 2px; min-width: 0; }
+.route-card h2 { font-size: 1.05rem; }
+.route-card .segmented button { padding: 0 10px; }
+.route-eta { color: var(--dim); }
+.route-eta strong { margin-right: var(--space-2); color: var(--ink); font: 600 1.5rem/1.2 var(--font-mono); }
+/* Desktop: a shallow dock along the bottom edge, so the middle of the campus stays visible. */
+.stage > .route-card { position: absolute; right: var(--space-3); bottom: 40px; left: var(--space-3); z-index: 2; display: flex; flex-wrap: wrap; max-width: 600px; margin: 0 auto; padding: var(--space-3); border: 1px solid var(--border-subtle); border-top: 4px solid var(--route-live); border-radius: var(--radius-md); background: color-mix(in srgb, var(--bg-surface) 94%, transparent); backdrop-filter: blur(10px); box-shadow: var(--shadow-2); animation: rise 0.2s ease-out; }
+.stage > .route-card header, .stage > .route-card > p { flex: 1 0 100%; }
+.stage > .route-card h2 { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.stage > .route-card > .segmented { flex: 1 1 auto; }
+
+.fallback { height: 100%; padding: 76px var(--space-4) 140px; overflow: auto; }
+
+@media (max-width: 1023px) {
+  .app > main:has(> .map-page) { padding-top: 0; }
+  .map-page { display: block; position: relative; height: 100%; }
+  .stage { position: absolute; inset: 0; }
+  .stage-top, .map-buttons { top: calc(var(--header-h) + var(--space-2)); }
+  .stage-top .search input { border-radius: 999px; box-shadow: var(--shadow-2); }
+  .map-notice { bottom: 120px; }
+  /* Lifted clear of the sheet so the map attribution stays visible. */
+  .canvas .maplibregl-ctrl-bottom-right { bottom: 66px; }
+  .sheet { position: absolute; inset: auto 0 0; z-index: 4; display: flex; flex-direction: column; height: 64px; max-height: 84%; border-top: 1px solid var(--border-subtle); border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: var(--bg-surface); box-shadow: var(--shadow-2); transition: height 0.22s ease-out; }
+  .sheet[data-size='half'] { height: 52%; }
+  .sheet[data-size='full'] { height: 84%; }
+  /* A tapped item or directions take only their own height, leaving the map visible above. */
+  .sheet[data-size='detail'] { height: auto; max-height: 62%; transition: none; }
+  .sheet-handle { flex: none; flex-direction: column; justify-content: center; gap: 6px; min-height: 62px; border: 0; border-radius: var(--radius-lg) var(--radius-lg) 0 0; background: transparent; font: 600 1.05rem/1 var(--font-display); touch-action: none; }
+  .sheet-handle::before { content: ''; width: 40px; height: 4px; border-radius: 2px; background: var(--border-strong); }
+  .sheet-body { display: flex; flex-direction: column; gap: var(--space-4); min-height: 0; padding: 0 var(--space-3) calc(var(--space-4) + env(safe-area-inset-bottom)); overflow-y: auto; overscroll-behavior: contain; }
+  .sheet-body:first-child { padding-top: var(--space-3); }
+  .sheet-body > * { flex: none; }
+}

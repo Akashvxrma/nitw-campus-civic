@@ -1,5 +1,6 @@
 import type { IssueDetail } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
+import { Navigation } from 'lucide-react';
 import { lazy, Suspense, useId, useState, type KeyboardEvent } from 'react';
 import { floorName } from '../map/labels';
 import { fromNow } from './StatusStrip';
@@ -20,7 +21,7 @@ export function NavigateLink({ issue }: { issue: IssueDetail }) {
   return (
     <Link className="button primary" to="/map"
       search={{ to: issue.osmAnchor ?? undefined, lng: issue.longitude, lat: issue.latitude, label: issue.title }}>
-      Navigate here
+      <Navigation size={18} />Navigate here
     </Link>
   );
 }

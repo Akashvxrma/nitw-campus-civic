@@ -1,6 +1,7 @@
 // FR-24: the deadline, the four-tier ladder and the "Know Your Zone" card for whoever holds it now.
 import { SLA, type IssueDetail } from '@nitw/shared';
 import { useMutation } from '@tanstack/react-query';
+import { Check, Megaphone } from 'lucide-react';
 import { ContactCard } from '../../components/ContactCard';
 import { SlaBadge } from '../../components/SlaBadge';
 import { api } from '../../lib/api-client';
@@ -21,7 +22,7 @@ export function SlaLadder({ issue }: { issue: IssueDetail }) {
   });
 
   return (
-    <section className="side-card ladder" aria-label="Service deadline and escalation">
+    <section className="card ladder" aria-label="Service deadline and escalation">
       <h2>Deadline and escalation</h2>
       {issue.sla ? (
         <p className="ladder-sla"><SlaBadge sla={issue.sla} /> <span className="hint">Due {when(issue.sla.dueAt)}</span></p>
@@ -41,6 +42,7 @@ export function SlaLadder({ issue }: { issue: IssueDetail }) {
       {current && <ContactCard contact={current} heading={`Know your zone · ${issue.zoneCode}`} />}
       {user && open && current && (
         <button type="button" disabled={tap.isPending || tap.isSuccess} onClick={() => tap.mutate()}>
+          {tap.isSuccess ? <Check size={18} /> : <Megaphone size={18} />}
           {tap.isSuccess ? 'Escalation recorded' : 'Record that I escalated this'}
         </button>
       )}

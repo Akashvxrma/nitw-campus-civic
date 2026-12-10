@@ -1,6 +1,7 @@
 // Post-walk review: faces are blurred, the patroller edits and approves, and only then does anything leave
 // the device, through the same duplicate check and outbox as /report.
 import { CATEGORIES, SEVERITIES, TITLE_MAX, LANDMARK_MAX, type Category, type Severity } from '@nitw/shared';
+import { Send } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { CATEGORY_LABELS } from '../map/labels';
@@ -77,7 +78,7 @@ export function ReviewCard({ candidate, campus, onDone }: Props) {
       <label>Title<input value={form.title} maxLength={TITLE_MAX} onChange={(e) => set({ title: e.target.value })} /></label>
       <label>Details (optional)<textarea rows={2} value={form.description} onChange={(e) => set({ description: e.target.value })} /></label>
       {isUnnamed(spot) && <label>Landmark<input value={form.landmarkNote} maxLength={LANDMARK_MAX} onChange={(e) => set({ landmarkNote: e.target.value })} /></label>}
-      <div className="segments" role="group" aria-label="Urgency">
+      <div className="segmented" role="group" aria-label="Urgency">
         {SEVERITIES.map((s: Severity) => <button key={s} type="button" aria-pressed={form.severity === s} onClick={() => set({ severity: s })}>{s}</button>)}
       </div>
       <label className="check">
@@ -92,7 +93,7 @@ export function ReviewCard({ candidate, campus, onDone }: Props) {
           })} />
       )}
       {(error ?? problem) && <p className={error ? 'problem' : 'hint'} role="status">{error ?? problem}</p>}
-      <button type="submit" className="primary" disabled={busy || problem !== null || !evidence}>{busy ? 'Sending…' : 'Approve and send'}</button>
+      <button type="submit" className="primary" disabled={busy || problem !== null || !evidence}><Send size={18} />{busy ? 'Sending…' : 'Approve and send'}</button>
     </form>
   );
 }

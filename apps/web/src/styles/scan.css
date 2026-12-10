@@ -1,0 +1,18 @@
+/* /scan: a viewfinder with corner guides, then gallery and typed-ID fallbacks. */
+.ticket-page.scan { max-width: 32rem; width: 100%; }
+.viewfinder { position: relative; display: grid; place-items: center; width: 100%; aspect-ratio: 4 / 3; max-height: 55dvh; overflow: hidden; border-radius: var(--radius-md); background: var(--bg-canvas); color: var(--dim); }
+.viewfinder[data-live='true'] { background: #000; }
+.scan-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.scan-video[hidden] { display: none; }
+/* Four corner brackets drawn with gradients, inset from the frame. */
+.viewfinder-corners { --c: var(--accent); position: absolute; inset: 14px; pointer-events: none; background:
+  linear-gradient(var(--c) 0 0) 0 0 / 34px 4px, linear-gradient(var(--c) 0 0) 0 0 / 4px 34px,
+  linear-gradient(var(--c) 0 0) 100% 0 / 34px 4px, linear-gradient(var(--c) 0 0) 100% 0 / 4px 34px,
+  linear-gradient(var(--c) 0 0) 0 100% / 34px 4px, linear-gradient(var(--c) 0 0) 0 100% / 4px 34px,
+  linear-gradient(var(--c) 0 0) 100% 100% / 34px 4px, linear-gradient(var(--c) 0 0) 100% 100% / 4px 34px;
+  background-repeat: no-repeat; }
+/* The sweep line appears only while the camera is reading. */
+.viewfinder[data-live='true']::after { content: ''; position: absolute; left: 20px; right: 20px; top: 14px; height: 2px; background: var(--accent); box-shadow: 0 0 12px var(--accent); animation: sweep 2.4s ease-in-out infinite alternate; }
+@keyframes sweep { to { top: calc(100% - 16px); } }
+.scan label.button { position: relative; }
+.scan label.button:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }

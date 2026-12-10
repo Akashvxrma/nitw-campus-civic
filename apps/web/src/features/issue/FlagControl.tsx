@@ -1,4 +1,5 @@
 import { FLAG_REASONS, type FlagReason, type IssueDetail } from '@nitw/shared';
+import { Flag } from 'lucide-react';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { useFlag } from './queries';
@@ -14,8 +15,8 @@ export function FlagControl({ issue }: { issue: IssueDetail }) {
   if (!issue.viewer || issue.mergedIntoPublicId || issue.moderationState === 'rejected') return null;
   if (issue.viewer.hasFlagged) return <p className="hint">You flagged this report for moderators.</p>;
   return (
-    <div className="community">
-      <button type="button" className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}>⚑ Flag this report</button>
+    <div className="flagging">
+      <button type="button" className="ghost" aria-expanded={open} onClick={() => setOpen(!open)}><Flag size={16} />Flag this report</button>
       {open && (
         <form className="verify" onSubmit={(e) => { e.preventDefault(); flag.mutate({ reason, note: note.trim() }); }}>
           <label>Why?

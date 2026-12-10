@@ -16,7 +16,7 @@ export function Inbox() {
     <div className="inbox">
       <fieldset>
         <legend>Alert me</legend>
-        <div className="segments">
+        <div className="segmented">
           {NOTIFICATION_FREQUENCIES.map((f) => (
             <button key={f} type="button" aria-pressed={inbox.data?.frequency === f} disabled={frequency.isPending} onClick={() => frequency.mutate(f)}>
               {FREQUENCY[f]}

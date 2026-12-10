@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { ArrowLeft } from 'lucide-react';
 import { useState } from 'react';
 import { QueryState } from '../../components/QueryState';
 import '../../styles/insights.css';
@@ -23,11 +24,11 @@ function Console() {
   return (
     <section className="insights" aria-labelledby="spatial-title">
       <header>
-        <p><Link to="/admin">Moderation</Link></p>
+        <p><Link to="/admin" className="crumb"><ArrowLeft size={16} />Moderation</Link></p>
         <h1 id="spatial-title">Spatial catalogue and contacts</h1>
-        <p className="hint">nitw.map data checksum: {sourceSha ? sourceSha.slice(0, 16) : 'not seeded'}</p>
+        <p className="hint mono">nitw.map data checksum: {sourceSha ? sourceSha.slice(0, 16) : 'not seeded'}</p>
       </header>
-      <dl className="kpis">{tiles.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
+      <dl className="kpis auto">{tiles.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       <div className="panel">
         <h2>Bundled map against the database</h2>
         <p>{diff.added} to add · {diff.retired.length} retired · {diff.renamed} renamed</p>

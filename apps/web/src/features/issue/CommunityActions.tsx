@@ -1,5 +1,6 @@
 import { DISPUTE_NOTE_MIN, type IssueDetail } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
+import { Check, Eye, EyeOff, X } from 'lucide-react';
 import { useState } from 'react';
 import { userMessage } from '../../lib/errors';
 import { watch } from '../../lib/watchlist';
@@ -27,14 +28,14 @@ export function CommunityActions({ issue }: { issue: IssueDetail }) {
 
   const resolved = issue.status === 'Resolved';
   return (
-    <section className="community" aria-label="Community">
+    <section className="community card" aria-label="Community">
       {!resolved && (
         viewer.canObserve ? (
           <button type="button" className="primary witness" disabled={observe.isPending}
             onClick={() => observe.mutate({ note: '', isPseudonymous: anonymous, media: [] }, {
               onSuccess: () => { if (anonymous) watch({ publicId: issue.publicId, title: issue.title, kind: 'observed' }); },
             })}>
-            👁 I saw it too <span className="count">{issue.observationCount}</span>
+            <Eye size={20} />I saw it too <span className="count mono">{issue.observationCount}</span>
           </button>
         ) : (
           <p className="community-state">
@@ -48,8 +49,8 @@ export function CommunityActions({ issue }: { issue: IssueDetail }) {
           <p>Is it actually fixed? Your vote counts once per fix.</p>
           <div className="verify-buttons">
             <button type="button" className="ok" disabled={verify.isPending}
-              onClick={() => verify.mutate({ verdict: 'VERIFIED', note: '', isPseudonymous: anonymous })}>✓ Verify fix</button>
-            <button type="button" className="bad" aria-expanded={disputing} onClick={() => setDisputing(!disputing)}>✕ Still broken</button>
+              onClick={() => verify.mutate({ verdict: 'VERIFIED', note: '', isPseudonymous: anonymous })}><Check size={18} />Verify fix</button>
+            <button type="button" className="bad" aria-expanded={disputing} onClick={() => setDisputing(!disputing)}><X size={18} />Still broken</button>
           </div>
           {disputing && (
             <form onSubmit={(e) => {
@@ -67,12 +68,12 @@ export function CommunityActions({ issue }: { issue: IssueDetail }) {
       )}
       {resolved && !viewer.canVerify && (
         <p className="community-state">
-          {viewer.hasVoted ? 'You voted on this fix.' : 'Verification is for students and staff who did not resolve it.'} ✓ {issue.verifiedCount} · ✕ {issue.disputedCount}
+          {viewer.hasVoted ? 'You voted on this fix.' : 'Verification is for students and staff who did not resolve it.'} {issue.verifiedCount} verified · {issue.disputedCount} disputed.
         </p>
       )}
       {(viewer.canObserve || viewer.canVerify) && (
         <label className="check">
-          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> Hide my name on this
+          <input type="checkbox" checked={anonymous} onChange={(e) => setAnonymous(e.target.checked)} /> <EyeOff size={16} />Hide my name on this
         </label>
       )}
       {error && <p className="problem" role="alert">{userMessage(error)}</p>}

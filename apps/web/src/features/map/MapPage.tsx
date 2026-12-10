@@ -1,5 +1,6 @@
 import type { PublicIdZoneCode } from '@nitw/shared';
 import { getRouteApi } from '@tanstack/react-router';
+import { X } from 'lucide-react';
 import { useTheme } from '../../lib/theme';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { MapCanvas } from './canvas/MapCanvas';
@@ -72,7 +73,7 @@ export function MapPage() {
             {counts && <span className="pill">{counts.active} active of {counts.total}</span>}
             {filters.zone && (
               <button type="button" className="pill" onClick={() => selectZone(undefined)}>
-                {filters.zone}: {counts?.active_by_zone[filters.zone] ?? 0} active ✕
+                {filters.zone}: {counts?.active_by_zone[filters.zone] ?? 0} active<X size={15} aria-hidden="true" />
               </button>
             )}
             {issues.data && !features.length && activeFilterCount(filters) > 0 && (

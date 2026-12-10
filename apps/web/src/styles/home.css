@@ -1,0 +1,45 @@
+/* "/": hero, live scorecard, and the open tickets as tear-off stubs. */
+.home { display: grid; gap: var(--space-5); align-content: start; max-width: 68rem; margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-6); }
+
+.hero { position: relative; display: grid; gap: var(--space-3); justify-items: start; padding: clamp(20px, 4vw, 40px); overflow: hidden; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-surface); }
+/* Contour rings: the survey lines of the campus map, kept faint behind the headline. */
+.hero::after { content: ''; position: absolute; top: -40%; right: -12%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: repeating-radial-gradient(circle, transparent 0 27px, var(--accent-soft) 27px 28px); mask-image: radial-gradient(circle, #000 30%, transparent 70%); pointer-events: none; }
+.hero h2 { font-size: clamp(2.3rem, 7vw, 4rem); font-weight: 600; line-height: 0.98; letter-spacing: -0.01em; }
+.hero-lede { max-width: 34rem; color: var(--dim); font-size: 1.05rem; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.hero-actions .button { min-height: 48px; padding: 0 20px; }
+
+.live { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: var(--space-2); font: 600 0.75rem/1 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
+.hero > .live { position: absolute; top: var(--space-4); right: var(--space-4); }
+p.live { padding: 6px 10px; border: 1px solid var(--border-subtle); border-radius: 999px; background: var(--bg-elevated); }
+button.live { border-radius: 999px; }
+.live i { width: 8px; height: 8px; border-radius: 50%; background: var(--dim); }
+.live[data-state='up'] i { background: var(--ok); }
+.live[data-state='down'] i { background: var(--danger); }
+
+.scoreboard { display: grid; gap: var(--space-2); justify-items: end; }
+.scoreboard dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; margin: 0; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); box-shadow: var(--shadow-1); }
+.scoreboard dl > div { display: grid; gap: 2px; align-content: start; min-width: 0; padding: var(--space-4); }
+.scoreboard dl > div + div { border-left: 1px dashed var(--border-subtle); }
+.scoreboard dt { color: var(--dim); font: 600 0.8rem/1.2 var(--font-display); letter-spacing: 0.12em; text-transform: uppercase; }
+.scoreboard dd { margin: 0; font: 600 clamp(1.7rem, 6vw, 2.6rem)/1.1 var(--font-mono); font-variant-numeric: tabular-nums; }
+.scoreboard dd[data-small='true'] { font: 500 0.95rem/2 var(--font-sans); }
+.scoreboard dd.score-note { color: var(--dim); font: 400 0.85rem/1.3 var(--font-sans); }
+.scoreboard-more { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; font-weight: 500; text-decoration: none; }
+
+.updates, .updates ul { display: grid; gap: var(--space-3); }
+.updates ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+.stub { display: grid; gap: 4px; align-content: start; height: 100%; padding: var(--space-3) var(--space-4); border: 1px solid var(--border-subtle); border-left: 5px solid var(--tone, var(--border-strong)); border-radius: var(--radius-sm); background: var(--bg-surface); color: var(--ink); text-decoration: none; transition: transform 0.15s, border-color 0.15s; }
+.stub:hover { transform: translateY(-2px); border-color: var(--accent); border-left-color: var(--tone, var(--accent)); }
+.stub-id { color: var(--accent); font-size: 0.8rem; font-weight: 600; }
+.stub strong { font: 600 1.15rem/1.2 var(--font-display); overflow-wrap: anywhere; }
+.stub-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: var(--space-2); padding-top: var(--space-2); border-top: 1px dashed var(--border-subtle); }
+.stub-foot time { margin-left: auto; color: var(--dim); font-size: 0.85rem; white-space: nowrap; }
+.home-locked { display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-5); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); text-align: center; }
+
+@media (max-width: 559px) {
+  .hero-actions { display: grid; width: 100%; grid-template-columns: 1fr 1fr; }
+  .hero-actions .primary { grid-column: 1 / -1; }
+  .hero-actions .button { padding: 0 8px; white-space: nowrap; }
+  .scoreboard dl > div { padding: var(--space-3); }
+}

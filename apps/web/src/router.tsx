@@ -5,10 +5,10 @@ import { AuthPage } from './features/auth/AuthPage';
 import { safeRedirect } from './features/auth/roles';
 import { parseMapSearch } from './features/map/search';
 import { parseReportSearch } from './features/report/search';
-import { StatusPage } from './features/status/StatusPage';
+import { HomePage } from './features/home/HomePage';
 
 const rootRoute = createRootRoute({ component: AppShell });
-const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: StatusPage });
+const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: HomePage });
 
 // MapLibre is large; it loads only when the map is opened.
 const mapRoute = createRoute({

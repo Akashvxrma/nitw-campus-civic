@@ -12,7 +12,7 @@ export function IssueList({ issues, empty }: { issues: MyIssue[]; empty: string 
           <Link className="triage-id" to="/i/$issueId" params={{ issueId: i.publicId }}>{i.publicId}</Link>
           <p><strong>{i.title}</strong></p>
           <p className="strip">
-            <span className={`pill status-${statusSlug(i.status)}`}>{i.status.toUpperCase()}</span>
+            <span className={`badge status-${statusSlug(i.status)}`}>{i.status.toUpperCase()}</span>
             <SlaBadge sla={i.sla} />
           </p>
           <p className="hint">{i.observationCount} saw it · updated {fromNow(i.updatedAt)}</p>

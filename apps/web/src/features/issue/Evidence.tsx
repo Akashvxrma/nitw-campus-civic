@@ -1,4 +1,5 @@
 import { isVideoType, type EvidenceItem } from '@nitw/shared';
+import { ChevronsLeftRight } from 'lucide-react';
 import { useState, type CSSProperties } from 'react';
 import { apiBaseUrl } from '../../lib/api-client';
 
@@ -15,6 +16,7 @@ function CompareSlider({ before, after }: { before: EvidenceItem; after: Evidenc
       <img src={href(before.url)} alt="Before, as reported" className="compare-before" />
       <span className="compare-tag" data-side="before">BEFORE</span>
       <span className="compare-tag" data-side="after">AFTER</span>
+      <span className="compare-handle" aria-hidden="true"><ChevronsLeftRight size={22} /></span>
       <input
         type="range" min={0} max={100} value={split} onChange={(e) => setSplit(Number(e.target.value))}
         aria-label="Slide to compare before and after" aria-valuetext={`${split}% before`}

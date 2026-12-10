@@ -1,6 +1,7 @@
 import { anchorSlug, REPORT_TOPIC_IDS, topicOf, type ReportTopic, type TopicReport } from '@nitw/shared';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { getRouteApi, Link } from '@tanstack/react-router';
+import { ArrowLeft, Download } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { QueryState } from '../../components/QueryState';
 import { api, apiBaseUrl, authFetch } from '../../lib/api-client';
@@ -42,18 +43,18 @@ function Topic({ topic }: { topic: ReportTopic }) {
   return (
     <section className="insights" aria-labelledby="topic-title">
       <header>
-        <p><Link to="/reports">All reports</Link></p>
+        <p><Link to="/reports" className="crumb"><ArrowLeft size={16} />All reports</Link></p>
         <h1 id="topic-title">{topicOf(topic).title}</h1>
         <p className="hint">{topicOf(topic).summary}</p>
       </header>
       <dl className="kpis">
-        <div><dt>Total</dt><dd>{total}</dd></div>
-        <div><dt>Open</dt><dd>{open}</dd></div>
-        <div><dt>Solved</dt><dd>{resolved}</dd></div>
+        <div data-rank="hero"><dt>Total</dt><dd>{total}</dd></div>
+        <div data-rank="hero"><dt>Open</dt><dd>{open}</dd></div>
+        <div data-rank="hero"><dt>Solved</dt><dd>{resolved}</dd></div>
       </dl>
       <div className="actions">
         <button type="button" className="primary" disabled={download.isPending} onClick={() => download.mutate()}>
-          {download.isPending ? 'Preparing…' : 'Export CSV'}
+          <Download size={18} />{download.isPending ? 'Preparing…' : 'Export CSV'}
         </button>
         {download.error && <p className="problem" role="alert">{userMessage(download.error)}</p>}
       </div>

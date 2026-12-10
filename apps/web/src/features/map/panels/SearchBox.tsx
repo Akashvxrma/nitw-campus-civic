@@ -1,3 +1,4 @@
+import { Search } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
 import { search, type SearchEntry } from '../../../vendor/search.js';
 
@@ -30,6 +31,7 @@ export function SearchBox({ index, query, onQuery, onPlace }: Props) {
 
   return (
     <div className="search">
+      <Search size={17} aria-hidden="true" />
       <input
         type="search"
         value={text}

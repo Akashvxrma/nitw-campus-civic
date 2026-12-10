@@ -1,9 +1,11 @@
 import { isPublicId } from '@nitw/shared';
 import { useNavigate } from '@tanstack/react-router';
+import { Camera, ImageUp, QrCode, Search, Square } from 'lucide-react';
 import { useState } from 'react';
 import { api } from '../../lib/api-client';
 import { ApiError, toApiError, userMessage } from '../../lib/errors';
 import '../../styles/issue.css';
+import '../../styles/scan.css';
 import { IssueNotFound } from '../issue/IssueNotFound';
 import { decodeFile } from './decode';
 import { scanTarget } from './target';
@@ -56,28 +58,32 @@ export function ScanPage() {
   return (
     <div className="ticket-page scan">
       <h1>Scan a tag</h1>
-      <section className="side-card" aria-label="Camera">
-        <video ref={camera.video} className="scan-video" playsInline muted hidden={camera.state !== 'scanning'} />
+      <section className="card" aria-label="Camera">
+        <div className="viewfinder" data-live={camera.state === 'scanning'}>
+          <video ref={camera.video} className="scan-video" playsInline muted hidden={camera.state !== 'scanning'} />
+          {camera.state !== 'scanning' && <QrCode size={72} strokeWidth={1} aria-hidden="true" />}
+          <span className="viewfinder-corners" aria-hidden="true" />
+        </div>
         {CAMERA_HINT[camera.state] && <p role="status">{CAMERA_HINT[camera.state]}</p>}
         {camera.state === 'scanning' ? (
-          <button type="button" onClick={camera.stop}>Stop camera</button>
+          <button type="button" onClick={camera.stop}><Square size={16} />Stop camera</button>
         ) : (
-          <button type="button" className="primary" onClick={() => void camera.start()} disabled={camera.state === 'starting'}>Scan with camera</button>
+          <button type="button" className="primary" onClick={() => void camera.start()} disabled={camera.state === 'starting'}><Camera size={18} />Scan with camera</button>
         )}
         <label className="button">
-          Read a QR from a photo
+          <ImageUp size={18} />Read a QR from a photo
           <input type="file" accept="image/*" className="visually-hidden" onChange={(e) => void onPhoto(e.target.files?.[0])} />
         </label>
       </section>
-      <form className="side-card" onSubmit={(e) => {
+      <form className="card" onSubmit={(e) => {
         e.preventDefault();
         void open(manual);
       }}>
         <label>
           Issue ID
-          <input value={manual} onChange={(e) => setManual(e.target.value)} placeholder="NITW-INFRA-MHOST-7K4Q9M" autoCapitalize="characters" spellCheck={false} />
+          <input className="mono" value={manual} onChange={(e) => setManual(e.target.value)} placeholder="NITW-INFRA-MHOST-7K4Q9M" autoCapitalize="characters" spellCheck={false} />
         </label>
-        <button type="submit" disabled={busy || !manual.trim()}>{busy ? 'Looking up…' : 'Look up'}</button>
+        <button type="submit" disabled={busy || !manual.trim()}><Search size={18} />{busy ? 'Looking up…' : 'Look up'}</button>
         {manual.trim() && !isPublicId(manual.trim().toUpperCase()) && !manual.includes('/') && (
           <p className="hint">IDs look like NITW-INFRA-ZONE-XXXXXX.</p>
         )}

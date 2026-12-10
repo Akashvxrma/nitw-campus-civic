@@ -1,4 +1,5 @@
 import { USER_ROLES, type UserRole } from '@nitw/shared';
+import { ChevronDown, FlaskConical } from 'lucide-react';
 import { useState } from 'react';
 import { ApiError } from '../../lib/errors';
 import { roleLabel } from './roles';
@@ -22,15 +23,21 @@ export function DevRoleSwitcher({ onSignedIn, onError }: Props) {
 
   return (
     <section className="auth-dev" aria-labelledby="dev-login">
-      <h2 id="dev-login">Dev quick sign-in</h2>
-      <p className="auth-note">Local only. Signs in as a seeded test account.</p>
-      <div className="auth-roles">
-        {USER_ROLES.map((role) => (
-          <button key={role} type="button" disabled={busy !== null} onClick={() => pick(role)}>
-            {busy === role ? 'Signing in…' : roleLabel(role)}
-          </button>
-        ))}
-      </div>
+      <details open>
+        <summary>
+          <FlaskConical size={16} />
+          <h2 id="dev-login">Dev quick sign-in</h2>
+          <ChevronDown size={16} className="auth-chevron" />
+        </summary>
+        <p className="hint">Local only. Signs in as a seeded test account.</p>
+        <div className="auth-roles">
+          {USER_ROLES.map((role) => (
+            <button key={role} type="button" disabled={busy !== null} onClick={() => pick(role)}>
+              {busy === role ? 'Signing in…' : roleLabel(role)}
+            </button>
+          ))}
+        </div>
+      </details>
     </section>
   );
 }

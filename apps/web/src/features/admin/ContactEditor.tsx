@@ -1,4 +1,5 @@
 import type { AdminContact } from '@nitw/shared';
+import { PencilLine } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { userMessage } from '../../lib/errors';
 import { useSaveContact } from './queries';
@@ -30,10 +31,10 @@ export function ContactEditor({ contact }: { contact: AdminContact }) {
     <li className="notice" data-unread={contact.openReports > 0}>
       <p><strong>{contact.officeName}</strong> · {contact.roleTitle}</p>
       <p className="hint">
-        {[contact.zoneCode ?? contact.category ?? 'Campus', contact.tier ? `Tier ${contact.tier}` : 'Service', contact.verifiedAt ? `✓ Verified ${day(contact.verifiedAt)}` : 'Unverified'].join(' · ')}
+        {[contact.zoneCode ?? contact.category ?? 'Campus', contact.tier ? `Tier ${contact.tier}` : 'Service', contact.verifiedAt ? `Verified ${day(contact.verifiedAt)}` : 'Unverified'].join(' · ')}
       </p>
       {contact.openReports > 0 && <p className="problem">{contact.openReports} “wrong info” report(s){contact.reportNotes.length ? `: ${contact.reportNotes.join('; ')}` : ''}</p>}
-      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}>Edit and verify</button>
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}><PencilLine size={16} />Edit and verify</button>
       {open && (
         <form className="stack" onSubmit={submit}>
           {field('officeName', 'Office', 'text', true)}
