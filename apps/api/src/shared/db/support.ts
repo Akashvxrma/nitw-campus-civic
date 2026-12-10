@@ -1,5 +1,6 @@
-import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, SEVERITIES, USER_ROLES } from '@nitw/shared';
+import { sql } from 'drizzle-orm';
+import { check, index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, REPORT_KINDS, SEVERITIES, STATUS_EVENTS, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 import { issues, users, zones } from './core';
 
@@ -10,15 +11,28 @@ export const issueReports = sqliteTable(
   {
     id: id(),
     issueId: issueId(),
-    authorUserId: text('author_user_id').notNull().references(() => users.id),
+    /** NULL exactly when pseudonymous: no user FK may sit on an anonymous row (CHECK below). */
+    authorUserId: text('author_user_id').references(() => users.id),
     isPseudonymous: bool('is_pseudonymous').notNull().default(false),
     authorLabel: text('author_label').notNull(),
-    kind: text('kind', { enum: ['initial_report', 'observation', 'resolution_note', 'dispute_note'] }).notNull(),
+    kind: text('kind', { enum: REPORT_KINDS }).notNull(),
     body: text('body'),
     severityVote: text('severity_vote', { enum: SEVERITIES }),
+    /** Per-issue voter pseudonym (escrow.issueVoterHmac) on corroborations only; never joinable across issues. */
+    reporterHmac: text('reporter_hmac'),
     createdAt: createdAt(),
   },
-  (t) => [index('issue_reports_issue_idx').on(t.issueId, t.createdAt)],
+  (t) => [
+    index('issue_reports_issue_idx').on(t.issueId, t.createdAt),
+    // One corroboration (the initial report or an observation) per person per issue, enforced by the database.
+    uniqueIndex('issue_reports_issue_voter_uq')
+      .on(t.issueId, t.reporterHmac)
+      .where(sql`${t.reporterHmac} IS NOT NULL`),
+    check(
+      'issue_reports_author_pseudonymity',
+      sql`(${t.isPseudonymous} = 1 AND ${t.authorUserId} IS NULL) OR (${t.isPseudonymous} = 0 AND ${t.authorUserId} IS NOT NULL)`,
+    ),
+  ],
 );
 
 export const evidenceMedia = sqliteTable(
@@ -48,9 +62,7 @@ export const statusHistory = sqliteTable(
   {
     id: id(),
     issueId: issueId(),
-    eventType: text('event_type', {
-      enum: ['CREATED', 'STATUS_CHANGE', 'MERGED', 'ESCALATED', 'TICKET_LINKED', 'REOPENED', 'VERIFIED'],
-    }).notNull(),
+    eventType: text('event_type', { enum: STATUS_EVENTS }).notNull(),
     fromStatus: text('from_status', { enum: ISSUE_STATUSES }),
     toStatus: text('to_status', { enum: ISSUE_STATUSES }),
     note: text('note'),

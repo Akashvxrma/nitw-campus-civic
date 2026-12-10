@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell';
 import { RouteError } from './components/RouteError';
 import { AuthPage } from './features/auth/AuthPage';
 import { safeRedirect } from './features/auth/roles';
+import { parseMapSearch } from './features/map/search';
 import { parseReportSearch } from './features/report/search';
 import { StatusPage } from './features/status/StatusPage';
 
@@ -13,6 +14,8 @@ const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', com
 const mapRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/map',
+  // /map?to=<anchor>&lng=&lat=&label= starts a walking route (the issue page's Navigate button).
+  validateSearch: parseMapSearch,
   component: lazyRouteComponent(() => import('./features/map/MapPage'), 'MapPage'),
   errorComponent: RouteError,
 });
@@ -33,7 +36,23 @@ const reportRoute = createRoute({
   errorComponent: RouteError,
 });
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute]) });
+// FR-09: the permanent issue page. Old or lowercase IDs are normalised on the page itself.
+const issueRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/i/$issueId',
+  component: lazyRouteComponent(() => import('./features/issue/IssuePage'), 'IssuePage'),
+  errorComponent: RouteError,
+});
+
+// FR-10: camera, gallery and manual lookup. The QR decoder loads only if the browser lacks BarcodeDetector.
+const scanRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/scan',
+  component: lazyRouteComponent(() => import('./features/scan/ScanPage'), 'ScanPage'),
+  errorComponent: RouteError,
+});
+
+export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute, issueRoute, scanRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register {

@@ -4,6 +4,7 @@ export function messageForStatus(status: number): string {
   if (status === 401) return 'Please sign in to continue.';
   if (status === 403) return 'You do not have permission to do that.';
   if (status === 404) return 'We could not find what you were looking for.';
+  if (status === 409) return 'That conflicts with the current state. Reload and try again.';
   if (status === 422) return 'Some of the submitted details are invalid.';
   if (status === 429) return 'Too many requests. Wait a moment and try again.';
   if (status >= 500) return 'The server had a problem. Try again shortly.';
@@ -14,15 +15,22 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     readonly requestId?: string,
+    /** The API's own wording for a 4xx (typed AppError messages); never set for 5xx. */
+    readonly detail?: string,
   ) {
     super(messageForStatus(status));
     this.name = 'ApiError';
   }
 }
 
+/** What to show a person: the API's explanation for a refusal, otherwise the status message. */
+export const userMessage = (error: unknown) =>
+  error instanceof ApiError ? (error.detail ?? error.message) : error instanceof Error ? error.message : 'Something went wrong.';
+
 export async function toApiError(res: { status: number; json: () => Promise<unknown> }): Promise<ApiError> {
   // A proxy or crash can return a non-JSON body; the status alone still maps to a message.
   const body = await res.json().catch(() => null);
   const parsed = errorResponseSchema.safeParse(body);
-  return new ApiError(res.status, parsed.data?.error.request_id);
+  const detail = res.status < 500 ? parsed.data?.error.message : undefined;
+  return new ApiError(res.status, parsed.data?.error.request_id, detail);
 }

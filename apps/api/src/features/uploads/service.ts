@@ -1,16 +1,24 @@
-import { MEDIA_EXTENSIONS, NotFoundError, STORAGE_KEY_PATTERN, ValidationError, ForbiddenError, ConflictError, type PresignRequest, type UploadedObject } from '@nitw/shared';
+import {
+  ConflictError, ForbiddenError, MEDIA_EXTENSIONS, NotFoundError, STORAGE_KEY_PATTERN, ValidationError,
+  type AuthUser, type PresignRequest, type UploadedObject,
+} from '@nitw/shared';
+import type { R2ObjectBody } from '@cloudflare/workers-types';
 import type { Config } from '../../shared/config';
-import { scopedPseudonym } from '../../shared/escrow';
+import { uploadOwnerTag } from '../../shared/escrow';
+import { mediaUrl } from '../../shared/media-url';
 import { sniffMediaType } from './inspect';
+import { parseRange, type ByteRange } from './range';
 import { scrubMetadata } from './scrub';
 import { signUploadToken, UPLOAD_TTL_S, verifyUploadToken } from './token';
 
-export const publicUrlFor = (key: string) => `/api/public/evidence/${key}`;
+/** AFTER proof is resolver evidence (FR-15): citizens cannot mint upload slots for it. */
+const AFTER_ROLES: readonly AuthUser['role'][] = ['RESOLVER', 'MODERATOR_ADMIN'];
 
-export async function presignUpload(config: Config, userId: string, input: PresignRequest) {
+export async function presignUpload(config: Config, user: AuthUser, input: PresignRequest) {
+  if (input.phase === 'AFTER' && !AFTER_ROLES.includes(user.role)) throw new ForbiddenError('Only resolvers upload AFTER photos');
   const storageKey = `${crypto.randomUUID()}.${MEDIA_EXTENSIONS[input.contentType]}`;
   const { contentType, bytes, phase } = input;
-  const token = await signUploadToken({ sub: userId, key: storageKey, contentType, bytes, phase }, config.JWT_SECRET);
+  const token = await signUploadToken({ sub: user.id, key: storageKey, contentType, bytes, phase }, config.JWT_SECRET);
   return { token, storageKey, expiresInS: UPLOAD_TTL_S };
 }
 
@@ -23,16 +31,30 @@ export async function storeUpload(config: Config, userId: string, token: string 
   if (await config.MEDIA_BUCKET.head(claims.key)) throw new ConflictError('Already uploaded');
 
   const bytes = scrubMetadata(raw, claims.contentType);
-  // The owner is a keyed pseudonym: bucket metadata never names a person.
+  // Per-object keyed tag: bucket metadata never names a person and never links two uploads.
   await config.MEDIA_BUCKET.put(claims.key, bytes, {
     httpMetadata: { contentType: claims.contentType },
-    customMetadata: { owner: await scopedPseudonym('upload', userId, config.ESCROW_ENCRYPTION_KEY), phase: claims.phase },
+    customMetadata: { owner: await uploadOwnerTag(userId, claims.key, config.ESCROW_ENCRYPTION_KEY), phase: claims.phase },
   });
-  return { storageKey: claims.key, publicUrl: publicUrlFor(claims.key), bytes: bytes.byteLength, mediaType: claims.contentType };
+  return { storageKey: claims.key, publicUrl: await mediaUrl(config, claims.key), bytes: bytes.byteLength, mediaType: claims.contentType };
 }
 
-export async function readEvidence(config: Config, key: string) {
-  const object = STORAGE_KEY_PATTERN.test(key) ? await config.MEDIA_BUCKET.get(key) : null;
+export type EvidenceRead =
+  | { kind: 'body'; object: R2ObjectBody; range: ByteRange | null }
+  | { kind: 'unsatisfiable'; size: number };
+
+/** A Range header costs one extra HEAD so the range can be checked against the real size first. */
+export async function readEvidence(config: Config, key: string, rangeHeader: string | undefined): Promise<EvidenceRead> {
+  if (!STORAGE_KEY_PATTERN.test(key)) throw new NotFoundError('Evidence not found');
+  let range: ByteRange | null = null;
+  if (rangeHeader) {
+    const head = await config.MEDIA_BUCKET.head(key);
+    if (!head) throw new NotFoundError('Evidence not found');
+    const parsed = parseRange(rangeHeader, head.size);
+    if (parsed === 'unsatisfiable') return { kind: 'unsatisfiable', size: head.size };
+    range = parsed;
+  }
+  const object = await config.MEDIA_BUCKET.get(key, range ? { range } : undefined);
   if (!object) throw new NotFoundError('Evidence not found');
-  return object;
+  return { kind: 'body', object, range };
 }

@@ -49,3 +49,5 @@
   .filters { gap: 10px; }
   .rail { scrollbar-width: thin; }
 }
+.issue-actions { display: flex; gap: 6px; }
+.issue-link { display: grid; place-items: center; min-height: 44px; padding: 0 0.75rem; color: var(--accent); }

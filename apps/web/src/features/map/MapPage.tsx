@@ -1,4 +1,5 @@
 import type { PublicIdZoneCode } from '@nitw/shared';
+import { getRouteApi } from '@tanstack/react-router';
 import { useTheme } from '../../lib/theme';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { MapCanvas } from './canvas/MapCanvas';
@@ -16,9 +17,11 @@ import { useCampus } from './queries';
 import { activeFilterCount } from './state';
 import { useMapPage } from './useMapPage';
 
+const mapRoute = getRouteApi('/map');
+
 export function MapPage() {
   const campus = useCampus();
-  const page = useMapPage(campus.data);
+  const page = useMapPage(campus.data, mapRoute.useSearch());
   const { theme } = useTheme();
   const wide = useMediaQuery('(min-width: 1024px)');
   const { filters, selection, issues, route } = page;

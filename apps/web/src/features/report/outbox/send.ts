@@ -1,5 +1,5 @@
 // One draft to the server: presign and upload each file, then file the issue.
-import type { CreatedIssue } from '@nitw/shared';
+import type { CreatedIssue, EvidencePhase } from '@nitw/shared';
 import { api, apiBaseUrl, authFetch } from '../../../lib/api-client';
 import { ApiError, toApiError } from '../../../lib/errors';
 import type { Draft, DraftFile } from './db';
@@ -9,9 +9,10 @@ const TIMEOUT_MS = 20_000;
 const UPLOAD_TIMEOUT_MS = 90_000;
 const timeout = (ms = TIMEOUT_MS) => ({ signal: AbortSignal.timeout(ms) });
 
-async function upload(file: DraftFile, index: number): Promise<string> {
+/** Presign then PUT one file. Also used for OBSERVATION and AFTER photos on the issue page. */
+export async function uploadFile(file: DraftFile, index: number, phase: EvidencePhase = 'BEFORE'): Promise<string> {
   const presign = await api.api.uploads.presign.$post(
-    { json: { filename: `evidence-${index + 1}`, contentType: file.type, bytes: file.data.byteLength, phase: 'BEFORE' } },
+    { json: { filename: `evidence-${index + 1}`, contentType: file.type, bytes: file.data.byteLength, phase } },
     { init: timeout() },
   );
   if (!presign.ok) throw await toApiError(presign);
@@ -29,7 +30,7 @@ async function upload(file: DraftFile, index: number): Promise<string> {
 export async function sendDraft(draft: Draft): Promise<CreatedIssue> {
   const media = [];
   for (const [index, file] of draft.files.entries()) {
-    media.push({ storageKey: await upload(file, index), width: file.width, height: file.height });
+    media.push({ storageKey: await uploadFile(file, index), width: file.width, height: file.height });
   }
   const turnstileToken = await getTurnstileToken();
   const res = await api.api.issues.$post({ json: { ...draft.fields, draftId: draft.draftId, media, turnstileToken } }, { init: timeout() });

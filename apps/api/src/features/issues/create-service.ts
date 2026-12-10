@@ -1,9 +1,9 @@
 import { ANONYMOUS_AUTHOR, ConflictError, generatePublicId, type AuthUser, type CreatedIssue, type CreateIssueInput } from '@nitw/shared';
 import { devBypass, type Config } from '../../shared/config';
-import { encryptIdentity, reporterHmac, scopedPseudonym, sha256Hex } from '../../shared/escrow';
+import { encryptIdentity, issueVoterHmac, reporterHmac, scopedPseudonym, sha256Hex } from '../../shared/escrow';
+import { evidencePath, mediaUrl } from '../../shared/media-url';
 import { consume } from '../../shared/rate-limit';
 import { verifyTurnstile } from '../../shared/turnstile';
-import { publicUrlFor } from '../uploads/service';
 import * as repo from './create-repository';
 import { checkEvidence } from './evidence';
 import { resolveReportLocation } from './location';
@@ -20,7 +20,7 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
   if (existing) return existing;
 
   const location = resolveReportLocation(input);
-  const files = await checkEvidence(config, await scopedPseudonym('upload', user.id, config.ESCROW_ENCRYPTION_KEY), input.media);
+  const files = await checkEvidence(config, user.id, input.media, 'BEFORE');
   await consume(config.DB, `issues:${await scopedPseudonym('quota', user.id, config.ESCROW_ENCRYPTION_KEY)}`, ISSUE_LIMIT);
 
   const anonymous = input.isPseudonymous;
@@ -28,9 +28,13 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
   const reportId = crypto.randomUUID();
   const [lng, lat] = input.point;
   const rows: Omit<repo.NewIssue, 'issue'> = {
-    report: { id: reportId, issueId: id, authorUserId: user.id, isPseudonymous: anonymous, authorLabel, kind: 'initial_report', body: input.description, severityVote: input.severity },
+    // Pseudonymous: no user FK at all. The per-issue voter HMAC only stops the creator corroborating twice.
+    report: {
+      id: reportId, issueId: id, authorUserId: anonymous ? null : user.id, isPseudonymous: anonymous, authorLabel, kind: 'initial_report',
+      body: input.description, severityVote: input.severity, reporterHmac: await issueVoterHmac(user.id, id, config.ESCROW_ENCRYPTION_KEY),
+    },
     evidence: files.map((f) => ({
-      issueId: id, reportId, storageKey: f.storageKey, publicUrl: f.publicUrl, mediaType: f.mediaType, phase: 'BEFORE' as const,
+      issueId: id, reportId, storageKey: f.storageKey, publicUrl: evidencePath(f.storageKey), mediaType: f.mediaType, phase: 'BEFORE' as const,
       bytes: f.bytes, width: f.width, height: f.height, redactedClientSide: f.mediaType.startsWith('image/'), lat, lng,
     })),
     history: { issueId: id, eventType: 'CREATED', toStatus: 'Open', actorRole: anonymous ? null : user.role, actorLabel: authorLabel },
@@ -46,7 +50,7 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
     const publicId = generatePublicId(location.zoneCode);
     try {
       await repo.insertIssue(config.DB, { ...rows, issue: { ...issue, publicId } });
-      return { publicId, evidence: files.map((f) => f.publicUrl) };
+      return { publicId, evidence: await Promise.all(files.map((f) => mediaUrl(config, f.storageKey))) };
     } catch (error) {
       const message = `${String(error)} ${String((error as Error).cause)}`;
       if (message.includes('issues.public_id') && attempt < ID_ATTEMPTS) continue;
@@ -64,5 +68,5 @@ async function replayed(config: Config, id: string): Promise<CreatedIssue | null
   const row = await repo.findIssueById(config.DB, id);
   if (!row) return null;
   const keys = await repo.findEvidenceKeys(config.DB, id);
-  return { publicId: row.publicId, evidence: keys.map((k) => publicUrlFor(k.key)) };
+  return { publicId: row.publicId, evidence: await Promise.all(keys.map((k) => mediaUrl(config, k.key))) };
 }

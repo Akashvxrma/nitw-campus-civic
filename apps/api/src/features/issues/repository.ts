@@ -1,6 +1,6 @@
 import type { D1Database } from '@cloudflare/workers-types';
-import type { MapQuery } from '@nitw/shared';
-import { and, count, desc, eq, isNull, ne, or, sql, type SQLWrapper } from 'drizzle-orm';
+import type { Category, MapQuery } from '@nitw/shared';
+import { and, between, count, desc, eq, gte, inArray, isNull, ne, or, sql, type SQLWrapper } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/d1';
 import { issues, spatialAssets } from '../../shared/db/schema';
 
@@ -62,6 +62,39 @@ export function findForMap(db: D1Database, { zone, category, status, severity, q
     )
     .orderBy(desc(issues.updatedAt))
     .limit(MAP_LIMIT);
+}
+
+type CandidateFilter = {
+  categories: Category[];
+  resolvedSince: Date;
+  /** Indoor: the building. Outdoor: a bounding box around the pin; the exact radius is checked in the service. */
+  where: { anchor: string } | { box: [west: number, south: number, east: number, north: number] };
+};
+
+/** FR-11: same (or linked) category, active or resolved recently, near the pin. Bounded; the service ranks. */
+export function findDuplicateCandidates(db: D1Database, { categories, resolvedSince, where }: CandidateFilter) {
+  return drizzle(db)
+    .select({
+      publicId: issues.publicId, title: issues.title, category: issues.category, status: issues.status, osmAnchor: issues.osmAnchor,
+      floorLevel: issues.floorLevel, latitude: issues.latitude, longitude: issues.longitude, observationCount: issues.observationCount,
+      createdAt: issues.createdAt, primaryImageKey: issues.primaryImageKey,
+      asset: { osmAnchor: spatialAssets.osmAnchor, assetType: spatialAssets.assetType, zoneCode: spatialAssets.zoneCode, osmName: spatialAssets.osmName, overrideName: spatialAssets.overrideName },
+    })
+    .from(issues)
+    .leftJoin(spatialAssets, eq(issues.osmAnchor, spatialAssets.osmAnchor))
+    .where(
+      and(
+        visible,
+        inArray(issues.category, categories),
+        ne(issues.status, 'Archived'),
+        or(ne(issues.status, 'Resolved'), gte(issues.resolvedAt, resolvedSince)),
+        'anchor' in where
+          ? eq(issues.osmAnchor, where.anchor)
+          : and(between(issues.latitude, where.box[1], where.box[3]), between(issues.longitude, where.box[0], where.box[2])),
+      ),
+    )
+    .orderBy(desc(issues.observationCount))
+    .limit(50);
 }
 
 export function countByZoneAndStatus(db: D1Database) {

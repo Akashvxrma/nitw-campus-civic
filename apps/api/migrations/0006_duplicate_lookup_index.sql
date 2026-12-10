@@ -1,0 +1,1 @@
+CREATE INDEX `issues_category_lat_idx` ON `issues` (`category`,`latitude`);

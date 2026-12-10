@@ -40,6 +40,7 @@ export function AppShell() {
             )}
           </Link>
           <Link to="/map">Map</Link>
+          <Link to="/scan">Scan</Link>
           <Link to="/">Status</Link>
         </nav>
         {user ? (

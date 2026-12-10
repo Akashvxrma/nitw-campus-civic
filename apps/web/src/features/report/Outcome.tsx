@@ -9,6 +9,9 @@ export function Outcome({ result, onAnother }: { result: Submitted; onAnother: (
         <>
           <h2>Report filed</h2>
           <p className="public-id">{result.issue.publicId}</p>
+          <Link to="/i/$issueId" params={{ issueId: result.issue.publicId }} className="primary view-issue">
+            View issue
+          </Link>
           <div className="prints">
             {result.issue.evidence.map((path) =>
               /\.(mp4|webm)$/.test(path) ? (

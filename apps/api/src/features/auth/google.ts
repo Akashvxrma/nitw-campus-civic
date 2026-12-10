@@ -13,22 +13,46 @@ const claimsSchema = z.object({
 });
 export type GoogleIdentity = { email: string; domain: (typeof ALLOWED_EMAIL_DOMAINS)[number]; name: string | null };
 
+const CACHE_MS = 60 * 60_000;
+/** Forced refetches are throttled, so a stream of tokens with made-up kids cannot hammer Google. */
+const FORCE_GAP_MS = 60_000;
+
 // Per-isolate cache; Google rotates keys roughly daily and publishes them well ahead.
 let cache: { keys: Jwk[]; expires: number } | null = null;
+let lastForced = 0;
 
-async function googleKeys(): Promise<Jwk[]> {
-  if (cache && cache.expires > Date.now()) return cache.keys;
+async function googleKeys(force = false): Promise<Jwk[]> {
+  if (!force && cache && cache.expires > Date.now()) return cache.keys;
   const res = await fetch(GOOGLE_JWKS_URL);
   if (!res.ok) throw new Error(`Google JWKS fetch failed: ${res.status}`);
   const body = (await res.json()) as { keys?: Jwk[] };
   if (!Array.isArray(body.keys)) throw new Error('Google JWKS response has no keys');
-  cache = { keys: body.keys, expires: Date.now() + 60 * 60_000 };
+  cache = { keys: body.keys, expires: Date.now() + CACHE_MS };
   return cache.keys;
+}
+
+/** The unverified header's kid, only to pick a key set; the signature check still decides everything. */
+function headerKid(token: string): string | null {
+  try {
+    const header = JSON.parse(atob((token.split('.')[0] ?? '').replace(/-/g, '+').replace(/_/g, '/'))) as { kid?: unknown };
+    return typeof header.kid === 'string' ? header.kid : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Cached keys, refetched once when the token names a kid we have not seen (Google key rotation). */
+async function keysFor(token: string): Promise<Jwk[]> {
+  const keys = await googleKeys();
+  const kid = headerKid(token);
+  if (!kid || keys.some((k) => k.kid === kid) || Date.now() - lastForced < FORCE_GAP_MS) return keys;
+  lastForced = Date.now();
+  return googleKeys(true);
 }
 
 /** Signature (JWKS, RS256), iss, aud, exp, then NITW-only domain rules. */
 export async function verifyGoogleIdToken(idToken: string, clientId: string): Promise<GoogleIdentity> {
-  const keys = await googleKeys();
+  const keys = await keysFor(idToken);
   let payload: unknown;
   try {
     payload = await Jwt.verifyWithJwks(idToken, {

@@ -38,8 +38,8 @@ export const call = (env: Env, token: string | null, method: string, path: strin
     env,
   );
 
-export async function upload(env: Env, token: string, contentType: string, body: Uint8Array) {
-  const presign = await call(env, token, 'POST', '/api/uploads/presign', { json: { filename: 'x', contentType, bytes: body.length, phase: 'BEFORE' } });
+export async function upload(env: Env, token: string, contentType: string, body: Uint8Array, phase: 'BEFORE' | 'OBSERVATION' | 'AFTER' = 'BEFORE') {
+  const presign = await call(env, token, 'POST', '/api/uploads/presign', { json: { filename: 'x', contentType, bytes: body.length, phase } });
   const signed = (await presign.json()) as { token: string; storageKey: string };
   const put = await call(env, token, 'PUT', '/api/uploads/object', { body, headers: { 'X-Upload-Token': signed.token } });
   return { status: put.status, storageKey: signed.storageKey };

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, SEVERITIES, SNAP_TYPES, USER_ROLES } from '@nitw/shared';
+import { ARCHIVE_REASONS, CATEGORIES, ISSUE_STATUSES, SEVERITIES, SNAP_TYPES, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 
 export const users = sqliteTable('users', {
@@ -84,6 +84,14 @@ export const issues = sqliteTable(
     verifiedCount: integer('verified_count').notNull().default(0),
     disputedCount: integer('disputed_count').notNull().default(0),
     reopenCount: integer('reopen_count').notNull().default(0),
+    /** FR-16: votes count per cycle; each reopen starts a new one. */
+    resolutionCycle: integer('resolution_cycle').notNull().default(1),
+    /** Conflict-of-interest guard: whoever resolved the current cycle cannot verify it. Staff only, never a reporter. */
+    resolvedByUserId: text('resolved_by_user_id').references(() => users.id),
+    verifiedAt: timestamp('verified_at'),
+    chronicReopen: bool('chronic_reopen').notNull().default(false),
+    pendingPhotoProof: bool('pending_photo_proof').notNull().default(false),
+    archiveReason: text('archive_reason', { enum: ARCHIVE_REASONS }),
     slaDueAt: timestamp('sla_due_at'),
     escalationTier: integer('escalation_tier').notNull().default(1),
     externalTicketRef: text('external_ticket_ref'),
@@ -101,5 +109,7 @@ export const issues = sqliteTable(
     index('issues_anchor_floor_idx').on(t.osmAnchor, t.floorLevel),
     index('issues_status_sla_idx').on(t.status, t.slaDueAt),
     index('issues_creator_idx').on(t.creatorUserId),
+    // FR-11 outdoor dedupe: category equality, then a latitude range (the bounding-box prefilter).
+    index('issues_category_lat_idx').on(t.category, t.latitude),
   ],
 );

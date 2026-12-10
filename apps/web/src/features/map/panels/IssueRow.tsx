@@ -1,4 +1,5 @@
 import type { MapIssues } from '@nitw/shared';
+import { Link } from '@tanstack/react-router';
 import { CATEGORY_LABELS, SEVERITY_COLOURS } from '../labels';
 import type { Destination, Selection } from '../state';
 
@@ -46,9 +47,14 @@ export function IssueRow({ issue, showPlace, onOpen, onNavigate }: Props) {
           {p.public_id}, updated {ago(p.updated_at)}
         </span>
       </button>
-      <button type="button" className="ghost" onClick={() => onNavigate(destinationFor(issue))}>
-        Navigate
-      </button>
+      <div className="issue-actions">
+        <Link to="/i/$issueId" params={{ issueId: p.public_id }} className="issue-link">
+          Details
+        </Link>
+        <button type="button" className="ghost" onClick={() => onNavigate(destinationFor(issue))}>
+          Navigate
+        </button>
+      </div>
     </li>
   );
 }

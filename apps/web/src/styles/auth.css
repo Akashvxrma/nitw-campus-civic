@@ -49,4 +49,9 @@
   /* Four nav items and the session controls do not leave room for the title; keep it for screen readers. */
   .top h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .top nav { justify-content: flex-start; }
+  /* Session and theme controls never leave the screen: the links scroll if they must, long role names truncate. */
+  .top nav { min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .top nav a { flex: none; }
+  .top > .session, .top > button { flex: none; }
+  .role-badge { max-width: 4.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

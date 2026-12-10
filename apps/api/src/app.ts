@@ -4,6 +4,8 @@ import { secureHeaders } from 'hono/secure-headers';
 import { authRoutes } from './features/auth/routes';
 import { healthRoutes } from './features/health/routes';
 import { issueRoutes } from './features/issues/routes';
+import { lifecycleRoutes } from './features/lifecycle/routes';
+import { observationRoutes } from './features/observations/routes';
 import { spatialRoutes } from './features/spatial/routes';
 import { uploadRoutes } from './features/uploads/routes';
 import { optionalAuth } from './shared/auth';
@@ -24,6 +26,8 @@ export const app = base
   .route('/', authRoutes)
   .route('/', spatialRoutes)
   .route('/', issueRoutes)
+  .route('/', observationRoutes)
+  .route('/', lifecycleRoutes)
   .route('/', uploadRoutes);
 
 export type AppType = typeof app;

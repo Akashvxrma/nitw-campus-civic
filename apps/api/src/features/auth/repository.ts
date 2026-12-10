@@ -17,6 +17,17 @@ export async function upsertUser(db: D1Database, user: NewUser, overwriteRole = 
   return row;
 }
 
+/**
+ * One-time move from the old unkeyed SHA-256 email hash to the keyed HMAC, on the user's next sign-in,
+ * so existing accounts keep their id, role and scope. Skipped if a keyed row already exists.
+ */
+export async function upgradeEmailHash(db: D1Database, legacy: string, keyed: string): Promise<void> {
+  await db
+    .prepare('UPDATE users SET email_hash = ?2 WHERE email_hash = ?1 AND NOT EXISTS (SELECT 1 FROM users WHERE email_hash = ?2)')
+    .bind(legacy, keyed)
+    .run();
+}
+
 export async function findUser(db: D1Database, id: string): Promise<UserRow | undefined> {
   return drizzle(db).select().from(users).where(eq(users.id, id)).get();
 }

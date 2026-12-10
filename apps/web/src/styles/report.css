@@ -23,7 +23,6 @@
 .report label.pick { display: grid; place-items: center; min-height: 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-size: 1.1rem; font-weight: 600; cursor: pointer; }
 .report label.pick.primary { min-height: 128px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.35rem; }
 .pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
 .shot { display: grid; gap: 6px; margin: 0; }
 .blur-canvas { width: 100%; height: auto; border-radius: 8px; cursor: crosshair; touch-action: none; }
@@ -69,3 +68,15 @@
   .step-2 .inline-preview { display: none; }
   .step-2 .side-preview { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100dvh - 100px); overflow-y: auto; }
 }
+
+/* FR-11 duplicate warning on the details step. */
+.dupes { display: grid; gap: 10px; padding: 12px; border: 2px solid var(--accent); border-radius: 10px; background: var(--surface); }
+.dupes ul { display: grid; gap: 10px; }
+.dupes li { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: start; }
+.dupes li img, .dupe-blank { width: 64px; height: 64px; border-radius: 6px; object-fit: cover; background: var(--raised); }
+.dupe-blank { display: grid; place-items: center; color: var(--dim); }
+.dupes li > div { display: grid; gap: 4px; min-width: 0; }
+.dupes strong { overflow-wrap: anywhere; }
+.dupe-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.dupes .button { display: inline-grid; place-items: center; min-height: 44px; padding: 0 0.75rem; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--ink); text-decoration: none; }
+.view-issue { display: grid; place-items: center; min-height: 48px; border-radius: 6px; text-decoration: none; }

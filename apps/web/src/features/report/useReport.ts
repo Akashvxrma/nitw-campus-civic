@@ -1,5 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { userMessage } from '../../lib/errors';
+import { addObservation, useDuplicates } from './duplicates';
 import { useEvidence } from './evidence';
 import { detailsProblem, EMPTY_FORM, floorsOf, placeName, type Form } from './form';
 import { loadReportCampus } from './location/campus-resolver';
@@ -30,7 +33,32 @@ export function useReport(prefill: ReportSearch) {
   const place = spot?.inside_campus ? [placeName(spot), form.roomLabel.trim()].filter(Boolean).join(' / ') : null;
   const evidence = useEvidence(media, place && spot?.zone_code ? { zone: spot.zone_code, place } : null, step === 2);
   const hasMedia = media.photos.length > 0 || media.video !== null;
-  const problem = detailsProblem(form, hasMedia) ?? (evidence || !hasMedia ? null : 'Preparing your photos…');
+
+  // FR-11: a likely duplicate must be answered (observe, or "separate issue") before a new report is filed.
+  const navigate = useNavigate();
+  const dupes = useDuplicates({ point: form.point, category: form.category, floorLevel: form.floorLevel });
+  const dupeKey = `${form.point?.join()}|${form.category}|${form.floorLevel}`;
+  const [separateFor, setSeparateFor] = useState<string | null>(null);
+  const [observing, setObserving] = useState<string | null>(null);
+  const candidates = step === 2 && separateFor !== dupeKey ? (dupes.data ?? []) : [];
+  const problem =
+    detailsProblem(form, hasMedia) ??
+    (evidence || !hasMedia ? null : 'Preparing your photos…') ??
+    (candidates.length ? 'Check the similar reports above: add your observation, or confirm this is a separate issue.' : null);
+
+  async function observe(publicId: string) {
+    setObserving(publicId);
+    setError(null);
+    try {
+      await addObservation(publicId, { note: form.description.trim(), severity: form.severity, isPseudonymous: form.isPseudonymous, evidence });
+      setMedia(NO_MEDIA);
+      void navigate({ to: '/i/$issueId', params: { issueId: publicId } });
+    } catch (err) {
+      setError(userMessage(err));
+    } finally {
+      setObserving(null);
+    }
+  }
 
   async function submit() {
     const userId = draftOwner();
@@ -61,5 +89,8 @@ export function useReport(prefill: ReportSearch) {
     setStep(0);
   }
 
-  return { campus, step, setStep, media, setMedia, confirmed, setConfirmed, form, set, spot, evidence, hasMedia, problem, busy, error, result, submit, reset };
+  return {
+    campus, step, setStep, media, setMedia, confirmed, setConfirmed, form, set, spot, evidence, hasMedia, problem, busy, error, result, submit, reset,
+    duplicates: { candidates, observing, observe, separate: () => setSeparateFor(dupeKey) },
+  };
 }

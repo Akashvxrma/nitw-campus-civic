@@ -2,6 +2,7 @@ import { getRouteApi, Link } from '@tanstack/react-router';
 import { useSession } from '../../lib/session';
 import '../../styles/report.css';
 import { DetailsStep } from './DetailsStep';
+import { DuplicateBanner } from './DuplicateBanner';
 import { LocationStep } from './LocationStep';
 import { MediaStep } from './MediaStep';
 import { draftOwner } from './outbox';
@@ -63,6 +64,10 @@ export function ReportPage() {
           >
             <h2>Describe it</h2>
             <DetailsStep form={r.form} hasMedia={r.hasMedia} set={r.set} />
+            {r.duplicates.candidates.length > 0 && (
+              <DuplicateBanner candidates={r.duplicates.candidates} busy={r.duplicates.observing}
+                onObserve={(id) => void r.duplicates.observe(id)} onSeparate={r.duplicates.separate} />
+            )}
             <div className="inline-preview">
               <Preview evidence={r.evidence} hasMedia={r.hasMedia} />
             </div>

@@ -1,7 +1,7 @@
 import { ForbiddenError, NotFoundError, UnauthorizedError, type AuthUser, type SessionResponse, type SessionUser, type UserRole } from '@nitw/shared';
 import { signAccessToken } from '../../shared/auth';
 import { devBypass, type Config } from '../../shared/config';
-import { sha256Hex } from '../../shared/escrow';
+import { emailHash, sha256Hex } from '../../shared/escrow';
 import { logger } from '../../shared/logger';
 import { verifyGoogleIdToken } from './google';
 import * as repo from './repository';
@@ -46,12 +46,19 @@ async function reuse(config: Config, sessionId: string) {
   return new UnauthorizedError('Session expired, sign in again');
 }
 
+/** Keyed lookup hash; a pre-HMAC row for the same address is re-keyed first so the account carries over. */
+async function keyedEmailHash(config: Config, email: string): Promise<string> {
+  const keyed = await emailHash(email, config.ESCROW_ENCRYPTION_KEY);
+  await repo.upgradeEmailHash(config.DB, await sha256Hex(email.trim().toLowerCase()), keyed);
+  return keyed;
+}
+
 export async function loginWithGoogle(config: Config, input: { idToken: string; turnstileToken?: string }, ip?: string) {
   if (!devBypass(config)) await verifyTurnstile(input.turnstileToken, config.TURNSTILE_SECRET_KEY, ip);
   const google = await verifyGoogleIdToken(input.idToken, config.GOOGLE_CLIENT_ID);
   const user = await repo.upsertUser(config.DB, {
     emailDomain: google.domain,
-    emailHash: await sha256Hex(google.email),
+    emailHash: await keyedEmailHash(config, google.email),
     displayName: google.name ?? 'NITW Member',
     role: google.domain === 'student.nitw.ac.in' ? 'STUDENT' : 'FACULTY_STAFF',
   });
@@ -69,7 +76,7 @@ export async function devLogin(config: Config, role: UserRole) {
     config.DB,
     {
       emailDomain: 'nitw.ac.in',
-      emailHash: await sha256Hex(`dev-${role.toLowerCase()}@dev.invalid`),
+      emailHash: await keyedEmailHash(config, `dev-${role.toLowerCase()}@dev.invalid`),
       displayName: `Dev ${role.replace('_', ' ').toLowerCase()}`,
       role,
       assignedZoneIds: DEV_SCOPE[role]?.assignedZoneIds ?? [],

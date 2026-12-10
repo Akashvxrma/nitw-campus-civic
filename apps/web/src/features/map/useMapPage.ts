@@ -1,13 +1,14 @@
 import type { Position } from '@nitw/shared/spatial';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { SearchEntry } from '../../vendor/search.js';
 import { describeBuilding, type Campus } from './campus';
 import { useCatalog, useMapIssues } from './queries';
+import type { MapSearch } from './search';
 import type { Destination, Filters, Selection, ViewMode } from './state';
-import { useRoute } from './useRoute';
+import { onCampus, useRoute } from './useRoute';
 
 /** Everything the two layouts share: filters, what is selected, and where we are heading. */
-export function useMapPage(campus: Campus | undefined) {
+export function useMapPage(campus: Campus | undefined, deepLink: MapSearch = {}) {
   const [filters, setFilters] = useState<Filters>({});
   const [mode, setMode] = useState<ViewMode>('markers');
   const [selection, setSelection] = useState<Selection>(null);
@@ -41,6 +42,17 @@ export function useMapPage(campus: Campus | undefined) {
     setSelection(null);
     route.start(destination);
   };
+
+  // /map?to=&lng=&lat= (the issue page's Navigate): route once the campus graph exists, once per link.
+  const started = useRef<string | null>(null);
+  const { to, lng, lat, label } = deepLink;
+  const startRoute = route.start;
+  useEffect(() => {
+    const key = `${to}|${lng}|${lat}`;
+    if (!campus || lng === undefined || lat === undefined || !onCampus([lng, lat]) || started.current === key) return;
+    started.current = key;
+    startRoute({ label: label ?? 'Reported issue', point: [lng, lat], anchor: to ?? null });
+  }, [campus, to, lng, lat, label, startRoute]);
 
   return { filters, setFilters, setQuery, mode, setMode, selection, open, openPlace, navigate, focus, issues, catalog, route };
 }

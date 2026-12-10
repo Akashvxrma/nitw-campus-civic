@@ -3,6 +3,12 @@ import type { MapIssues, MapQuery, PublicIdZoneCode } from '@nitw/shared';
 import { unnamedLabel } from '@nitw/shared/spatial';
 import { countByZoneAndStatus, findForMap } from './repository';
 
+type AssetName = { osmAnchor: string; assetType: 'BUILDING' | 'ROAD' | 'AMENITY'; zoneCode: string; osmName: string | null; overrideName: string | null };
+
+/** Display name of a joined spatial asset: override, OSM name, then the zone-scoped unnamed label. */
+export const locationNameOf = (asset: AssetName | null) =>
+  asset ? (asset.overrideName ?? asset.osmName ?? unnamedLabel(asset.assetType, asset.zoneCode as PublicIdZoneCode, asset.osmAnchor)) : null;
+
 export async function getMapIssues(db: D1Database, query: MapQuery): Promise<MapIssues> {
   const [rows, tallies] = await Promise.all([findForMap(db, query), countByZoneAndStatus(db)]);
 
@@ -30,9 +36,7 @@ export async function getMapIssues(db: D1Database, query: MapQuery): Promise<Map
         severity: issue.severity,
         zone_code: issue.zoneCode as PublicIdZoneCode,
         osm_anchor: issue.osmAnchor,
-        location_name: asset
-          ? (asset.overrideName ?? asset.osmName ?? unnamedLabel(asset.assetType, asset.zoneCode as PublicIdZoneCode, asset.osmAnchor))
-          : null,
+        location_name: locationNameOf(asset),
         floor_level: issue.floorLevel,
         room_label: issue.roomLabel,
         observation_count: issue.observationCount,

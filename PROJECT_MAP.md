@@ -5,7 +5,10 @@ packages/shared/
   src/                 constants (enums, SNAP_TYPES, LEVEL_M), public-id, errors, schemas,
                        map-schemas (resolve/map query Zod, MapIssues type),
                        upload-schemas (MIME allow-list, size caps, presign), issue-schemas (create issue),
-                       auth-schemas (login bodies, AuthUser/SessionUser, ALLOWED_EMAIL_DOMAINS, ANONYMOUS_AUTHOR)
+                       auth-schemas (login bodies, AuthUser/SessionUser, ALLOWED_EMAIL_DOMAINS, ANONYMOUS_AUTHOR),
+                       lifecycle (TRANSITIONS, ARCHIVE_REASONS, NOTE_PROOF_CATEGORIES, relatedCategories, DEDUPE, VERIFY,
+                       OBSERVE_LIMIT, progressStage), issue-detail-schemas (duplicates/observe/status/verify Zod,
+                       IssueDetail, DuplicateCandidate, issueParamSchema)
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
                        campus.ts = vendor data + overlays wired up (import @nitw/shared/campus)
@@ -16,29 +19,41 @@ apps/api/
   src/app.ts           middleware order (... secureHeaders, optionalAuth), routes, exports AppType
   src/features/health/ GET /health, GET /ready
   src/features/auth/   POST google | dev-login | refresh | logout, GET me (all /api/auth/*)
-                       google.ts (JWKS RS256, aud, email_verified, hd allow-list), turnstile.ts,
-                       service (sessions, rotation, reuse => family revoke), repository
+                       google.ts (JWKS RS256, refetch once on unknown kid, 60 s throttle; aud, email_verified, hd),
+                       service (keyed email hash + legacy SHA-256 upgrade, sessions, rotation, reuse => family revoke)
   src/features/spatial/ GET /api/spatial/catalog, POST /api/spatial/resolve, seed + seed-repository
-  src/features/issues/ GET /api/issues/map (zone, category, status, severity, q)
+  src/features/issues/ GET /api/issues/map, GET /api/issues/duplicates (duplicates-service: server resolve,
+                       <=25 m outdoor / anchor+floor indoor), GET /api/issues/:publicId (detail-service: stripped
+                       detail, signed media, viewer state; static routes registered before :publicId)
                        POST /api/issues: create-service (Turnstile, replay by draftId, ID retry,
-                       escrow), location (server resolve, floor/landmark), evidence (ownership),
+                       escrow), location (server resolve, floor/landmark), evidence (owner tag, phase, max),
                        create-repository (one D1 batch)
-  src/features/uploads/ POST /api/uploads/presign, PUT /api/uploads/object (X-Upload-Token),
-                       GET /api/public/evidence/:key; inspect (magic bytes), scrub (EXIF/GPS), token
+  src/features/observations/ POST /api/issues/:publicId/observe (FR-12; 30/h, Turnstile, guarded batch)
+  src/features/lifecycle/ PATCH /api/issues/:publicId/status (status-service: FR-14 matrix, FR-15 AFTER gate),
+                       POST /api/issues/:publicId/verify (verify-service: FR-16 votes, Verified, auto-reopen),
+                       repository (guarded batches, REOPEN_SET)
+  src/features/uploads/ POST /api/uploads/presign (AFTER: resolvers only), PUT /api/uploads/object,
+                       GET /api/public/evidence/:key (Range 206/416, ?exp&sig links); range, inspect, scrub, token
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
   src/shared/rate-limit.ts D1 sliding window (consume, rateLimit); turnstile.ts (siteverify)
   src/shared/auth.ts   access JWT (HS256, 15 min), optionalAuth, requireAuth, requireRole,
                        requireResolverScope + pure inResolverScope
-  src/shared/escrow.ts HKDF subkeys: reporter_hmac (HMAC-SHA256), identity escrow (AES-256-GCM),
-                       scopedPseudonym (quota/upload keys), toPublicIssue (drops creatorUserId/reporterHmac)
+  src/shared/escrow.ts HKDF subkeys: reporter_hmac, identity escrow (AES-256-GCM), scopedPseudonym (quota),
+                       issueVoterHmac (per issue), uploadOwnerTag (per object), emailHash (keyed), toPublicIssue
+  src/shared/media-url.ts signed evidence links (15 min, HKDF media-url subkey), mediaUrl (plain when public)
+  src/shared/issue-policy.ts pure rules: isCreator, isAssignee, canManage, allowedNext, observeDenial, verifyDenial
+  src/shared/db/guarded.ts insertWhere/rowExists: conditional multi-statement D1 batches (lost race writes nothing)
   src/shared/db/       schema.ts -> core.ts + support.ts + auth.ts (auth_sessions),
                        rate-limit.ts (rate_limit_hits), columns.ts
   src/test/            d1.ts (in-memory D1), env.ts (test secrets), auth-helpers (local Google
-                       signer, stubbed fetch), r2.ts (in-memory R2), report-helpers, append-only, spatial, auth,
-                       rbac, uploads, issues tests
+                       signer, stubbed fetch), r2.ts (in-memory R2 with ranges), report-helpers, lifecycle-helpers
+                       (makeUser, fileIssue, insertIssueRow); suites: see testing.md
   scripts/seed.ts      pnpm db:seed (zones 7 + CAMP, spatial_assets; idempotent)
-  migrations/          0000 schema, 0001 append-only triggers, 0002 auth_sessions, 0003 rate_limit_hits
+  migrations/          0000 schema, 0001 append-only triggers, 0002 auth_sessions, 0003 rate_limit_hits,
+                       0004 issue_reports (nullable author + CHECK, reporter_hmac unique), 0005 lifecycle columns
+                       (resolution_cycle, resolved_by_user_id, verified_at, chronic_reopen, pending_photo_proof,
+                       archive_reason), 0006 issues(category, latitude) index
   wrangler.jsonc       D1 binding DB, R2 binding MEDIA_BUCKET, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
   .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY)
 
@@ -55,23 +70,29 @@ apps/web/
   src/features/map/    "/map"
     MapPage.tsx        3 columns >=1024px, full-bleed + bottom sheet below
     useMapPage, useRoute, plan-route, queries, campus (data load), state, labels
+    search.ts          /map?to=&lng=&lat=&label= deep link (Navigate from an issue); no spatial imports (eager)
     canvas/            MapCanvas, useCampusMap (lifetime, context loss), createMap,
-                       civicLayers (zones, 3D, route, theme), issueLayers, groupIssues,
-                       bindClicks, MapButtons
+                       civicLayers (zones, 3D, route, theme), issueLayers (+ issue-floors-3d, drawn before
+                       buildings-3d), floorBlocks (floor x LEVEL_M blocks), groupIssues, bindClicks, MapButtons
     panels/            SearchBox, FilterPanel, ZoneList, QuickChips, ActivityFeed,
                        BuildingDrawer (floors.ts), DetailPanel, RouteCard, BottomSheet,
                        FallbackList (no WebGL), IssueRow
+  src/features/issue/  "/i/$issueId" (lazy): IssuePage, queries (detail + observe/verify/status mutations),
+                       StatusStrip (+ProgressBar), Evidence (BEFORE/AFTER slider), CommunityActions, IssueTabs,
+                       MiniMap (lazy), QrTag (lazy qrcode), ResolverPanel (AFTER upload), IssueNotFound
+  src/features/scan/   "/scan" (lazy): ScanPage, useCamera, decode (BarcodeDetector, lazy jsqr), target (in-app only)
   src/features/report/ "/report?anchor=&floor=&room=": ReportPage, useReport, MediaStep (BlurCanvas),
                        LocationStep (PinMap), DetailsStep (EmergencyBanner), Preview, Outcome,
-                       form (step rules), evidence (stamped upload bytes), emergency-contacts
+                       form (step rules), evidence (stamped upload bytes), emergency-contacts,
+                       duplicates + DuplicateBanner (FR-11 check before submit, Add my observation)
     media/             sanitize (resize/encode), blur, faces (2.5 s budget), stamp, capture
     location/          campus-resolver (shared resolver in the browser)
-    outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send, index
+    outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send (uploadFile by phase), index
                        (sync triggers), owner, turnstile
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
-                       deduped refresh, single 401 retry), errors, theme, useMediaQuery
+                       deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme
   src/components/      AppShell (role badge, sign in/out, authRequired -> /auth), RouteError
-  src/styles/          base, map, panels, auth, report
+  src/styles/          base, map, panels, auth, report, issue (also /scan)
 
 vendor/nitw.map/       read-only campus data and ES modules
 ```
@@ -87,6 +108,11 @@ vendor/nitw.map/       read-only campus data and ES modules
   same-site with the web app. `/api/auth/refresh` = 200 new session, 204 no cookie, 401 dead/reused.
 - Web Google sign-in reads optional `VITE_GOOGLE_CLIENT_ID` / `VITE_TURNSTILE_SITE_KEY`.
 - Reporting: server ignores client zone/anchor and re-resolves. Replays of a `draftId` return the same issue.
-- Pseudonymous issues store no `creator_user_id`; `issue_reports.author_user_id` (NOT NULL) still links them.
+- Pseudonymous issues and reports carry no user FK (`creator_user_id`, `author_user_id` NULL; CHECK in 0004).
+  Never store the global reporter HMAC next to a user id: use `issueVoterHmac` (per issue) instead.
+- Media URLs: build with `mediaUrl(config, key)`; never return `evidence_media.public_url` (unsigned) directly.
+- Lifecycle writes go through `shared/db/guarded.ts` batches. `status_history` stays append-only (0001).
+- Local private mode: `wrangler dev --var PUBLIC_READ_ENABLED:false` (overrides `.dev.vars`).
+- Measure bundle sizes with `VITE_API_URL` set, or the entry chunk is misleadingly small.
 - NITW Security / Dispensary phone numbers are unset in `features/report/emergency-contacts.ts`.
-- Not yet: video Range requests (iOS Safari playback), evidence `<img>` when `PUBLIC_READ_ENABLED=false`.
+- Open items (Parts 5 to 6): alerts and priority score, merge endpoint, dual-moderator override; see audit.md.

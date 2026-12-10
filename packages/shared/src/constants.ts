@@ -35,6 +35,11 @@ export const SEVERITIES = ['low', 'medium', 'high'] as const;
 
 export const SNAP_TYPES = ['INSIDE_BUILDING', 'NEAR_BUILDING', 'ROAD', 'AMENITY', 'OPEN_ZONE'] as const;
 
+export const REPORT_KINDS = ['initial_report', 'observation', 'resolution_note', 'dispute_note'] as const;
+
+/** status_history.event_type. OBSERVED is the FR-12 "I saw it too" audit entry. */
+export const STATUS_EVENTS = ['CREATED', 'STATUS_CHANGE', 'MERGED', 'ESCALATED', 'TICKET_LINKED', 'REOPENED', 'VERIFIED', 'OBSERVED'] as const;
+
 /** Metres per storey, as nitw.map draws it (its geo.js does not export the value). */
 export const LEVEL_M = 3.2;
 

@@ -4,6 +4,7 @@ import { applyTheme } from '../../../vendor/theme.js';
 import { ZONES } from '../campus';
 import { ROUTE_COLOUR, ZONE_COLOURS } from '../labels';
 import type { ViewMode } from '../state';
+import { FLOOR_LAYER } from './issueLayers';
 
 const zoneColour = ['match', ['get', 'code'], ...Object.entries(ZONE_COLOURS).flat(), '#888888'] as unknown as ExpressionSpecification;
 const empty = { type: 'FeatureCollection' as const, features: [] };
@@ -52,6 +53,9 @@ export function paintTheme(map: MapLibreMap, theme: 'dark' | 'light'): void {
 
 export function setThreeD(map: MapLibreMap, threeD: boolean): void {
   map.setLayoutProperty('buildings-3d', 'visibility', threeD ? 'visible' : 'none');
+  // FR-01: floor-tagged reports stand at floor * LEVEL_M; translucent walls let them show through.
+  map.setLayoutProperty(FLOOR_LAYER, 'visibility', threeD ? 'visible' : 'none');
+  map.setPaintProperty('buildings-3d', 'fill-extrusion-opacity', threeD ? 0.45 : 0.9);
   // Extrusions only exist from z15, so tilting a wider view would show nothing.
   map.easeTo({ pitch: threeD ? 55 : 0, bearing: threeD ? -18 : 0, zoom: threeD ? Math.max(map.getZoom(), 15.8) : map.getZoom() });
 }
