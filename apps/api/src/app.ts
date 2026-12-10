@@ -2,6 +2,8 @@ import { Hono } from 'hono';
 import { requestId } from 'hono/request-id';
 import { secureHeaders } from 'hono/secure-headers';
 import { healthRoutes } from './features/health/routes';
+import { issueRoutes } from './features/issues/routes';
+import { spatialRoutes } from './features/spatial/routes';
 import { onError, onNotFound } from './shared/errors';
 import { config, corsAllowList, requestLogger } from './shared/middleware';
 import type { AppEnv } from './shared/types';
@@ -13,6 +15,6 @@ base.use(requestId(), requestLogger, config, corsAllowList, secureHeaders());
 base.onError(onError);
 base.notFound(onNotFound);
 
-export const app = base.route('/', healthRoutes);
+export const app = base.route('/', healthRoutes).route('/', spatialRoutes).route('/', issueRoutes);
 
 export type AppType = typeof app;

@@ -1,0 +1,13 @@
+[
+  { "anchor": "way/360991769", "tags": { "department": "education" }, "reason": "OSM says department=biotechnology" },
+  { "anchor": "way/759124045", "tags": { "department": "metallurgy" }, "reason": "OSM says department=chemistry" },
+  { "anchor": "way/360991758", "name": "Computer Science and Engineering Department", "reason": "OSM spelling" },
+  { "anchor": "relation/5374012", "name": "Department of Metallurgy", "reason": "OSM spelling" },
+  { "anchor": "way/412719027", "name": "Director's Bungalow", "reason": "OSM spelling" },
+  { "anchor": "way/360991762", "abandoned": true, "notice": "5th Block is marked abandoned. Check before visiting.", "reason": "abandoned=yes" },
+  { "anchor": "way/360991753", "abandoned": true, "notice": "9th Block is marked abandoned. Check before visiting.", "reason": "abandoned=yes" },
+  { "anchor": "way/360991752", "abandoned": true, "notice": "10th Block is marked abandoned. Check before visiting.", "reason": "abandoned=yes" },
+  { "anchor": "way/360991759", "abandoned": true, "notice": "6th Mess is marked abandoned. Check before visiting.", "reason": "abandoned=yes" },
+  { "anchor": "way/360995817", "abandoned": true, "notice": "The Old Guest House is marked disused.", "reason": "disused=yes" },
+  { "anchor": "way/360985086", "abandoned": true, "notice": "Ganga's Mess is marked closed.", "reason": "operational_status=closed" }
+]

@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": { ".": "./src/index.ts", "./spatial": "./src/spatial/index.ts", "./campus": "./src/spatial/campus.ts", "./data/*": "./data/*" },
   "scripts": {
     "build": "tsc --noEmit",
     "typecheck": "tsc --noEmit",

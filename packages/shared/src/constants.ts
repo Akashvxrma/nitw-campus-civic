@@ -33,6 +33,12 @@ export const USER_ROLES = ['STUDENT', 'FACULTY_STAFF', 'RESOLVER', 'MODERATOR_AD
 
 export const SEVERITIES = ['low', 'medium', 'high'] as const;
 
+export const SNAP_TYPES = ['INSIDE_BUILDING', 'NEAR_BUILDING', 'ROAD', 'AMENITY', 'OPEN_ZONE'] as const;
+
+/** Metres per storey, as nitw.map draws it (its geo.js does not export the value). */
+export const LEVEL_M = 3.2;
+
+export type SnapType = (typeof SNAP_TYPES)[number];
 export type Category = (typeof CATEGORIES)[number];
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 export type ZoneCode = (typeof ZONE_CODES)[number];

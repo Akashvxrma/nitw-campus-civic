@@ -1,5 +1,6 @@
 import { createMiddleware } from 'hono/factory';
 import { cors } from 'hono/cors';
+import { UnauthorizedError } from '@nitw/shared';
 import { loadConfig } from './config';
 import { logger } from './logger';
 import type { AppEnv } from './types';
@@ -28,4 +29,10 @@ export const corsAllowList = createMiddleware<AppEnv>((c, next) => {
     origin: (origin) => (allowed.includes(origin) ? origin : null),
     exposeHeaders: ['X-Request-Id'],
   })(c, next);
+});
+
+/** Guards campus reads until Part 2 adds sessions. */
+export const publicRead = createMiddleware<AppEnv>(async (c, next) => {
+  if (!c.get('config').PUBLIC_READ_ENABLED) throw new UnauthorizedError('Sign in to view campus data');
+  await next();
 });

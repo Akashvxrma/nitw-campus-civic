@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import { check, foreignKey, index, integer, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, SEVERITIES, USER_ROLES } from '@nitw/shared';
+import { CATEGORIES, ISSUE_STATUSES, SEVERITIES, SNAP_TYPES, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 
 export const users = sqliteTable('users', {
@@ -70,9 +70,7 @@ export const issues = sqliteTable(
       .default('published'),
     zoneCode: text('zone_code').notNull().references(() => zones.zoneCode),
     osmAnchor: text('osm_anchor').references(() => spatialAssets.osmAnchor),
-    snapType: text('snap_type', {
-      enum: ['INSIDE_BUILDING', 'NEAR_BUILDING', 'ROAD', 'AMENITY', 'OPEN_ZONE'],
-    }).notNull(),
+    snapType: text('snap_type', { enum: SNAP_TYPES }).notNull(),
     floorLevel: integer('floor_level'),
     roomLabel: text('room_label'),
     latitude: real('latitude').notNull(),

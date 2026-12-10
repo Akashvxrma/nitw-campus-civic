@@ -21,7 +21,7 @@ pnpm db:generate           # new migration after editing apps/api/src/shared/db/
 
 | Package | Holds | May import |
 |---|---|---|
-| `packages/shared` | enums, Zod schemas, types, `AppError`, public ID | `zod` only |
+| `packages/shared` | enums, Zod schemas, types, `AppError`, public ID, spatial resolver | `zod`, `vendor/nitw.map/{js/geo.js,data}` |
 | `apps/api` | Hono Worker, Drizzle/D1 | `@nitw/shared` |
 | `apps/web` | Vite, React, TanStack Router/Query | `@nitw/shared`, **types only** from `@nitw/api` |
 

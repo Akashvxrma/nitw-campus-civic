@@ -6,7 +6,9 @@
   // Non-secret local defaults. Override per environment before any deploy; secrets go in .dev.vars.
   "vars": {
     "ENVIRONMENT": "development",
-    "ALLOWED_ORIGINS": "http://localhost:5173"
+    "ALLOWED_ORIGINS": "http://localhost:5173",
+    // Local development only. Set per environment before any deploy (code default is "false").
+    "PUBLIC_READ_ENABLED": "true"
   },
   "d1_databases": [
     {

@@ -10,6 +10,11 @@ const envSchema = z.object({
     .string()
     .transform((v) => v.split(',').map((s) => s.trim()))
     .pipe(z.array(originSchema).min(1)),
+  // SRS 9.3: false means campus reads need a signed-in user (Part 2), so it fails closed.
+  PUBLIC_READ_ENABLED: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 export type Bindings = z.input<typeof envSchema>;
