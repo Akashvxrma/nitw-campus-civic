@@ -5,6 +5,7 @@ import { createMiddleware } from 'hono/factory';
 import { Hono } from 'hono';
 import { validator } from 'hono/validator';
 import { requireAuth } from '../../shared/auth';
+import { rateLimit } from '../../shared/rate-limit';
 import type { AppEnv } from '../../shared/types';
 import { parseInput } from '../../shared/validate';
 import { currentUser, devLogin, loginWithGoogle, logout, REFRESH_TTL_S, refreshSession, type IssuedSession } from './service';
@@ -24,6 +25,11 @@ const sameOrigin = createMiddleware<AppEnv>(async (c, next) => {
   await next();
 });
 
+// Per IP, and generous: the whole campus can sit behind a few NAT addresses.
+const clientIp = (c: Context<AppEnv>) => c.req.header('CF-Connecting-IP') ?? 'local';
+const loginLimit = rateLimit('login', { limit: 100, windowS: 600 }, clientIp);
+const sessionLimit = rateLimit('session', { limit: 1000, windowS: 600 }, clientIp);
+
 function respond(c: Context<AppEnv>, { refreshToken, ...session }: IssuedSession) {
   setCookie(c, COOKIE, refreshToken, { ...cookieOptions(c), maxAge: REFRESH_TTL_S });
   c.header('Cache-Control', 'no-store');
@@ -32,6 +38,11 @@ function respond(c: Context<AppEnv>, { refreshToken, ...session }: IssuedSession
 
 export const authRoutes = new Hono<AppEnv>()
   .use('/api/auth/*', sameOrigin)
+  .use('/api/auth/google', loginLimit)
+  .use('/api/auth/dev-login', loginLimit)
+  .use('/api/auth/refresh', sessionLimit)
+  .use('/api/auth/logout', sessionLimit)
+  .use('/api/auth/me', sessionLimit)
   .post(
     '/api/auth/google',
     validator('json', (value) => parseInput(googleLoginSchema, value)),

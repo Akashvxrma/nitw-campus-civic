@@ -4,6 +4,7 @@
 packages/shared/
   src/                 constants (enums, SNAP_TYPES, LEVEL_M), public-id, errors, schemas,
                        map-schemas (resolve/map query Zod, MapIssues type),
+                       upload-schemas (MIME allow-list, size caps, presign), issue-schemas (create issue),
                        auth-schemas (login bodies, AuthUser/SessionUser, ALLOWED_EMAIL_DOMAINS, ANONYMOUS_AUTHOR)
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
@@ -19,22 +20,32 @@ apps/api/
                        service (sessions, rotation, reuse => family revoke), repository
   src/features/spatial/ GET /api/spatial/catalog, POST /api/spatial/resolve, seed + seed-repository
   src/features/issues/ GET /api/issues/map (zone, category, status, severity, q)
+                       POST /api/issues: create-service (Turnstile, replay by draftId, ID retry,
+                       escrow), location (server resolve, floor/landmark), evidence (ownership),
+                       create-repository (one D1 batch)
+  src/features/uploads/ POST /api/uploads/presign, PUT /api/uploads/object (X-Upload-Token),
+                       GET /api/public/evidence/:key; inspect (magic bytes), scrub (EXIF/GPS), token
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
+  src/shared/rate-limit.ts D1 sliding window (consume, rateLimit); turnstile.ts (siteverify)
   src/shared/auth.ts   access JWT (HS256, 15 min), optionalAuth, requireAuth, requireRole,
                        requireResolverScope + pure inResolverScope
   src/shared/escrow.ts HKDF subkeys: reporter_hmac (HMAC-SHA256), identity escrow (AES-256-GCM),
-                       toPublicIssue (drops creatorUserId/reporterHmac, anonymous author label)
-  src/shared/db/       schema.ts -> core.ts + support.ts + auth.ts (auth_sessions), columns.ts
+                       scopedPseudonym (quota/upload keys), toPublicIssue (drops creatorUserId/reporterHmac)
+  src/shared/db/       schema.ts -> core.ts + support.ts + auth.ts (auth_sessions),
+                       rate-limit.ts (rate_limit_hits), columns.ts
   src/test/            d1.ts (in-memory D1), env.ts (test secrets), auth-helpers (local Google
-                       signer, stubbed fetch), append-only, spatial, auth, rbac tests
+                       signer, stubbed fetch), r2.ts (in-memory R2), report-helpers, append-only, spatial, auth,
+                       rbac, uploads, issues tests
   scripts/seed.ts      pnpm db:seed (zones 7 + CAMP, spatial_assets; idempotent)
-  migrations/          0000 schema, 0001 append-only triggers, 0002 auth_sessions
-  wrangler.jsonc       D1 binding DB, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
+  migrations/          0000 schema, 0001 append-only triggers, 0002 auth_sessions, 0003 rate_limit_hits
+  wrangler.jsonc       D1 binding DB, R2 binding MEDIA_BUCKET, local vars (PUBLIC_READ_ENABLED, DEV_AUTH_BYPASS: local only)
   .dev.vars.example    secrets (GOOGLE_CLIENT_ID, JWT_SECRET, ESCROW_ENCRYPTION_KEY, TURNSTILE_SECRET_KEY)
 
 apps/web/
   build/nitw-assets.ts serves/emits vendor data, font, style.json at /nitw/ and builds sw.js
+  build/mediapipe-assets.ts self-hosts the face-detector WASM at /mediapipe/ (outside the bundle)
+  public/models/       blaze_face_short_range.tflite (fetched only on the /report media step)
   src/pwa/sw.js        network-first with 4 s fallback (production builds only)
   src/vendor/          typed shims: data, graph, route, search, theme, construction
   src/features/status/ "/" health check
@@ -50,10 +61,17 @@ apps/web/
     panels/            SearchBox, FilterPanel, ZoneList, QuickChips, ActivityFeed,
                        BuildingDrawer (floors.ts), DetailPanel, RouteCard, BottomSheet,
                        FallbackList (no WebGL), IssueRow
+  src/features/report/ "/report?anchor=&floor=&room=": ReportPage, useReport, MediaStep (BlurCanvas),
+                       LocationStep (PinMap), DetailsStep (EmergencyBanner), Preview, Outcome,
+                       form (step rules), evidence (stamped upload bytes), emergency-contacts
+    media/             sanitize (resize/encode), blur, faces (2.5 s budget), stamp, capture
+    location/          campus-resolver (shared resolver in the browser)
+    outbox/            db (IndexedDB nitw-civic-outbox, 20), outbox (send or queue), send, index
+                       (sync triggers), owner, turnstile
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
                        deduped refresh, single 401 retry), errors, theme, useMediaQuery
   src/components/      AppShell (role badge, sign in/out, authRequired -> /auth), RouteError
-  src/styles/          base, map, panels
+  src/styles/          base, map, panels, auth, report
 
 vendor/nitw.map/       read-only campus data and ES modules
 ```
@@ -68,3 +86,7 @@ vendor/nitw.map/       read-only campus data and ES modules
 - Auth: access token in memory only; refresh cookie `nitw_rt` (httpOnly, Lax, Path=/api/auth) must be
   same-site with the web app. `/api/auth/refresh` = 200 new session, 204 no cookie, 401 dead/reused.
 - Web Google sign-in reads optional `VITE_GOOGLE_CLIENT_ID` / `VITE_TURNSTILE_SITE_KEY`.
+- Reporting: server ignores client zone/anchor and re-resolves. Replays of a `draftId` return the same issue.
+- Pseudonymous issues store no `creator_user_id`; `issue_reports.author_user_id` (NOT NULL) still links them.
+- NITW Security / Dispensary phone numbers are unset in `features/report/emergency-contacts.ts`.
+- Not yet: video Range requests (iOS Safari playback), evidence `<img>` when `PUBLIC_READ_ENABLED=false`.

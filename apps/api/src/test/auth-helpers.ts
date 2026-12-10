@@ -2,7 +2,7 @@
 import { Jwt } from 'hono/utils/jwt';
 import { vi } from 'vitest';
 import { GOOGLE_JWKS_URL } from '../features/auth/google';
-import { TURNSTILE_URL } from '../features/auth/turnstile';
+import { TURNSTILE_URL } from '../shared/turnstile';
 import { testSecrets } from './env';
 
 export const ORIGIN = 'http://localhost:5173';

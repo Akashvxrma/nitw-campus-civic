@@ -3,6 +3,7 @@ import { RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { restoreSession } from './features/auth/api';
+import { startOutboxSync } from './features/report/outbox';
 import { ThemeProvider } from './lib/theme';
 import { router } from './router';
 import './styles/base.css';
@@ -12,6 +13,7 @@ import './styles/auth.css';
 
 const queryClient = new QueryClient();
 restoreSession();
+startOutboxSync();
 const root = document.getElementById('root');
 if (!root) throw new Error('Missing #root element');
 

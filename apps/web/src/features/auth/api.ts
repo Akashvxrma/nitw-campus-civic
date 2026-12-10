@@ -3,6 +3,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { api, refreshSession } from '../../lib/api-client';
 import { toApiError } from '../../lib/errors';
 import { sessionStore, setSession } from '../../lib/session';
+import { forgetUser, markUnreachable } from '../report/outbox/owner';
 
 async function sessionFrom(res: Awaited<ReturnType<typeof api.api.auth.google.$post>>) {
   if (!res.ok) throw await toApiError(res);
@@ -19,13 +20,17 @@ export async function signOut() {
     const res = await api.api.auth.logout.$post();
     if (!res.ok) throw await toApiError(res);
   } finally {
+    forgetUser();
     setSession(null); // the in-memory token goes even if the network call fails
   }
 }
 
 /** On boot: the refresh cookie, if any, silently restores the session. No cookie means signed out. */
 export function restoreSession() {
-  refreshSession().catch(() => sessionStore.update({ ready: true }));
+  refreshSession().catch(() => {
+    markUnreachable();
+    sessionStore.update({ ready: true });
+  });
 }
 
 /** Server data depends on who asks; bundled campus geometry does not, and refetching it would rebuild the map. */

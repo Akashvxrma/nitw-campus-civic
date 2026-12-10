@@ -2,3 +2,4 @@
 export * from './core';
 export * from './support';
 export * from './auth';
+export * from './rate-limit';

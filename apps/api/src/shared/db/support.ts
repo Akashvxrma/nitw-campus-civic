@@ -1,5 +1,5 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
-import { CATEGORIES, ISSUE_STATUSES, SEVERITIES, USER_ROLES } from '@nitw/shared';
+import { CATEGORIES, ISSUE_STATUSES, MEDIA_TYPES, SEVERITIES, USER_ROLES } from '@nitw/shared';
 import { bool, createdAt, id, timestamp } from './columns';
 import { issues, users, zones } from './core';
 
@@ -29,7 +29,7 @@ export const evidenceMedia = sqliteTable(
     reportId: text('report_id').references(() => issueReports.id),
     storageKey: text('storage_key').notNull(),
     publicUrl: text('public_url').notNull(),
-    mediaType: text('media_type', { enum: ['image/webp', 'video/mp4'] }).notNull(),
+    mediaType: text('media_type', { enum: MEDIA_TYPES }).notNull(),
     phase: text('phase', { enum: ['BEFORE', 'OBSERVATION', 'AFTER'] }).notNull(),
     bytes: integer('bytes').notNull(),
     width: integer('width'),

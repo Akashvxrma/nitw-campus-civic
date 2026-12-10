@@ -1,4 +1,4 @@
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 import { z } from 'zod';
 
 const originSchema = z.url().refine((v) => URL.canParse(v) && new URL(v).origin === v, 'Must be a bare origin');
@@ -19,6 +19,7 @@ const keySchema = z.string().refine((v) => {
 const envSchema = z
   .object({
     DB: z.custom<D1Database>((v) => typeof v === 'object' && v !== null && 'prepare' in v, 'Missing D1 binding'),
+    MEDIA_BUCKET: z.custom<R2Bucket>((v) => typeof v === 'object' && v !== null && 'put' in v && 'head' in v, 'Missing R2 binding'),
     ENVIRONMENT: z.enum(['development', 'staging', 'production']),
     ALLOWED_ORIGINS: z
       .string()

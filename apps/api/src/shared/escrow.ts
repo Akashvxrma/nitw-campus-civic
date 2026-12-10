@@ -29,6 +29,12 @@ export async function reporterHmac(userId: string, masterB64: string): Promise<s
   return hex(await crypto.subtle.sign('HMAC', key, enc.encode(userId)));
 }
 
+/**
+ * A separate pseudonym per bookkeeping purpose, so rate-limit rows and upload tags
+ * cannot be joined to issues.reporter_hmac to unmask a reporter.
+ */
+export const scopedPseudonym = (scope: 'quota' | 'upload', userId: string, masterB64: string) => reporterHmac(`${scope}:${userId}`, masterB64);
+
 const aesKey = (masterB64: string, usage: KeyUsage) => subkey(masterB64, 'identity-escrow', { name: 'AES-GCM', length: 256 }, [usage]);
 
 /** AES-256-GCM, random 96-bit IV. The HMAC is bound as AAD so a ciphertext cannot be moved to another row. */

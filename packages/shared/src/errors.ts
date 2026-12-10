@@ -2,7 +2,7 @@ export class AppError extends Error {
   constructor(
     message: string,
     readonly code: string = 'INTERNAL_ERROR',
-    readonly status: 401 | 403 | 404 | 409 | 422 | 500 | 503 = 500,
+    readonly status: 401 | 403 | 404 | 409 | 422 | 429 | 500 | 503 = 500,
     readonly details?: unknown,
   ) {
     super(message);
@@ -37,5 +37,11 @@ export class ForbiddenError extends AppError {
 export class ConflictError extends AppError {
   constructor(message = 'Conflict', details?: unknown) {
     super(message, 'CONFLICT', 409, details);
+  }
+}
+
+export class RateLimitError extends AppError {
+  constructor(message = 'Too many requests', details?: { retryAfterS: number }) {
+    super(message, 'RATE_LIMITED', 429, details);
   }
 }

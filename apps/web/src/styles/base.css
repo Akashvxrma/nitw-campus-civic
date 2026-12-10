@@ -60,3 +60,4 @@ button[aria-pressed='true'] { background: var(--accent); border-color: var(--acc
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+.queue-badge { min-width: 20px; margin-left: 4px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); font-size: 0.8rem; font-weight: 600; text-align: center; }

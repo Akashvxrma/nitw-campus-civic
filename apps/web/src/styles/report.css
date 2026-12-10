@@ -1,0 +1,71 @@
+/* /report: one 32rem column on phones; card plus preview side by side from 1024px. */
+.report { display: grid; grid-template-columns: minmax(0, 32rem); justify-content: center; align-content: start; gap: 16px; min-height: 100%; padding: 16px; }
+.report-card, .report-card form { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.report fieldset { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.report legend { padding: 0 0 6px; font-weight: 500; }
+.report label { display: grid; gap: 4px; font-weight: 500; }
+.report textarea { width: 100%; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: inherit; font: inherit; resize: vertical; }
+.report label.check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-weight: 400; }
+.report label.check input { flex: none; width: 24px; min-height: 24px; height: 24px; accent-color: var(--accent); }
+.report button:disabled { opacity: 0.45; }
+
+.steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.steps li { border-bottom: 3px solid var(--line); }
+.steps li[aria-current='step'] { border-color: var(--accent); }
+.steps button { width: 100%; border: 0; }
+.steps li[aria-current='step'] button { opacity: 1; font-weight: 600; }
+
+.hint { color: var(--dim); font-size: 0.95rem; }
+.problem { color: #ff8a80; font-style: normal; }
+:root[data-theme='light'] .problem { color: #a8201a; }
+
+.picks { display: grid; gap: 10px; }
+.report label.pick { display: grid; place-items: center; min-height: 56px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-size: 1.1rem; font-weight: 600; cursor: pointer; }
+.report label.pick.primary { min-height: 128px; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.35rem; }
+.pick:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.shot { display: grid; gap: 6px; margin: 0; }
+.blur-canvas { width: 100%; height: auto; border-radius: 8px; cursor: crosshair; touch-action: none; }
+.shot video, .prints img, .prints video { display: block; width: 100%; height: auto; border-radius: 8px; }
+.shot figcaption { display: flex; align-items: start; justify-content: space-between; gap: 10px; font-size: 0.9rem; color: var(--dim); }
+.prints { display: grid; gap: 10px; align-content: start; }
+
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.readout { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin: 0; padding: 10px 12px; border-left: 4px solid var(--accent); background: var(--raised); }
+.readout dt { color: var(--dim); }
+.readout dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.pin-map { position: relative; min-height: 45dvh; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.pin-map > .pin-canvas { position: absolute; inset: 0; }
+.pin-fallback { position: relative; padding: 24px; }
+
+.choice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); gap: 6px; }
+.choice-grid button { line-height: 1.15; }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+
+.emergency { display: grid; gap: 8px; padding: 12px; border: 2px solid #e0484a; border-radius: 8px; }
+.emergency-calls { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.emergency-calls a { display: grid; place-items: center; min-height: 48px; padding: 4px 8px; border-radius: 6px; background: #b3262a; color: #fff; font-weight: 600; text-align: center; text-decoration: none; }
+
+.public-id { font-size: 1.5rem; font-weight: 600; overflow-wrap: anywhere; }
+.queued { display: grid; gap: 6px; padding: 10px 12px; border: 1px dashed var(--accent); border-radius: 8px; }
+.queued li { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.side-preview { display: none; }
+.turnstile-float { position: fixed; right: 12px; bottom: 12px; z-index: 10; }
+
+@media (max-width: 1023px) {
+  /* Location step: the map fills the screen and the controls float over its lower edge. */
+  .report.step-1 { display: flex; flex-direction: column-reverse; justify-content: flex-start; gap: 0; height: 100%; padding: 64px 0 0; }
+  .app > main > .report.step-1 { padding-top: 56px; }
+  .step-1 .report-card { flex: none; max-height: 55%; overflow-y: auto; padding: 12px 16px 16px; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; background: var(--surface); }
+  .step-1 .report-card > .primary { position: sticky; bottom: -16px; min-height: 48px; }
+  .step-1 .report-card > .primary:disabled { opacity: 1; background: var(--raised); border-color: var(--line); color: var(--dim); }
+  .step-1 .pin-map { flex: 1; min-height: 220px; border: 0; border-radius: 0; }
+}
+
+@media (min-width: 1024px) {
+  .report.step-1, .report.step-2 { grid-template-columns: minmax(0, 32rem) minmax(0, 32rem); }
+  .pin-map { position: sticky; top: 16px; height: calc(100dvh - 100px); }
+  .step-2 .inline-preview { display: none; }
+  .step-2 .side-preview { display: block; position: sticky; top: 16px; align-self: start; max-height: calc(100dvh - 100px); overflow-y: auto; }
+}

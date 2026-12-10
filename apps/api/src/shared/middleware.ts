@@ -27,7 +27,7 @@ export const corsAllowList = createMiddleware<AppEnv>((c, next) => {
   const allowed = c.get('config').ALLOWED_ORIGINS;
   return cors({
     origin: (origin) => (allowed.includes(origin) ? origin : null),
-    allowHeaders: ['Content-Type', 'Authorization'],
+    allowHeaders: ['Content-Type', 'Authorization', 'X-Upload-Token'],
     exposeHeaders: ['X-Request-Id'],
     // The refresh cookie rides on credentialed requests; safe only because origin is an allow-list.
     credentials: true,

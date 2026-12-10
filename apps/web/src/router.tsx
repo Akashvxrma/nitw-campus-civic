@@ -3,6 +3,7 @@ import { AppShell } from './components/AppShell';
 import { RouteError } from './components/RouteError';
 import { AuthPage } from './features/auth/AuthPage';
 import { safeRedirect } from './features/auth/roles';
+import { parseReportSearch } from './features/report/search';
 import { StatusPage } from './features/status/StatusPage';
 
 const rootRoute = createRootRoute({ component: AppShell });
@@ -23,7 +24,16 @@ const authRoute = createRoute({
   component: AuthPage,
 });
 
-export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute]) });
+// QR stickers link to /report?anchor=&floor=&room=
+const reportRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/report',
+  validateSearch: parseReportSearch,
+  component: lazyRouteComponent(() => import('./features/report/ReportPage'), 'ReportPage'),
+  errorComponent: RouteError,
+});
+
+export const router = createRouter({ routeTree: rootRoute.addChildren([indexRoute, mapRoute, authRoute, reportRoute]) });
 
 declare module '@tanstack/react-router' {
   interface Register {

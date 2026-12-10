@@ -5,7 +5,7 @@ import { sha256Hex } from '../../shared/escrow';
 import { logger } from '../../shared/logger';
 import { verifyGoogleIdToken } from './google';
 import * as repo from './repository';
-import { verifyTurnstile } from './turnstile';
+import { verifyTurnstile } from '../../shared/turnstile';
 
 export const REFRESH_TTL_S = 14 * 24 * 60 * 60;
 export type IssuedSession = SessionResponse & { refreshToken: string };

@@ -3,6 +3,7 @@ import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { invalidateUserData, signOut } from '../features/auth/api';
 import { roleLabel } from '../features/auth/roles';
+import { useDrafts } from '../features/report/outbox';
 import { sessionStore, useSession } from '../lib/session';
 import { useTheme } from '../lib/theme';
 
@@ -12,6 +13,7 @@ export function AppShell() {
   const { pathname, href } = useLocation();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const queued = useDrafts().length;
 
   // A 401 that survived one refresh (e.g. PUBLIC_READ_ENABLED=false while signed out) lands on /auth.
   useEffect(() => {
@@ -29,6 +31,14 @@ export function AppShell() {
       <header className="top">
         <h1>NITW Civic Grid</h1>
         <nav aria-label="Primary">
+          <Link to="/report">
+            Report
+            {queued > 0 && (
+              <span className="queue-badge" aria-label={`${queued} queued offline`}>
+                {queued}
+              </span>
+            )}
+          </Link>
           <Link to="/map">Map</Link>
           <Link to="/">Status</Link>
         </nav>

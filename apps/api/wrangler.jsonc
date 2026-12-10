@@ -20,5 +20,7 @@
       "database_id": "00000000-0000-0000-0000-000000000000",
       "migrations_dir": "migrations"
     }
-  ]
+  ],
+  // Evidence photos and video. Local dev simulates it; create with `wrangler r2 bucket create` before deploying.
+  "r2_buckets": [{ "binding": "MEDIA_BUCKET", "bucket_name": "nitw-civic-media" }]
 }
