@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex" />
+  <title>NITW map survey</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="../images/branding/favicon-32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../images/branding/favicon-192.png?v=3" />
+  <link rel="apple-touch-icon" href="../images/branding/apple-touch-icon.png?v=3" />
+  <link href="../vendor/maplibre/maplibre-gl.css" rel="stylesheet" />
+  <link href="../js/floor-plan.css" rel="stylesheet" />
+  <style>
+    :root { --bg:#0B0C0D; --panel:#141516; --raise:#1A1B1E; --line:#2F3135; --edge:#43484E;
+            --text:#CED1D9; --dim:#989CA5; --go:#4BA093; --on-go:#06110E; --stop:#C06A4A; }
+    html, body { margin:0; height:100%; background:var(--bg); color:var(--text);
+                 font:15px/1.4 system-ui, sans-serif; -webkit-text-size-adjust:100%; overflow:hidden; }
+    #map { position:absolute; inset:0; }
+
+    /* The bar sits where a thumb reaches; it grows into the form when something is picked. */
+    #sheet { position:absolute; left:0; right:0; bottom:0; z-index:2; max-height:70vh; overflow-y:auto;
+             overscroll-behavior:contain; background:var(--panel); border-top:1px solid var(--line);
+             border-radius:16px 16px 0 0; box-shadow:0 -6px 24px rgba(0,0,0,.35);
+             padding:10px 12px calc(10px + env(safe-area-inset-bottom)); }
+    @media (min-width: 760px) { #sheet { left:12px; right:auto; bottom:12px; width:420px; border-radius:16px;
+                                         border:1px solid var(--line); max-height:calc(100vh - 24px); } }
+    #sheet.editing #bar { display:none; }
+    #bar { position:sticky; bottom:0; }
+
+    .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+    .row + .row, .row + #form, #form + .row { margin-top:10px; }
+    .grow { flex:1; min-width:120px; }
+
+    button { min-height:44px; min-width:44px; padding:0 14px; border-radius:10px; font:inherit;
+             background:var(--raise); color:var(--text); border:1px solid var(--line); cursor:pointer; }
+    button[aria-pressed="true"] { background:var(--go); border-color:var(--go); color:var(--on-go); font-weight:600; }
+    button.primary { background:var(--go); border-color:var(--go); color:var(--on-go); font-weight:600; }
+    button.danger { background:transparent; border-color:var(--stop); color:var(--stop); }
+    button:disabled { opacity:.4; cursor:not-allowed; }
+    button:focus-visible, select:focus-visible, input:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+
+    #modes { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; }
+    #modes button { font-weight:600; }
+    #more-menu { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:6px; }
+    #more-menu[hidden] { display:none; }
+    .status-line { display:flex; gap:8px; align-items:baseline; justify-content:space-between; margin-top:8px;
+                   min-height:20px; }
+
+    .round { position:absolute; z-index:2; width:48px; height:48px; padding:0; border-radius:50%;
+             background:var(--panel); border-color:var(--edge); font-size:22px; line-height:1;
+             box-shadow:0 2px 10px rgba(0,0,0,.4); }
+    #tools-open { top:calc(12px + env(safe-area-inset-top)); right:12px; }
+    .maplibregl-ctrl-top-left { top:env(safe-area-inset-top); }
+    .maplibregl-ctrl-group { background:var(--panel); border:1px solid var(--edge); border-radius:50%; overflow:hidden;
+                             box-shadow:0 2px 10px rgba(0,0,0,.4); }
+    .maplibregl-ctrl-group button { width:48px; height:48px; min-height:48px; border:0; border-radius:50%; }
+    .maplibregl-ctrl-group .maplibregl-ctrl-icon { filter:invert(.85); }
+    #locate { right:12px; bottom:calc(var(--sheet, 120px) + 12px); }
+    @media (min-width: 760px) { #locate { bottom:12px; } .maplibregl-ctrl-top-left { left:444px; } }
+
+    label, .label { display:block; font-size:12px; color:var(--dim); margin-bottom:4px; }
+    .narrow { flex:0 0 84px; }
+    #form > * + * { margin-top:12px; }
+    .chips { display:grid; grid-template-columns:repeat(auto-fill, minmax(104px, 1fr)); gap:6px; }
+    .chip { display:flex; align-items:center; gap:8px; padding:0 10px; text-align:left; font-size:14px; }
+    .chip[aria-checked="true"] { border-color:var(--text); box-shadow:inset 0 0 0 1px var(--text); font-weight:600; }
+    #f-cluster > * + * { margin-top:8px; }
+    .cabin-row { display:grid; grid-template-columns:1fr 1.6fr 44px; gap:6px; padding:8px; border:1px solid var(--line);
+                 border-radius:10px; }
+    .cabin-row + .cabin-row { margin-top:6px; }
+    .cabin-walls { grid-column:1 / -1; display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+    .cabin-walls button { padding:0 4px; font-size:14px; }
+    .cabin-remove { padding:0; font-size:18px; }
+    #cluster-plan .floor-plan { --fp-box:var(--raise); --fp-line:var(--edge); --fp-on:var(--go); }
+    .swatch { flex:none; width:12px; height:12px; border-radius:3px; }
+    button.link { min-height:44px; padding:0; border:0; background:none; color:var(--go); font-weight:600; }
+    select, input, textarea { width:100%; min-height:44px; box-sizing:border-box; padding:8px 10px;
+             background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:8px; font:inherit; }
+    textarea { min-height:180px; font-family:ui-monospace, monospace; font-size:12px; }
+    .check { display:flex; align-items:center; gap:8px; min-height:44px; }
+    .check input { width:22px; min-height:22px; }
+
+    #status { font-size:13px; color:var(--dim); }
+    #status b { color:var(--text); font-weight:600; }
+    .bad { color:var(--stop); }
+    .counts { font-size:12px; color:var(--dim); text-align:right; }
+    .ends { margin:8px 0 0; font-size:12.5px; line-height:1.45; padding:8px 10px; border-radius:8px; }
+    .ends.good { color:#7FCB9B; background:rgba(127,203,155,.09); }
+    .ends.bad  { color:#E2A0A0; background:rgba(226,160,160,.10); }
+
+    #tools { width:min(94vw, 560px); max-height:88vh; padding:0; color:var(--text); background:var(--panel);
+             border:1px solid var(--line); border-radius:14px; }
+    #tools::backdrop { background:rgba(0,0,0,.6); }
+    .tools-head { display:flex; align-items:center; justify-content:space-between; padding:10px 12px;
+                  border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--panel); }
+    .tools-head h2 { margin:0; font-size:16px; }
+    .tools-body { padding:12px; }
+    .tools-body h3 { margin:16px 0 8px; font-size:13px; font-weight:600; color:var(--dim); }
+    .tools-body h3:first-child { margin-top:0; }
+    #photo-drafts, #saved-drafts { display:flex; flex-direction:column; gap:6px; margin:6px 0; }
+    #photo-drafts button, #saved-drafts button { display:flex; justify-content:space-between; text-align:left; }
+    #photo-drafts small, #saved-drafts small { color:var(--dim); margin-left:10px; }
+    #saved-drafts button.sent { color:var(--dim); }
+    #send-open { width:100%; margin-bottom:8px; }
+    .hint { margin:0 0 8px; font-size:13px; color:var(--dim); }
+    #send-result { margin:10px 0 0; font-size:14px; }
+    #send-result:empty { display:none; }
+    #send-result.good { padding:10px 12px; border-radius:8px; color:#7FCB9B; background:rgba(127,203,155,.09); }
+    #send-result.bad { padding:10px 12px; border-radius:8px; color:#E2A0A0; background:rgba(226,160,160,.10); }
+    #send-result ul { margin:6px 0 0; padding-left:18px; }
+
+    .photo-preview-marker { width:88px; height:64px; overflow:hidden; padding:0; border:2px solid #fff;
+                             border-radius:8px; box-shadow:0 4px 14px rgba(0,0,0,.45); }
+    .photo-preview-marker img { display:block; width:100%; height:100%; object-fit:cover; }
+    .photo-draft-handle { width:18px; min-width:18px; min-height:18px; height:18px; padding:0; border:3px solid #fff;
+                           border-radius:50%; background:var(--stop); box-shadow:0 2px 8px rgba(0,0,0,.45);
+                           cursor:grab; }
+    .photo-draft-handle:active { cursor:grabbing; }
+    #photo-lightbox { width:min(92vw, 860px); max-height:92vh; padding:12px; color:var(--text);
+                       background:var(--panel); border:1px solid var(--line); border-radius:12px; }
+    #photo-lightbox::backdrop { background:rgba(0,0,0,.72); }
+    #photo-lightbox-close { display:block; margin:0 0 10px auto; }
+    #photo-lightbox-image { display:block; max-width:100%; max-height:calc(92vh - 82px); margin:auto; object-fit:contain; }
+    @media (prefers-reduced-motion: no-preference) { #sheet { transition:max-height .2s ease; } }
+    [hidden] { display:none !important; }
+
+    #gate { box-sizing:border-box; height:100%; overflow-y:auto; display:flex; flex-direction:column;
+            justify-content:center; gap:12px; max-width:420px; margin:0 auto;
+            padding:24px 16px calc(24px + env(safe-area-inset-bottom)); }
+    #gate h1 { margin:0; font-size:24px; color:var(--text); }
+    #gate p { margin:0; color:var(--dim); }
+    #gsi { min-height:44px; display:flex; flex-direction:column; align-items:flex-start; gap:12px; }
+    #gate-status:empty { display:none; }
+    #gate-status { color:var(--text); }
+    #signed-in { overflow-wrap:anywhere; margin:0; }
+  </style>
+</head>
+<body>
+  <!-- Only the sign-in screen is in the page; the tool is stamped out of the template once the API
+       confirms the account. The real checks are on the server. -->
+  <main id="gate">
+    <h1>NITW map survey</h1>
+    <p>For SDC surveyors. Sign in with your college Google account to start.</p>
+    <div id="gsi"></div>
+    <p id="gate-status" role="status"></p>
+    <button id="other-account" type="button" hidden>Use another account</button>
+  </main>
+
+  <template id="tool">
+  <div id="map"></div>
+
+  <button id="tools-open" class="round" type="button" aria-label="Send and tools" aria-haspopup="dialog">⋯</button>
+  <button id="locate" class="round" type="button" aria-label="Add a point at my location" hidden>◎</button>
+
+    <dialog id="photo-lightbox" aria-label="Photo preview">
+    <button id="photo-lightbox-close" type="button">Close</button>
+    <img id="photo-lightbox-image" alt="Enlarged survey photo" />
+  </dialog>
+
+  <dialog id="tools" aria-labelledby="tools-title">
+    <div class="tools-head"><h2 id="tools-title">Send and tools</h2>
+      <button id="tools-close" type="button">Close</button></div>
+    <div class="tools-body">
+      <h3 id="send-title">Send for review</h3>
+      <p class="hint" id="send-summary"></p>
+      <div class="row"><span class="grow hint" id="signed-in"></span>
+        <button id="sign-out" type="button">Sign out</button></div>
+      <div id="send-signin" class="row" hidden></div>
+      <div class="row"><button id="send" class="primary grow" type="button">Submit for review</button></div>
+      <div id="send-result" role="status"></div>
+
+      <h3>Export</h3>
+      <div class="row">
+        <select id="export-file" class="grow" aria-label="File to export">
+          <option value="places">places.json</option>
+          <option value="paths">paths.json</option>
+          <option value="features">features.json</option>
+          <option value="rooms">rooms.json</option>
+          <option value="construction">construction.json</option>
+        </select>
+        <button id="export" type="button">Export</button>
+      </div>
+      <div id="out" hidden>
+        <div class="row"><textarea id="json" readonly aria-label="Exported JSON"></textarea></div>
+        <div class="row"><button id="copy" class="grow" type="button">Copy</button></div>
+      </div>
+
+      <h3>Saved on this phone</h3>
+      <div id="saved-drafts"></div>
+      <div class="row"><button id="clear-sent" class="grow" type="button" hidden>Remove sent records from this phone</button></div>
+
+      <h3>Photos</h3>
+      <div class="row">
+        <input id="photo-import" type="file" accept="application/json" hidden />
+        <button id="photo-import-open" class="grow" type="button">Import photo coordinates</button>
+      </div>
+      <div class="row">
+        <input id="photo-preview-import" type="file" accept="image/*" multiple hidden />
+        <button id="photo-preview-open" class="grow" type="button">Add photo previews</button>
+        <button id="photo-previews-toggle" type="button" hidden aria-pressed="false">Show photo previews</button>
+      </div>
+      <div id="photo-drafts"></div>
+
+      <h3>Start over</h3>
+      <div class="row"><button id="clear" class="danger grow" type="button">Clear all saved records</button></div>
+    </div>
+  </dialog>
+
+  <section id="sheet" aria-label="Survey">
+    <div class="status-line"><span id="status">Tap a building to add it</span><span class="counts" id="counts"></span></div>
+    <p id="ends" class="ends" hidden></p>
+
+    <div class="row" id="draw-controls" hidden>
+      <button id="undo" class="grow" type="button" disabled>Undo</button>
+      <button id="finish" class="primary grow" type="button" disabled>Finish</button>
+    </div>
+
+    <div class="row" id="geom-modes" hidden>
+      <button id="geom-point" class="grow" type="button" aria-pressed="true">Point</button>
+      <button id="geom-area" class="grow" type="button" aria-pressed="false">Area</button>
+    </div>
+
+    <div id="form" hidden>
+      <div id="f-place">
+        <span class="label" id="category-label">Category</span>
+        <div id="category" class="chips" role="radiogroup" aria-labelledby="category-label"></div>
+        <div class="row"><div class="grow"><label for="levels">Floors</label>
+          <input id="levels" type="number" inputmode="numeric" min="1" placeholder="4" /></div></div>
+      </div>
+
+      <div class="row" id="f-path" hidden>
+        <div class="grow"><label for="highway">Kind</label>
+          <select id="highway">
+            <option value="footway">footway</option>
+            <option value="path">path</option>
+            <option value="steps">steps</option>
+            <option value="service">service</option>
+          </select></div>
+        <div class="grow"><label for="access">Access</label>
+          <select id="access">
+            <option value="open">open</option>
+            <option value="daytime">daytime</option>
+            <option value="restricted">restricted</option>
+          </select></div>
+      </div>
+
+      <div class="row" id="f-feature" hidden>
+        <div class="grow"><label for="amenity">OSM tag</label>
+          <input id="amenity" list="amenities" placeholder="bicycle_parking" />
+          <datalist id="amenities">
+            <option>bicycle_parking</option><option>parking</option><option>atm</option>
+            <option>drinking_water</option><option>bench</option><option>shelter</option><option>stall</option>
+          </datalist></div>
+        <div class="grow"><label for="capacity">Capacity</label><input id="capacity" type="number" inputmode="numeric" min="0" placeholder="40" /></div>
+        <div class="grow check"><input id="covered" type="checkbox" /><label for="covered" style="margin:0">Covered</label></div>
+      </div>
+      <div class="row" id="stall-dates" hidden>
+        <div class="grow"><label for="stall-since">From</label><input id="stall-since" type="date" /></div>
+        <div class="grow"><label for="stall-until">Until</label><input id="stall-until" type="date" /></div>
+      </div>
+
+      <div id="f-room" hidden>
+        <span class="label" id="kind-label">Kind</span>
+        <div id="kind" class="chips" role="radiogroup" aria-labelledby="kind-label"></div>
+        <div class="row">
+          <div class="narrow"><label for="floor">Floor</label><input id="floor" type="number" inputmode="numeric" placeholder="2" /></div>
+          <div class="grow" id="room-field"><label for="room">Room number</label><input id="room" placeholder="204" /></div>
+          <div class="grow" id="cluster-field" hidden><label for="cluster-name">Cluster name</label>
+            <input id="cluster-name" placeholder="Cluster B" /></div>
+          <div class="grow" id="teacher-field"><label for="teacher">Teacher</label><input id="teacher" placeholder="Dr. R. Kumar" /></div>
+        </div>
+        <div class="row"><button id="spot" class="grow" type="button" aria-pressed="false">Tap the room on the map</button></div>
+        <div id="f-cluster" hidden>
+          <span class="label">Cabins, with the wall each is on as you walk in</span>
+          <div id="cabins"></div>
+          <button id="add-cabin" type="button">Add cabin</button>
+          <div id="cluster-plan" aria-label="Preview"></div>
+        </div>
+      </div>
+
+      <div class="row" id="f-works" hidden>
+        <div class="grow"><label for="since">Since</label><input id="since" type="date" /></div>
+        <div class="grow"><label for="until">Until (optional)</label><input id="until" type="date" /></div>
+      </div>
+
+      <button id="more-details" class="link" type="button" aria-expanded="false" aria-controls="extras">More details</button>
+      <div id="extras">
+        <div class="row" id="f-place-extra">
+          <div class="grow"><label for="short">Short name</label><input id="short" placeholder="Ramaapa" /></div>
+          <div class="grow"><label for="entrance">Gates (add as many as exist)</label>
+            <button id="entrance" type="button" aria-pressed="false">Tap a gate on the map</button></div>
+        </div>
+        <div class="row">
+          <div class="grow"><label for="name">Name</label><input id="name" placeholder="optional" /></div>
+          <div class="grow"><label for="note">Note</label><input id="note" placeholder="optional" /></div>
+        </div>
+      </div>
+
+      <div class="row">
+        <button id="save" class="primary grow">Save</button>
+        <button id="cancel" class="danger">Cancel</button>
+      </div>
+    </div>
+
+    <div id="bar">
+      <button id="send-open" class="primary" type="button" hidden>Send for review</button>
+      <div id="more-menu" hidden>
+        <button data-mode="path" type="button" aria-pressed="false">Path</button>
+        <button data-mode="feature" type="button" aria-pressed="false">Feature</button>
+        <button data-mode="construction" type="button" aria-pressed="false">Works</button>
+      </div>
+      <div class="row" id="modes">
+        <button data-mode="place" type="button" aria-pressed="true">Place</button>
+        <button data-mode="room" type="button" aria-pressed="false">Room</button>
+        <button id="more" type="button" aria-expanded="false" aria-controls="more-menu">More ▾</button>
+      </div>
+    </div>
+  </section>
+
+  </template>
+  <script type="module" src="gate.js"></script>
+</body>
+</html>

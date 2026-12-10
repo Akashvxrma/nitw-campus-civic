@@ -1,0 +1,34 @@
+{
+  "name": "nitw-map-api",
+  // The club account. Pinned so a stale wrangler cache can't pick another one.
+  "account_id": "f639a50faf0d90e199a55333b40930d7",
+  "main": "src/worker.py",
+  "compatibility_date": "2026-10-01",
+  "compatibility_flags": ["python_workers"],
+  // Reachable only at map-api.sdcnitw.in.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "map-api.sdcnitw.in", "custom_domain": true }],
+  "d1_databases": [
+    { "binding": "DB", "database_name": "nitw-map", "database_id": "561a07fb-8853-4f3c-a5ca-dd8f2dc8469c", "migrations_dir": "migrations" }
+  ],
+  // Two namespaces so the public file route can never reach a pending poster.
+  "kv_namespaces": [
+    { "binding": "PUBLIC", "id": "ac21cd6f5ce34ba4b4513cf66d70bee9" },
+    { "binding": "PRIVATE", "id": "05f47dfb3fcd434bb777781736ac695f" }
+  ],
+  // 21:30 UTC = 03:00 IST, when nobody is reviewing.
+  "triggers": { "crons": ["30 21 * * *"] },
+  "vars": {
+    "PUBLIC_BASE": "https://map-api.sdcnitw.in/files",
+    "ALLOWED_ORIGINS": "https://map.sdcnitw.in",
+    "ADMIN_ORIGIN": "https://map-api.sdcnitw.in",
+    "GOOGLE_CLIENT_ID": "216628717341-7kavfvs48p7o8aj5r1vkd85m41b28r4q.apps.googleusercontent.com",
+    // Where approved surveys are committed. The token (GITHUB_TOKEN) is a secret.
+    "GITHUB_REPO": "sdc-nitw/nitw.map",
+    "GITHUB_BRANCH": "main"
+  },
+  // The review page's script and styles; wrangler leaves .js and .css out otherwise.
+  "rules": [{ "type": "Text", "globs": ["app/admin_static/*.js", "app/admin_static/*.css"], "fallthrough": true }],
+  "observability": { "enabled": true }
+}

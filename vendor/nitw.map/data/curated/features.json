@@ -1,0 +1,1023 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.529288,
+       17.9842829
+      ],
+      [
+       79.529303,
+       17.984262
+      ],
+      [
+       79.5293248,
+       17.9842764
+      ],
+      [
+       79.5293098,
+       17.9842972
+      ],
+      [
+       79.529288,
+       17.9842829
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-9c17cb17e5",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 1",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Mechanical Vehicle Demonstration"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292631,
+       17.9842665
+      ],
+      [
+       79.5292781,
+       17.9842456
+      ],
+      [
+       79.5292999,
+       17.98426
+      ],
+      [
+       79.5292849,
+       17.9842808
+      ],
+      [
+       79.5292631,
+       17.9842665
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-b03e2e7d5f",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 2",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Mechanical Vehicle Demonstration"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292382,
+       17.9842501
+      ],
+      [
+       79.5292532,
+       17.9842292
+      ],
+      [
+       79.529275,
+       17.9842436
+      ],
+      [
+       79.52926,
+       17.9842644
+      ],
+      [
+       79.5292382,
+       17.9842501
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-b1559c9757",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 3",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Mechanical Vehicle Demonstration"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292133,
+       17.9842337
+      ],
+      [
+       79.5292283,
+       17.9842128
+      ],
+      [
+       79.5292501,
+       17.9842272
+      ],
+      [
+       79.5292351,
+       17.984248
+      ],
+      [
+       79.5292133,
+       17.9842337
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-e5956b6214",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 4",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "AI Gambit"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291884,
+       17.9842173
+      ],
+      [
+       79.5292034,
+       17.9841964
+      ],
+      [
+       79.5292252,
+       17.9842108
+      ],
+      [
+       79.5292102,
+       17.9842316
+      ],
+      [
+       79.5291884,
+       17.9842173
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-f939e4e400",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 5",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Science and Astronomy VR"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291635,
+       17.9842009
+      ],
+      [
+       79.5291785,
+       17.9841801
+      ],
+      [
+       79.5292003,
+       17.9841944
+      ],
+      [
+       79.5291853,
+       17.9842152
+      ],
+      [
+       79.5291635,
+       17.9842009
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-74a0cc5511",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 6",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Impact Tank"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291807,
+       17.9841771
+      ],
+      [
+       79.5291957,
+       17.9841562
+      ],
+      [
+       79.5292175,
+       17.9841706
+      ],
+      [
+       79.5292024,
+       17.9841914
+      ],
+      [
+       79.5291807,
+       17.9841771
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-e3d8074bf7",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 7",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Impact Tank"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291978,
+       17.9841533
+      ],
+      [
+       79.5292128,
+       17.9841324
+      ],
+      [
+       79.5292346,
+       17.9841468
+      ],
+      [
+       79.5292196,
+       17.9841676
+      ],
+      [
+       79.5291978,
+       17.9841533
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-9e1afd4c08",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 8",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Impact Tank"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.529215,
+       17.9841295
+      ],
+      [
+       79.52923,
+       17.9841086
+      ],
+      [
+       79.5292517,
+       17.984123
+      ],
+      [
+       79.5292367,
+       17.9841438
+      ],
+      [
+       79.529215,
+       17.9841295
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-43691e987f",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 9",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Impact Tank"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292321,
+       17.9841057
+      ],
+      [
+       79.5292471,
+       17.9840848
+      ],
+      [
+       79.5292689,
+       17.9840992
+      ],
+      [
+       79.5292539,
+       17.98412
+      ],
+      [
+       79.5292321,
+       17.9841057
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-f6be855e82",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 10",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Sea Musical Corner"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292604,
+       17.9839441
+      ],
+      [
+       79.5292455,
+       17.9839237
+      ],
+      [
+       79.5292688,
+       17.9839082
+      ],
+      [
+       79.5292837,
+       17.9839286
+      ],
+      [
+       79.5292604,
+       17.9839441
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-143ba89d00",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 11",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Model Mania"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292455,
+       17.9839237
+      ],
+      [
+       79.5292307,
+       17.9839033
+      ],
+      [
+       79.5292539,
+       17.9838878
+      ],
+      [
+       79.5292688,
+       17.9839082
+      ],
+      [
+       79.5292455,
+       17.9839237
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-0f3623cf5c",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 12",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292307,
+       17.9839033
+      ],
+      [
+       79.5292158,
+       17.983883
+      ],
+      [
+       79.5292391,
+       17.9838675
+      ],
+      [
+       79.5292539,
+       17.9838878
+      ],
+      [
+       79.5292307,
+       17.9839033
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-a100799703",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 13",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292158,
+       17.983883
+      ],
+      [
+       79.529201,
+       17.9838626
+      ],
+      [
+       79.5292242,
+       17.9838471
+      ],
+      [
+       79.5292391,
+       17.9838675
+      ],
+      [
+       79.5292158,
+       17.983883
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-b9ce6c4389",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 14",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5292009,
+       17.9837735
+      ],
+      [
+       79.5292274,
+       17.9837735
+      ],
+      [
+       79.5292274,
+       17.9837987
+      ],
+      [
+       79.5292009,
+       17.9837987
+      ],
+      [
+       79.5292009,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-285155b53d",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 15",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291698,
+       17.9837735
+      ],
+      [
+       79.5291962,
+       17.9837735
+      ],
+      [
+       79.5291962,
+       17.9837987
+      ],
+      [
+       79.5291698,
+       17.9837987
+      ],
+      [
+       79.5291698,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-d3c5d950fa",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 16",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "AGV by HAM ARC"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291386,
+       17.9837735
+      ],
+      [
+       79.5291651,
+       17.9837735
+      ],
+      [
+       79.5291651,
+       17.9837987
+      ],
+      [
+       79.5291386,
+       17.9837987
+      ],
+      [
+       79.5291386,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-56094fb09a",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 17",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "AGV by HAM ARC"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5291074,
+       17.9837735
+      ],
+      [
+       79.5291339,
+       17.9837735
+      ],
+      [
+       79.5291339,
+       17.9837987
+      ],
+      [
+       79.5291074,
+       17.9837987
+      ],
+      [
+       79.5291074,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-515063906d",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 18",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Kreative Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5290763,
+       17.9837735
+      ],
+      [
+       79.5291027,
+       17.9837735
+      ],
+      [
+       79.5291027,
+       17.9837987
+      ],
+      [
+       79.5290763,
+       17.9837987
+      ],
+      [
+       79.5290763,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-f9b782bde3",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 19",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Kreative Robotics"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5290451,
+       17.9837735
+      ],
+      [
+       79.5290715,
+       17.9837735
+      ],
+      [
+       79.5290715,
+       17.9837987
+      ],
+      [
+       79.5290451,
+       17.9837987
+      ],
+      [
+       79.5290451,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-0814293304",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 20",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Flash Furious"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5290139,
+       17.9837735
+      ],
+      [
+       79.5290404,
+       17.9837735
+      ],
+      [
+       79.5290404,
+       17.9837987
+      ],
+      [
+       79.5290139,
+       17.9837987
+      ],
+      [
+       79.5290139,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-9dcacea4b0",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 21",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Flash Furious"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5289828,
+       17.9837735
+      ],
+      [
+       79.5290092,
+       17.9837735
+      ],
+      [
+       79.5290092,
+       17.9837987
+      ],
+      [
+       79.5289828,
+       17.9837987
+      ],
+      [
+       79.5289828,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-59275512f2",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 22",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Code Green"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5289516,
+       17.9837735
+      ],
+      [
+       79.528978,
+       17.9837735
+      ],
+      [
+       79.528978,
+       17.9837987
+      ],
+      [
+       79.5289516,
+       17.9837987
+      ],
+      [
+       79.5289516,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-03f5547c7b",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 23",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Meta Magic"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       79.5289204,
+       17.9837735
+      ],
+      [
+       79.5289469,
+       17.9837735
+      ],
+      [
+       79.5289469,
+       17.9837987
+      ],
+      [
+       79.5289204,
+       17.9837987
+      ],
+      [
+       79.5289204,
+       17.9837735
+      ]
+     ]
+    ]
+   },
+   "properties": {
+    "id": "poi-2a08763e04",
+    "amenity": "stall",
+    "category": "services",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Stall 24",
+    "since": "2026-10-29",
+    "until": "2026-10-31",
+    "note": "Aroma Lab"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.5345952,
+     17.9837621
+    ]
+   },
+   "properties": {
+    "id": "ifc-a",
+    "category": "mess",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "IFC-A"
+   }
+  },
+  {
+   "type": "Feature",
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     79.531545,
+     17.98576
+    ]
+   },
+   "properties": {
+    "id": "priyadarshini-mess",
+    "category": "mess",
+    "surveyed": "2026-10-29",
+    "osm": "pending",
+    "name": "Priyadarshini Mess"
+   }
+  }
+ ]
+}

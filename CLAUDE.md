@@ -45,7 +45,7 @@ Cross-cutting code goes in `src/shared/`.
 
 ## Guardrails
 
-- **Never copy/rewrite `nitw.map` geometry: import `nitw.map` dist/modules; check types with `tsc --noEmit`.**
+- **Never copy/rewrite `nitw.map` geometry: import from `vendor/nitw.map/js/*` and `vendor/nitw.map/data/*`; check types with `tsc --noEmit`.**
 - `nitw.map` is read-only. Never edit its raw OSM data.
 - Enums (categories, statuses, zones, roles) come from `@nitw/shared`. Never retype them.
 - CORS uses the `ALLOWED_ORIGINS` allow-list. Never `*`.

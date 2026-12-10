@@ -1,0 +1,53 @@
+[
+ {
+  "anchor": "relation/3169451",
+  "image": "images/ultramega_hostel.jpg"
+ },
+ {
+  "anchor": "way/360991757",
+  "aliases": [
+   "CRIF",
+   "Central Research Instrumentation Facility"
+  ]
+ },
+ {
+  "anchor": "node/4638382427",
+  "popular": 1
+ },
+ {
+  "anchor": "way/1556645635",
+  "popular": 2
+ },
+ {
+  "anchor": "relation/5374132",
+  "popular": 3
+ },
+ {
+  "anchor": "relation/3546876",
+  "popular": 4
+ },
+ {
+  "anchor": "way/360995824",
+  "popular": 5
+ },
+ {
+  "anchor": "relation/5374133",
+  "popular": 6
+ },
+ {
+  "anchor": "way/297170785",
+  "popular": 7
+ },
+ {
+  "anchor": "way/360995815",
+  "popular": 8
+ },
+ {
+  "anchor": "way/360991783",
+  "popular": 9
+ },
+ {
+  "anchor": "node/2713826946",
+  "popular": 10
+ }
+]

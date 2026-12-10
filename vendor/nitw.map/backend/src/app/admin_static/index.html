@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Map review</title>
+  <link rel="stylesheet" href="floor-plan.css">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header><h1>Map review</h1><span id="who"></span><button id="signout" type="button" class="secondary" hidden>Sign out</button></header>
+  <nav id="tabs" hidden>
+    <button id="tab-review" type="button" aria-pressed="true">To review</button>
+    <button id="tab-published" type="button" aria-pressed="false">Published</button>
+    <button id="tab-survey" type="button" aria-pressed="false">Survey</button>
+    <button id="tab-import" type="button" aria-pressed="false">Import</button>
+  </nav>
+  <p id="status" role="status"></p>
+  <section id="signin" hidden>
+    <p>Sign in with a reviewer's Google account.</p>
+    <div id="google"></div>
+  </section>
+  <section id="published" hidden>
+    <ul id="pub-list" aria-label="Published events"></ul>
+  </section>
+  <section id="import" hidden>
+    <p>Load a list of events as pending submissions. Each one is checked like a club's own and waits on the To review tab; nothing is published here.</p>
+    <label class="import-pick">Events file (JSON) <input id="import-file" type="file" accept="application/json,.json"></label>
+    <p id="import-count" class="meta" aria-live="polite"></p>
+    <div class="actions"><button id="import-go" type="button" disabled>Queue them for review</button></div>
+    <progress id="import-bar" max="1" value="0" hidden></progress>
+    <ul id="import-log" aria-label="Import results"></ul>
+  </section>
+  <section id="survey" hidden>
+    <p id="survey-setup" class="warnings" hidden>GitHub isn't set up yet, so surveys can be read but not approved.</p>
+    <p id="survey-empty" hidden>Nothing left to review.</p>
+    <div id="survey-review" hidden>
+      <div class="survey-bar">
+        <button id="survey-prev" type="button" aria-label="Previous survey">← Previous</button>
+        <span id="survey-count" aria-live="polite"></span>
+        <button id="survey-next" type="button" aria-label="Next survey">Next →</button>
+      </div>
+      <div class="survey-stage">
+        <div id="survey-map" aria-label="Map preview"></div>
+        <aside class="survey-side">
+          <p class="survey-who"><strong id="survey-email"></strong> <span id="survey-when" class="meta"></span></p>
+          <ol id="survey-changes" aria-label="Changes in this survey"></ol>
+          <ul id="survey-errors" class="warnings"></ul>
+          <div class="actions">
+            <button id="survey-approve" type="button">Approve</button>
+            <button id="survey-reject" type="button" class="secondary">Reject…</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+  <main hidden>
+    <ul id="list" aria-label="Pending submissions"></ul>
+    <section id="detail" hidden>
+      <h2 id="d-title"></h2>
+      <p id="d-edit" class="tag" hidden>Edit of a live event</p>
+      <dl>
+        <dt>When</dt><dd id="d-when"></dd>
+        <dt>On the map</dt><dd id="d-shown"></dd>
+        <dt>Where</dt><dd><span id="d-venue"></span> <span id="d-room"></span> · <a id="d-map" target="_blank" rel="noopener">View on map</a></dd>
+        <dt>Category</dt><dd id="d-category"></dd>
+        <dt>Club</dt><dd id="d-organizer"></dd>
+        <dt>Contact</dt><dd id="d-email"></dd>
+        <dt>Details</dt><dd id="d-description"></dd>
+      </dl>
+      <ul id="d-warnings" class="warnings"></ul>
+      <img id="d-poster" alt="Poster" hidden>
+      <div class="actions">
+        <button id="approve" type="button">Approve</button>
+        <button id="edit" type="button" class="secondary">Edit</button>
+        <button id="reject" type="button" class="secondary">Reject…</button>
+        <button id="mark" type="button" class="secondary">Mark to check</button>
+      </div>
+      <form id="edit-form" hidden>
+        <label>Title <input id="e-title" maxlength="80" required></label>
+        <label>Category <select id="e-category">
+          <option value="music">Music</option><option value="talk">Talk</option><option value="sports">Sports</option>
+          <option value="culture">Culture</option><option value="workshop">Workshop</option><option value="other">Other</option>
+        </select></label>
+        <label>Building <input id="e-venue" list="venue-list" required></label>
+        <datalist id="venue-list"></datalist>
+        <label>Room <input id="e-room" maxlength="40"></label>
+        <label>Exact spot <input id="e-at" placeholder="Map link or longitude, latitude"></label>
+        <label>Starts (campus time) <input id="e-start" type="datetime-local" required></label>
+        <label>Ends (campus time) <input id="e-end" type="datetime-local" required></label>
+        <label>Show on the map <select id="e-show">
+          <option value="start">When it starts</option><option value="1">1 day before</option>
+          <option value="3">3 days before</option><option value="7">1 week before</option>
+          <option value="custom">From a set time…</option>
+        </select></label>
+        <label id="e-show-at-label" hidden>Show from (campus time) <input id="e-show-at" type="datetime-local"></label>
+        <label>Club <input id="e-organizer" maxlength="60" required></label>
+        <label>Details <textarea id="e-description" maxlength="500" rows="4"></textarea></label>
+        <label>New poster <input id="e-poster" type="file" accept="image/jpeg,image/png,image/webp"></label>
+        <label class="check"><input id="e-poster-remove" type="checkbox"> Remove the poster</label>
+        <div class="actions">
+          <button id="e-save" type="submit">Save changes</button>
+          <button id="e-cancel" type="button" class="secondary">Cancel</button>
+        </div>
+      </form>
+    </section>
+  </main>
+  <script src="admin.js" type="module"></script>
+</body>
+</html>

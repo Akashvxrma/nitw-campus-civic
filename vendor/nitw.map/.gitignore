@@ -1,0 +1,15 @@
+survey.html
+preview.html
+node_modules/
+.incoming/
+__pycache__/
+docs/
+SURVEYING.md
+dist/
+backend/.venv/
+backend/.venv-workers/
+backend/.wrangler/
+backend/node_modules/
+backend/python_modules/
+backend/.dev.vars
+backend/.secrets.env

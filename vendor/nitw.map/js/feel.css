@@ -1,0 +1,29 @@
+/* Behaves like an app: nothing bounces, selects or flashes by accident, and every press answers at once. */
+html, body { overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+button, .sheet-head, .grip, #dock, .strip-card, .search-result { -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+button, [role="button"], a { touch-action:manipulation; }
+.sheet-body, .event-scroll { overscroll-behavior:contain; }
+
+.dock-btn, #dock-search, .icon-btn, .search-result, .strip-card, .strip-all, .event-walk, .event-share, .event-close, .tool, .detail-act button {
+  transition:transform .18s cubic-bezier(.2,.8,.2,1), opacity .18s, background-color .18s;
+}
+.dock-btn:active, #dock-search:active, .icon-btn:active, .search-result:active, .strip-card:active, .strip-all:active,
+.event-walk:active, .event-share:active, .event-close:active, .tool:active, .detail-act button:active {
+  transform:scale(.96); opacity:.86; transition-duration:.05s;
+}
+
+.sheet .grip { position:relative; }
+.sheet .grip::before { content:''; position:absolute; inset:-14px -48px; }
+.sheet-head { touch-action:none; }
+.grip, .event-grip, #detail-hero { touch-action:none; }
+
+.strip-thumb img, .event-art img { opacity:0; transition:opacity .35s; }
+.strip-thumb img.in, .event-art img.in.in { opacity:1; }
+
+@media (max-width:899px) {
+  .sheet.event-sheet.peek { touch-action:none; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .dock-btn, #dock-search, .icon-btn, .search-result, .strip-card, .strip-all, .event-walk, .event-share, .event-close { transition:none; }
+  .strip-thumb img, .event-art img { transition:none; }
+}

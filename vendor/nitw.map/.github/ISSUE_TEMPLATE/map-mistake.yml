@@ -1,0 +1,30 @@
+name: Something on the map is wrong
+description: A wrong name, a missing building, a path that does not exist
+labels: ["map data"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Most map mistakes are fixed in OpenStreetMap, which this map reads from.
+        If you can, fix it at https://www.openstreetmap.org and tell us here so we
+        pull the update. If you would rather not edit it yourself, just describe
+        it below and we will.
+  - type: input
+    id: place
+    attributes:
+      label: Which place
+      placeholder: Central Library, or the path between B block and the canteen
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong, and what is correct
+      placeholder: The name is spelt "Departmant". It should be "Department".
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the spot (optional)
+      placeholder: Paste the map link, or the openstreetmap.org link

@@ -1,0 +1,60 @@
+[
+ {
+  "anchor": "way/297170786",
+  "floor": 0,
+  "kind": "cabin"
+ },
+ {
+  "anchor": "way/297170787",
+  "floor": 1,
+  "kind": "seminar",
+  "at": [
+   79.5314124,
+   17.9838913
+  ],
+  "name": "Seminar Hall (E&TC)"
+ },
+ {
+  "anchor": "way/1556631445",
+  "floor": 0,
+  "kind": "seminar",
+  "at": [
+   79.5315353,
+   17.9828581
+  ],
+  "name": "Seminar Hall (EEE)"
+ },
+ {
+  "anchor": "way/1556631447",
+  "floor": 0,
+  "kind": "office",
+  "name": "Examination Section",
+  "aliases": [
+   "Exam Cell",
+   "Exam Section",
+   "Examination Branch"
+  ],
+  "note": "Ground floor, first wing, near the seminar hall"
+ },
+ {
+  "anchor": "way/360995824",
+  "floor": 1,
+  "kind": "office",
+  "at": [
+   79.529064,
+   17.9837013
+  ],
+  "name": "SDC Room",
+  "room": "204"
+ },
+ {
+  "anchor": "way/1556631444",
+  "floor": 2,
+  "kind": "classroom",
+  "at": [
+   79.5315327,
+   17.9835533
+  ],
+  "room": "A304"
+ }
+]

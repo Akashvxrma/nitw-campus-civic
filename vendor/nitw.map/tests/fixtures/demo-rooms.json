@@ -1,0 +1,26 @@
+[
+  {
+    "anchor": "way/759124046",
+    "floor": 3,
+    "kind": "cabin",
+    "room": "405",
+    "name": "HOD Cabin",
+    "at": [
+      79.5339839,
+      17.9856421
+    ],
+    "note": "PLACEHOLDER - invented for a demo, replace with a real survey"
+  },
+  {
+    "anchor": "way/759124046",
+    "floor": 3,
+    "kind": "seminar",
+    "room": "402",
+    "name": "Seminar Hall",
+    "at": [
+      79.5341639,
+      17.9856221
+    ],
+    "note": "PLACEHOLDER - invented for a demo, replace with a real survey"
+  }
+]

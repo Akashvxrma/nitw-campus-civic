@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Add your club's event · NIT Warangal campus map</title>
+  <meta name="description" content="Put your club's event on the NIT Warangal campus map." />
+  <link rel="icon" type="image/png" sizes="32x32" href="../../images/branding/favicon-32.png?v=3" />
+  <link rel="icon" type="image/png" sizes="192x192" href="../../images/branding/favicon-192.png?v=3" />
+  <link rel="apple-touch-icon" href="../../images/branding/apple-touch-icon.png?v=3" />
+  <link rel="stylesheet" href="../form.css" />
+  <script type="module" src="../../js/event-new.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="top">
+      <a class="back" href="../../">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+        Campus map
+      </a>
+      <span class="wordmark" aria-hidden="true">nitw.map</span>
+    </header>
+
+    <div id="ev-intro">
+      <h1>Add your club's event</h1>
+      <p class="lead">It goes to a reviewer first, then shows on the campus map at its building.</p>
+    </div>
+
+    <form id="ev-form" novalidate>
+      <div class="send">
+        <div id="ev-summary" class="summary" role="alert" tabindex="-1" hidden></div>
+        <div id="ev-turnstile" class="turnstile"></div>
+        <button id="ev-submit" class="btn btn-main" type="submit">Send for review</button>
+        <p class="fine">You'll get a private link to change or cancel the event later.</p>
+      </div>
+    </form>
+
+    <section id="ev-done" class="block done" tabindex="-1" hidden aria-labelledby="ev-done-heading">
+      <h2 id="ev-done-heading">Sent for review</h2>
+      <p><span id="ev-done-title" class="done-title"></span> will show on the map once a reviewer approves it.</p>
+      <div class="keep">
+        <p class="keep-title">Save this link: it's the only way to change or cancel your event.</p>
+        <div class="link-row">
+          <label class="sr-only" for="ev-link">Your private edit link</label>
+          <input id="ev-link" class="input" type="text" readonly spellcheck="false" />
+          <button id="ev-copy" class="btn" type="button">Copy</button>
+        </div>
+        <p id="ev-copied" class="copied" role="status"></p>
+        <p class="fine">It isn't emailed to you. Bookmark it, or keep it in your club's group. Anyone with the link can change the event.</p>
+      </div>
+      <div class="actions">
+        <a id="ev-open" class="btn" href="../edit/">Open the edit page</a>
+        <button id="ev-another" class="btn btn-quiet" type="button">Add another event</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

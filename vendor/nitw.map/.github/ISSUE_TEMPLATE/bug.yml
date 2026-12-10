@@ -1,0 +1,30 @@
+name: Something is broken
+description: The map does not load, search fails, directions look wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      placeholder: I searched for the library and nothing came up.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to see it again
+      placeholder: |
+        1. Open the map
+        2. Tap search
+        3. Type "library"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone or computer, and which browser
+      placeholder: Android, Chrome
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshot (optional)

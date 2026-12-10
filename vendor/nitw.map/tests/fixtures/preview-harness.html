@@ -1,0 +1,18 @@
+<!doctype html>
+<!-- Stands in for the review page in tests/browser/preview.test.js: frames the map and posts to it. -->
+<meta charset="utf-8">
+<title>Preview harness</title>
+<style>body { margin: 0; } iframe { width: 900px; height: 700px; border: 0; }</style>
+<iframe id="map" title="Map preview"></iframe>
+<script>
+  const frame = document.getElementById('map');
+  window.readied = new Promise(resolve => addEventListener('message', e => {
+    if (e.source === frame.contentWindow && e.data?.type === 'survey-preview-ready') resolve(true);
+  }));
+  window.picked = [];
+  addEventListener('message', e => {
+    if (e.source === frame.contentWindow && String(e.data?.type).startsWith('survey-preview-pick')) window.picked.push(e.data);
+  });
+  window.send = message => frame.contentWindow.postMessage(message, new URL(frame.src).origin);
+  frame.src = new URLSearchParams(location.search).get('map');
+</script>

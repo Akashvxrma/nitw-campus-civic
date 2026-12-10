@@ -1,0 +1,767 @@
+{
+ "messes": [
+  {
+   "id": "ifc-a",
+   "name": "IFC A Mess",
+   "meals": {
+    "breakfast": {
+     "from": "07:30",
+     "to": "09:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea",
+        "Coffee",
+        "Milk (Boost / Horlicks)",
+        "Bread, butter, jam",
+        "Sprouts / cornflakes",
+        "Banana"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Masala dosa",
+       "Aloo dry",
+       "Sambar",
+       "Peanut chutney"
+      ],
+      "tue": [
+       "Aloo paratha",
+       "Tomato chutney",
+       "Curd (1 cup)",
+       "Maggi / upma"
+      ],
+      "wed": [
+       "Idly",
+       "Vada",
+       "Sambar",
+       "Chutney"
+      ],
+      "thu": [
+       "Uttapam",
+       "Sambar",
+       "Peanut chutney"
+      ],
+      "fri": [
+       "Poha",
+       "Sambar",
+       "Chutney",
+       "Semiya upma"
+      ],
+      "sat": [
+       "Idly",
+       "Pesarattu",
+       "Sambar",
+       "Chutney"
+      ],
+      "sun": [
+       "Aloo paratha",
+       "Tomato chutney",
+       "Curd (1 cup)"
+      ]
+     }
+    },
+    "lunch": {
+     "from": "12:00",
+     "to": "14:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Sambar / plain dal",
+        "White rice",
+        "Salad"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Chapati",
+       "Dum aloo curry",
+       "Chole masala",
+       "Buttermilk",
+       "Tamarind chutney",
+       "Fryums"
+      ],
+      "tue": [
+       "Pulka",
+       "Karamani curry",
+       "Guttivankaya masala",
+       "Lassi",
+       "Coriander chutney",
+       "Papad"
+      ],
+      "wed": [
+       "Chapati",
+       "Bhindi-groundnut fry",
+       "Buttermilk",
+       "Mint chutney",
+       "Pickle"
+      ],
+      "thu": [
+       "Pulka",
+       "Kadhi onion pakoda",
+       "Aloo gobi masala",
+       "Lassi",
+       "Ivy gourd chutney",
+       "Fryums"
+      ],
+      "fri": [
+       "Chapati",
+       "Palak paneer",
+       "Lauki chana",
+       "Buttermilk",
+       "Pickle"
+      ],
+      "sat": [
+       "Pulka",
+       "Aloo-mutter capsicum",
+       "Rajma curry",
+       "Lassi",
+       "Vegetable chutney",
+       "Fryums"
+      ],
+      "sun": [
+       "Multigrain chapati",
+       "Chole curry",
+       "Mixed veg dry",
+       "Buttermilk",
+       "Chutney"
+      ]
+     }
+    },
+    "snacks": {
+     "from": "16:30",
+     "to": "18:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea / coffee",
+        "Biscuits (3)"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Samosa chaat"
+      ],
+      "tue": [
+       "Chana dal vada"
+      ],
+      "wed": [
+       "Dahi vada (2)"
+      ],
+      "thu": [
+       "Cutlet (1) with sauce"
+      ],
+      "fri": [
+       "Kachori (1) with chutney"
+      ],
+      "sat": [
+       "Ponugulu (4) with chutney"
+      ],
+      "sun": [
+       "Veg sandwich (2) with sauce"
+      ]
+     }
+    },
+    "dinner": {
+     "from": "19:30",
+     "to": "21:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Dal / rasam",
+        "White rice"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Pulka",
+       "Malai kofta curry",
+       "Dal makhani",
+       "Vegetable raita",
+       "Peas pulao",
+       "Curd",
+       "Rasgulla",
+       "Jalebi"
+      ],
+      "tue": [
+       "Mixed grain roti",
+       "Rajma curry",
+       "Baingan bharta",
+       "Curd",
+       "Pickle",
+       "Seasonal fruit",
+       "Custard beans"
+      ],
+      "wed": [
+       "Pulka",
+       "Veg-paneer kolhapuri",
+       "Aloo-mutter dry",
+       "Curd",
+       "Pachi pulusu",
+       "Boondi laddu"
+      ],
+      "thu": [
+       "Chapati",
+       "Bhindi masala curry",
+       "Methi matar malai",
+       "Buttermilk",
+       "Gongura chutney",
+       "Seasonal fruit"
+      ],
+      "fri": [
+       "Pulka",
+       "Malai kofta curry",
+       "Aloo fry",
+       "Curd",
+       "Dry jamun"
+      ],
+      "sat": [
+       "Chapati",
+       "Ivy gourd dry",
+       "Jeera-mutter rice",
+       "Curd",
+       "Carrot halwa",
+       "Papad",
+       "Fruit custard"
+      ],
+      "sun": [
+       "Veg-paneer biryani",
+       "Rice",
+       "Special curd rice",
+       "Any chutney",
+       "Papad",
+       "Ice cream"
+      ]
+     }
+    }
+   },
+   "anchor": "ifc-a"
+  },
+  {
+   "id": "ifc-b",
+   "name": "IFC B Mess",
+   "anchor": "node/14158386908",
+   "meals": {}
+  },
+  {
+   "id": "ifc-c",
+   "name": "IFC C Mess",
+   "anchor": "way/360991764",
+   "meals": {
+    "breakfast": {
+     "from": "07:30",
+     "to": "09:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea",
+        "Coffee",
+        "Milk (Boost / Horlicks)",
+        "Bread",
+        "Sprouts / cornflakes",
+        "Banana"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Uttapam",
+       "Sambhar",
+       "Peanut chutney",
+       "Butter and jam",
+       "Cornflakes"
+      ],
+      "tue": [
+       "Veg semiya",
+       "Upma",
+       "Peanut chutney",
+       "Butter and jam",
+       "Cornflakes"
+      ],
+      "wed": [
+       "Idly",
+       "Vada",
+       "Sambar",
+       "Peanut chutney",
+       "Butter and jam",
+       "Cornflakes"
+      ],
+      "thu": [
+       "Aloo paratha",
+       "Curd",
+       "Tomato chutney",
+       "Butter and jam",
+       "Sprouts"
+      ],
+      "fri": [
+       "Poha",
+       "Suji upma",
+       "Peanut chutney",
+       "Butter and jam",
+       "Cornflakes"
+      ],
+      "sat": [
+       "Punugulu",
+       "Sambar",
+       "Peanut chutney",
+       "Butter and jam",
+       "Cornflakes"
+      ],
+      "sun": [
+       "Aloo paratha",
+       "Tomato chutney",
+       "Curd",
+       "Butter and jam",
+       "Sprouts"
+      ]
+     }
+    },
+    "lunch": {
+     "from": "12:00",
+     "to": "14:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Sambar / plain dal",
+        "White rice",
+        "Salad"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Chapati",
+       "Dum aloo curry",
+       "Mixed veg dry",
+       "Veg raita",
+       "Tamarind chutney",
+       "Fryums",
+       "Cucumber"
+      ],
+      "tue": [
+       "Pulka",
+       "Bindi masala",
+       "Gatte ki sabzi",
+       "Jeera rice",
+       "Veg raita",
+       "Pickle",
+       "Papad",
+       "Carrot"
+      ],
+      "wed": [
+       "Pulka",
+       "Black chana",
+       "Raita",
+       "Vegetable chutney",
+       "Fryums",
+       "Tomato"
+      ],
+      "thu": [
+       "Poori",
+       "Chole curry",
+       "Mixed veg dry",
+       "Rice kheer",
+       "Onion"
+      ],
+      "fri": [
+       "Pulka",
+       "Paneer butter masala",
+       "Avial sabji",
+       "Buttermilk",
+       "Pickle",
+       "Cucumber"
+      ],
+      "sat": [
+       "Chapati",
+       "Chole curry",
+       "Bhindi groundnut fry",
+       "Buttermilk",
+       "Mint chutney",
+       "Pickle",
+       "Onion"
+      ],
+      "sun": [
+       "Pulka",
+       "Kadhi onion pakoda",
+       "Gobi masala",
+       "Raita",
+       "Carrot"
+      ]
+     }
+    },
+    "snacks": {
+     "from": "16:30",
+     "to": "18:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea / coffee",
+        "Biscuits (3)"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Fruits chat"
+      ],
+      "tue": [
+       "Onion pakoda with sauce"
+      ],
+      "wed": [
+       "Pasta with sauce"
+      ],
+      "thu": [
+       "Bhelpuri with chutney"
+      ],
+      "fri": [
+       "Kachori (1) with tamarind chutney"
+      ],
+      "sat": [
+       "Samosa (1) with tamarind chutney"
+      ],
+      "sun": [
+       "Sweet corn"
+      ]
+     }
+    },
+    "dinner": {
+     "from": "19:30",
+     "to": "21:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Dal / rasam",
+        "White rice"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Pulka",
+       "Carrot and green peas semi gravy",
+       "Dal makhani",
+       "Mutter rice",
+       "Curd",
+       "Peas pulao",
+       "Jalebi"
+      ],
+      "tue": [
+       "Roti",
+       "Rajma curry",
+       "Capsicum tomato curry",
+       "Curd",
+       "Pickle",
+       "Any semiya kheer"
+      ],
+      "wed": [
+       "Pulka",
+       "Kadai paneer",
+       "Aloo-mutter dry",
+       "Curd",
+       "Pachi pulusu",
+       "Boondi laddu"
+      ],
+      "thu": [
+       "Chapati",
+       "Gobi masala",
+       "Mix veg dry",
+       "Curd",
+       "Gongura chutney",
+       "Fruit salad"
+      ],
+      "fri": [
+       "Pulka",
+       "Veg kolhapuri",
+       "Aloo fry",
+       "Curd",
+       "Fruit custard"
+      ],
+      "sat": [
+       "Chapati",
+       "Malai kofta",
+       "Baingan masala",
+       "Soyabean rice",
+       "Curd",
+       "Gulabjamun",
+       "Papad"
+      ],
+      "sun": [
+       "Veg-paneer biryani",
+       "Rice",
+       "Manchurian (3 pcs small)",
+       "Any chutney",
+       "Papad",
+       "Ice cream",
+       "Veg raita"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "id": "ifc-d",
+   "name": "IFC D Mess (Krishna Mess)",
+   "anchor": "way/360985078",
+   "meals": {}
+  },
+  {
+   "id": "priyadarshini",
+   "name": "Priyadarshini Mess",
+   "anchor": "priyadarshini-mess",
+   "meals": {
+    "breakfast": {
+     "from": "07:30",
+     "to": "09:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea",
+        "Coffee",
+        "Milk (Boost / Horlicks)",
+        "Bread",
+        "Butter / jam",
+        "Sprouts / corn flakes",
+        "Banana"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Poori",
+       "Aloo-mutter sabji"
+      ],
+      "tue": [
+       "Pesarattu",
+       "Chutney"
+      ],
+      "wed": [
+       "Idly",
+       "Vada",
+       "Sambar",
+       "Chutney",
+       "Banana"
+      ],
+      "thu": [
+       "Uttapam",
+       "Sambar",
+       "Peanut chutney"
+      ],
+      "fri": [
+       "Maggi / pongal"
+      ],
+      "sat": [
+       "Masala dosa",
+       "Sambar",
+       "Peanut chutney"
+      ],
+      "sun": [
+       "Aloo paratha",
+       "Tomato chutney",
+       "Curd (1 cup)"
+      ]
+     }
+    },
+    "lunch": {
+     "from": "12:00",
+     "to": "14:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Sambar / plain dal",
+        "White rice",
+        "Salad"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Soyabean rice",
+       "Chapati",
+       "Dum aloo curry",
+       "Gutti vankaya masala",
+       "Curd",
+       "Tamarind chutney",
+       "Fryums"
+      ],
+      "tue": [
+       "Pulka",
+       "Karamani curry",
+       "Mixed veg dry",
+       "Lassi",
+       "Coriander chutney",
+       "Papad"
+      ],
+      "wed": [
+       "Chapati",
+       "Soyabean curry",
+       "Bhindi-groundnut fry",
+       "Buttermilk",
+       "Mint chutney",
+       "Pickle"
+      ],
+      "thu": [
+       "Pulka",
+       "Kadhi onion pakoda",
+       "Raw banana dry",
+       "Curd",
+       "Ivy gourd chutney",
+       "Fryums"
+      ],
+      "fri": [
+       "Tomato dal",
+       "Chapati",
+       "Palak paneer",
+       "Avial sabji",
+       "Buttermilk",
+       "Pickle"
+      ],
+      "sat": [
+       "Tamarind rice",
+       "Pulka",
+       "Aloo-mutter capsicum",
+       "Tomato-drumstick curry",
+       "Lassi",
+       "Vegetable chutney",
+       "Fryums"
+      ],
+      "sun": [
+       "Methi dal",
+       "Multi-grain chapati",
+       "Chole curry",
+       "Mixed veg dry",
+       "Buttermilk",
+       "Chutney"
+      ]
+     }
+    },
+    "snacks": {
+     "from": "16:30",
+     "to": "18:00",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Tea / coffee",
+        "Biscuits (3)"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Sprouts chaat"
+      ],
+      "tue": [
+       "Chana dal vada"
+      ],
+      "wed": [
+       "Pav bhaji (1)"
+      ],
+      "thu": [
+       "Cutlet (1) with sauce"
+      ],
+      "fri": [
+       "Kachori (1) with mint chutney"
+      ],
+      "sat": [
+       "Raw banana bajji (2) with coconut chutney"
+      ],
+      "sun": [
+       "Veg sandwich (2) with sauce"
+      ]
+     }
+    },
+    "dinner": {
+     "from": "19:30",
+     "to": "21:30",
+     "groups": [
+      {
+       "name": "Every day",
+       "items": [
+        "Chapati / pulka",
+        "Dal / rasam",
+        "White rice"
+       ]
+      }
+     ],
+     "days": {
+      "mon": [
+       "Pulka",
+       "Malai kofta curry",
+       "Dal makhani",
+       "Vegetable raita",
+       "Peas pulao",
+       "Jalebi"
+      ],
+      "tue": [
+       "Tomato rice",
+       "Mixed grain roti",
+       "Rajma curry",
+       "Ridge gourd dry",
+       "Curd",
+       "Pickle",
+       "Watermelon"
+      ],
+      "wed": [
+       "Pulka",
+       "Veg-paneer kolhapuri",
+       "Ivy gourd dry",
+       "Curd",
+       "Pachi-pulusu",
+       "Semiya payasam"
+      ],
+      "thu": [
+       "Chapati",
+       "Bottle gourd curry",
+       "Cluster beans dry",
+       "Buttermilk",
+       "Gongura chutney",
+       "Papaya"
+      ],
+      "fri": [
+       "Pulka",
+       "Veg kurma",
+       "Aloo fry",
+       "Curd",
+       "Dry jamun"
+      ],
+      "sat": [
+       "Chapati",
+       "Aloo mutter dry",
+       "Leafy curry",
+       "Jeera-mutter rice",
+       "Curd",
+       "Fruit custard",
+       "Papad"
+      ],
+      "sun": [
+       "Veg-paneer biryani",
+       "Special curd rice",
+       "Any chutney",
+       "Papad",
+       "Ice cream"
+      ]
+     }
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Fix map data directly
+    url: https://www.openstreetmap.org
+    about: Wrong building names, missing paths and doors are fixed in OpenStreetMap, which this map reads.
+  - name: Report a security problem
+    url: https://github.com/sdc-nitw/nitw.map/security/advisories/new
+    about: Please report privately rather than in a public issue.

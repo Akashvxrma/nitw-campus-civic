@@ -1,0 +1,12 @@
+[project]
+name = "nitw-map-api"
+version = "0.1.0"
+requires-python = ">=3.13"
+dependencies = ["fastapi", "httpx", "pyjwt", "cryptography"]
+
+[dependency-groups]
+dev = ["pytest", "uvicorn", "workers-py", "workers-runtime-sdk"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
