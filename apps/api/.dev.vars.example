@@ -1,0 +1,3 @@
+# Copy to .dev.vars only to override the defaults in wrangler.jsonc.
+ENVIRONMENT=development
+ALLOWED_ORIGINS=http://localhost:5173

@@ -1,0 +1,18 @@
+import { Hono } from 'hono';
+import { requestId } from 'hono/request-id';
+import { secureHeaders } from 'hono/secure-headers';
+import { healthRoutes } from './features/health/routes';
+import { onError, onNotFound } from './shared/errors';
+import { config, corsAllowList, requestLogger } from './shared/middleware';
+import type { AppEnv } from './shared/types';
+
+const base = new Hono<AppEnv>();
+
+// Order matters: request id, logger, (config), CORS, security headers.
+base.use(requestId(), requestLogger, config, corsAllowList, secureHeaders());
+base.onError(onError);
+base.notFound(onNotFound);
+
+export const app = base.route('/', healthRoutes);
+
+export type AppType = typeof app;

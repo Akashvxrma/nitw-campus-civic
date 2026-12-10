@@ -1,0 +1,140 @@
+import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core';
+import { CATEGORIES, ISSUE_STATUSES, SEVERITIES, USER_ROLES } from '@nitw/shared';
+import { bool, createdAt, id, timestamp } from './columns';
+import { issues, users, zones } from './core';
+
+const issueId = () => text('issue_id').notNull().references(() => issues.id);
+
+export const issueReports = sqliteTable(
+  'issue_reports',
+  {
+    id: id(),
+    issueId: issueId(),
+    authorUserId: text('author_user_id').notNull().references(() => users.id),
+    isPseudonymous: bool('is_pseudonymous').notNull().default(false),
+    authorLabel: text('author_label').notNull(),
+    kind: text('kind', { enum: ['initial_report', 'observation', 'resolution_note', 'dispute_note'] }).notNull(),
+    body: text('body'),
+    severityVote: text('severity_vote', { enum: SEVERITIES }),
+    createdAt: createdAt(),
+  },
+  (t) => [index('issue_reports_issue_idx').on(t.issueId, t.createdAt)],
+);
+
+export const evidenceMedia = sqliteTable(
+  'evidence_media',
+  {
+    id: id(),
+    issueId: issueId(),
+    reportId: text('report_id').references(() => issueReports.id),
+    storageKey: text('storage_key').notNull(),
+    publicUrl: text('public_url').notNull(),
+    mediaType: text('media_type', { enum: ['image/webp', 'video/mp4'] }).notNull(),
+    phase: text('phase', { enum: ['BEFORE', 'OBSERVATION', 'AFTER'] }).notNull(),
+    bytes: integer('bytes').notNull(),
+    width: integer('width'),
+    height: integer('height'),
+    redactedClientSide: bool('redacted_client_side').notNull().default(false),
+    lat: real('lat'),
+    lng: real('lng'),
+    accuracyM: real('accuracy_m'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('evidence_media_issue_idx').on(t.issueId, t.phase)],
+);
+
+export const statusHistory = sqliteTable(
+  'status_history',
+  {
+    id: id(),
+    issueId: issueId(),
+    eventType: text('event_type', {
+      enum: ['CREATED', 'STATUS_CHANGE', 'MERGED', 'ESCALATED', 'TICKET_LINKED', 'REOPENED', 'VERIFIED'],
+    }).notNull(),
+    fromStatus: text('from_status', { enum: ISSUE_STATUSES }),
+    toStatus: text('to_status', { enum: ISSUE_STATUSES }),
+    note: text('note'),
+    actorRole: text('actor_role', { enum: USER_ROLES }),
+    actorLabel: text('actor_label').notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('status_history_issue_idx').on(t.issueId, t.createdAt)],
+);
+
+export const verifications = sqliteTable(
+  'verifications',
+  {
+    id: id(),
+    issueId: issueId(),
+    resolutionCycle: integer('resolution_cycle').notNull(),
+    userId: text('user_id').notNull().references(() => users.id),
+    verdict: text('verdict', { enum: ['VERIFIED', 'STILL_BROKEN'] }).notNull(),
+    comment: text('comment'),
+    evidenceMediaId: text('evidence_media_id').references(() => evidenceMedia.id),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex('verifications_issue_cycle_user_uq').on(t.issueId, t.resolutionCycle, t.userId)],
+);
+
+export const aiAnalyses = sqliteTable('ai_analyses', {
+  id: id(),
+  issueId: text('issue_id').references(() => issues.id),
+  evidenceMediaId: text('evidence_media_id').notNull().references(() => evidenceMedia.id),
+  modelName: text('model_name').notNull(),
+  suggestedCategory: text('suggested_category', { enum: CATEGORIES }),
+  suggestedSeverity: text('suggested_severity', { enum: SEVERITIES }),
+  confidence: real('confidence'),
+  bboxesJson: text('bboxes_json', { mode: 'json' }),
+  userAccepted: bool('user_accepted'),
+  createdAt: createdAt(),
+});
+
+export const escalationContacts = sqliteTable(
+  'escalation_contacts',
+  {
+    id: id(),
+    zoneCode: text('zone_code').references(() => zones.zoneCode),
+    category: text('category', { enum: CATEGORIES }),
+    tier: integer('tier').notNull(),
+    roleTitle: text('role_title').notNull(),
+    officeName: text('office_name').notNull(),
+    officerName: text('officer_name'),
+    email: text('email'),
+    phone: text('phone'),
+    whatsappEnabled: bool('whatsapp_enabled').notNull().default(false),
+    slaAckHours: integer('sla_ack_hours').notNull(),
+    slaResolveHours: integer('sla_resolve_hours').notNull(),
+    verifiedAt: timestamp('verified_at'),
+    active: bool('active').notNull().default(true),
+  },
+  (t) => [index('escalation_contacts_route_idx').on(t.zoneCode, t.category, t.tier)],
+);
+
+export const escalationLogs = sqliteTable(
+  'escalation_logs',
+  {
+    id: id(),
+    issueId: issueId(),
+    contactId: text('contact_id').notNull().references(() => escalationContacts.id),
+    tier: integer('tier').notNull(),
+    channel: text('channel').notNull(),
+    triggeredBy: text('triggered_by', { enum: ['AUTO_SLA', 'USER_TAP'] }).notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index('escalation_logs_issue_idx').on(t.issueId)],
+);
+
+export const notifications = sqliteTable(
+  'notifications',
+  {
+    id: id(),
+    userId: text('user_id').notNull().references(() => users.id),
+    issueId: text('issue_id').references(() => issues.id),
+    type: text('type').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    readAt: timestamp('read_at'),
+    createdAt: createdAt(),
+  },
+  (t) => [index('notifications_user_idx').on(t.userId, t.readAt)],
+);

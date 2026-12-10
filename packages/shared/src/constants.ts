@@ -1,0 +1,41 @@
+export const CATEGORIES = [
+  'WATER_SUPPLY',
+  'WASHROOM_SANITATION',
+  'ELECTRICAL_LIGHTING',
+  'WIFI_NETWORK',
+  'HOSTEL_MAINTENANCE',
+  'MESS_HYGIENE',
+  'ROAD_PATHWAY',
+  'DRAINAGE_WATERLOGGING',
+  'GARBAGE_WASTE',
+  'CLASSROOM_LAB_AV',
+  'SAFETY_HAZARD',
+  'TREE_GROUNDS',
+  'OTHER',
+] as const;
+
+export const ISSUE_STATUSES = [
+  'Open',
+  'Acknowledged',
+  'Under review',
+  'In progress',
+  'Resolved',
+  'Reopened',
+  'Archived',
+] as const;
+
+export const ZONE_CODES = ['ACAD', 'CENT', 'MHOST', 'OHOSP', 'LHOST', 'SPRT', 'UTIL'] as const;
+
+/** SRS L253: public IDs may also use CAMP, which is not one of the 7 sector zones. */
+export const PUBLIC_ID_ZONE_CODES = [...ZONE_CODES, 'CAMP'] as const;
+
+export const USER_ROLES = ['STUDENT', 'FACULTY_STAFF', 'RESOLVER', 'MODERATOR_ADMIN'] as const;
+
+export const SEVERITIES = ['low', 'medium', 'high'] as const;
+
+export type Category = (typeof CATEGORIES)[number];
+export type IssueStatus = (typeof ISSUE_STATUSES)[number];
+export type ZoneCode = (typeof ZONE_CODES)[number];
+export type PublicIdZoneCode = (typeof PUBLIC_ID_ZONE_CODES)[number];
+export type UserRole = (typeof USER_ROLES)[number];
+export type Severity = (typeof SEVERITIES)[number];
