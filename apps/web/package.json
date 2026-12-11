@@ -21,7 +21,8 @@
     "qrcode": "^1.5.4",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "recharts": "^3.11.3"
+    "recharts": "^3.11.3",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@nitw/api": "workspace:*",
@@ -29,6 +30,7 @@
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "^6.0.0",
     "fake-indexeddb": "^6.2.9",
     "vite": "^8.0.0",

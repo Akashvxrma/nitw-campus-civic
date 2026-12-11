@@ -37,3 +37,23 @@ export function floorBlocks(issues: Issue[]): { type: 'FeatureCollection'; featu
   });
   return { type: 'FeatureCollection', features };
 }
+
+/** A floor-tagged report in the X-rayed building, drawn as a three.js beacon above its storey. */
+export type FloorBeacon = { publicId: string; position: [number, number]; floor: number; severity: Severity };
+
+/** The X-rayed building's floor-tagged reports, lowest storey first, capped to the floors it has. */
+export function floorBeacons(issues: Issue[], anchor: string, levels: number): FloorBeacon[] {
+  return issues
+    .flatMap(({ geometry, properties: p }) => {
+      const floor = p.floor_level;
+      if (p.osm_anchor !== anchor || floor === null || floor < 0 || floor >= levels) return [];
+      return [{ publicId: p.public_id, position: geometry.coordinates as [number, number], floor, severity: p.severity }];
+    })
+    .sort((a, b) => a.floor - b.floor || a.publicId.localeCompare(b.publicId));
+}
+
+/** MapLibre's 512 px tiles: metres per screen pixel at `zoom` and latitude `lat`. */
+const metresPerPixel = (zoom: number, lat: number) => (40_075_016.686 * Math.cos((lat * Math.PI) / 180)) / (512 * 2 ** zoom);
+
+/** A beacon's half width: never smaller than the click block, and at least `minPx` on screen at any zoom. */
+export const beaconHalfM = (zoom: number, lat: number, minPx = 10) => Math.max(BLOCK.halfM * 1.25, minPx * metresPerPixel(zoom, lat));

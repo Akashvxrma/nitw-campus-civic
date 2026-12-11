@@ -49,6 +49,8 @@ export function paintTheme(map: MapLibreMap, theme: 'dark' | 'light'): void {
   map.setPaintProperty('buildings-fill', 'fill-color', fill);
   map.setPaintProperty('buildings-3d', 'fill-extrusion-color', fill);
   for (const layer of ['route', 'route-walk', 'route-approach']) map.setPaintProperty(layer, 'line-color', ROUTE_COLOUR);
+  // Matches the three.js sun in threeDLayer (low, from the south-west) so extrusions and landmarks shade alike.
+  map.setLight({ anchor: 'map', position: [1.3, 215, 40], color: theme === 'dark' ? '#DCE6EE' : '#FFF3DE', intensity: theme === 'dark' ? 0.32 : 0.45 });
 }
 
 export function setThreeD(map: MapLibreMap, threeD: boolean): void {

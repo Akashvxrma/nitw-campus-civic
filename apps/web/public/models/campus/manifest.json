@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "landmarks": [
+    {
+      "osmId": "way/360995818",
+      "name": "New Academic Building (NAB)",
+      "modelUrl": "/models/campus/new-academic-building.glb",
+      "bearingDeg": 0,
+      "scale": 1,
+      "groundOffsetM": 0,
+      "levels": 3
+    },
+    {
+      "osmId": "way/1454581920",
+      "name": "Dr. B.R. Ambedkar Learning Center",
+      "modelUrl": "/models/campus/ambedkar-learning-center.glb",
+      "bearingDeg": 0,
+      "scale": 1,
+      "groundOffsetM": 0,
+      "levels": 1
+    },
+    {
+      "osmId": "relation/3169451",
+      "name": "Ramappa Hostel",
+      "modelUrl": "/models/campus/ramappa-hostel.glb",
+      "bearingDeg": 0,
+      "scale": 1,
+      "groundOffsetM": 0,
+      "levels": 10
+    },
+    {
+      "osmId": "way/297170785",
+      "name": "Administrative Building",
+      "modelUrl": "/models/campus/administrative-building.glb",
+      "bearingDeg": 0,
+      "scale": 1,
+      "groundOffsetM": 0,
+      "levels": 3
+    }
+  ]
+}

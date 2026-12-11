@@ -1,6 +1,7 @@
 import type { PublicIdZoneCode } from '@nitw/shared';
 import { getRouteApi } from '@tanstack/react-router';
 import { X } from 'lucide-react';
+import { useState } from 'react';
 import { useTheme } from '../../lib/theme';
 import { useMediaQuery } from '../../lib/useMediaQuery';
 import { MapCanvas } from './canvas/MapCanvas';
@@ -26,6 +27,8 @@ export function MapPage() {
   const { theme } = useTheme();
   const wide = useMediaQuery('(min-width: 1024px)');
   const { filters, selection, issues, route } = page;
+  // The drawer's picked or hovered storey, lit gold in the 3D floor X-ray.
+  const [storey, setStorey] = useState<number | null>(null);
 
   if (campus.error) {
     return (
@@ -52,7 +55,8 @@ export function MapPage() {
       onRetry={() => void issues.refetch()} onReset={() => page.setFilters({})} onOpen={page.open} onNavigate={page.navigate} />
   );
   const detail = selection && (
-    <DetailPanel campus={campus.data} selection={selection} issues={features} onClose={() => page.open(null)} onOpen={page.open} onNavigate={page.navigate} />
+    <DetailPanel campus={campus.data} selection={selection} issues={features} onClose={() => page.open(null)} onOpen={page.open} onNavigate={page.navigate}
+      onStorey={setStorey} />
   );
 
   return (
@@ -61,7 +65,7 @@ export function MapPage() {
       <div className="stage">
         {supportsWebGl() ? (
           <MapCanvas campus={campus.data} issues={features} theme={theme} mode={page.mode} zone={filters.zone}
-            selectedAnchor={selection?.kind === 'building' ? selection.anchor : null} focus={page.focus} route={route}
+            selectedAnchor={selection?.kind === 'building' ? selection.anchor : null} focus={page.focus} route={route} storey={storey}
             handlers={{ select: page.open, zone: (code) => selectZone(code as PublicIdZoneCode) }} />
         ) : (
           <FallbackList campus={campus.data} onSelect={(anchor) => page.open({ kind: 'building', anchor })} />

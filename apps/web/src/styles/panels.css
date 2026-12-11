@@ -54,3 +54,8 @@
 .storey h3 { color: var(--dim); }
 .storey-busy { background: var(--accent-soft); }
 .storey-busy h3 { color: var(--ink); }
+
+/* The storey lit gold here is the slab lit gold in the 3D X-ray (xray.ts STOREY_COLOUR). */
+.storey[data-lit='true'] { box-shadow: inset 5px 0 0 #F3C44E; }
+.storey-pick { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: start; cursor: pointer; text-decoration: underline dotted 1px; text-underline-offset: 4px; }
+.storey .storey-pick[aria-pressed='true'] { border: 0; background: none; color: var(--ink); text-decoration-style: solid; text-decoration-color: #F3C44E; text-decoration-thickness: 3px; }

@@ -1,7 +1,7 @@
 import type { MapIssues } from '@nitw/shared';
 import type { Position } from '@nitw/shared/spatial';
 import type { GeoJSONSource } from 'maplibre-gl';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Palette } from '../../../vendor/theme.js';
 import { describeBuilding, type Campus } from '../campus';
 import type { ViewMode } from '../state';
@@ -12,6 +12,7 @@ import { groupIssues } from './groupIssues';
 import { setIssueData, setIssueMode } from './issueLayers';
 import { MapButtons } from './MapButtons';
 import { useCampusMap } from './useCampusMap';
+import { useThreeD } from './useThreeD';
 
 type Props = {
   campus: Campus;
@@ -22,12 +23,16 @@ type Props = {
   selectedAnchor: string | null;
   focus: Position | null;
   route: RouteState;
+  /** The storey picked or hovered in the building drawer, highlighted in the 3D X-ray. */
+  storey: number | null;
   handlers: Omit<ClickHandlers, 'zonesMode'>;
 };
 
-export function MapCanvas({ campus, issues, theme, mode, zone, selectedAnchor, focus, route, handlers }: Props) {
+export function MapCanvas({ campus, issues, theme, mode, zone, selectedAnchor, focus, route, storey, handlers }: Props) {
   const container = useRef<HTMLDivElement>(null);
   const { map, failure } = useCampusMap(container, campus, { ...handlers, zonesMode: () => mode === 'zones' });
+  const [threeD, setThreeDOn] = useState(false);
+  const { notice } = useThreeD(map, campus, { enabled: threeD, theme, anchor: selectedAnchor, storey, issues });
 
   useEffect(() => {
     if (map) paintTheme(map, theme);
@@ -95,7 +100,16 @@ export function MapCanvas({ campus, issues, theme, mode, zone, selectedAnchor, f
           Loading campus map…
         </p>
       )}
-      {map && <MapButtons map={map} onThreeD={(value) => setThreeD(map, value)} />}
+      {map && (
+        <MapButtons
+          map={map}
+          onThreeD={(value) => {
+            setThreeD(map, value);
+            setThreeDOn(value);
+          }}
+        />
+      )}
+      {threeD && notice && <p className="map-notice map-notice-3d" role="status">{notice}</p>}
     </div>
   );
 }

@@ -12,12 +12,13 @@ type Props = {
   onClose: () => void;
   onOpen: (selection: Selection) => void;
   onNavigate: (destination: Destination) => void;
+  onStorey: (storey: number | null) => void;
 };
 
 /** Whatever was tapped: a building (as a floor section), one outdoor report, or a named spot. */
-export function DetailPanel({ campus, selection, issues, onClose, onOpen, onNavigate }: Props) {
+export function DetailPanel({ campus, selection, issues, onClose, onOpen, onNavigate, onStorey }: Props) {
   const building = selection.kind === 'building' ? describeBuilding(campus, selection.anchor) : null;
-  if (building) return <BuildingDrawer building={building} issues={issues} onClose={onClose} onOpen={onOpen} onNavigate={onNavigate} />;
+  if (building) return <BuildingDrawer key={building.anchor} building={building} issues={issues} onClose={onClose} onOpen={onOpen} onNavigate={onNavigate} onStorey={onStorey} />;
 
   const shown = issues.filter((i) =>
     selection.kind === 'issue'

@@ -108,7 +108,12 @@ apps/api/
 apps/web/
   build/nitw-assets.ts serves/emits vendor data, font, style.json at /nitw/ and builds sw.js
   build/mediapipe-assets.ts self-hosts the face-detector WASM at /mediapipe/ (outside the bundle)
+  build/draco-assets.ts self-hosts three's Draco decoder at /draco/ (outside the bundle, not precached) and
+                       points DRACOLoader's import.meta.url defaults there
   public/models/       blaze_face_short_range.tflite (fetched only on the /report media step)
+  public/models/campus/ landmark .glb files + manifest.json (landmarkManifestSchema in @nitw/shared); written by
+                       scripts/generate-landmark-glbs.mjs (+ glb-writer.mjs) from nitw.map footprints; a Blender
+                       export replaces one by overwriting its .glb (origin = footprint centroid, +Y up, -Z north)
   src/pwa/sw.js        network-first with 4 s fallback (production builds only)
   src/vendor/          typed shims: data, graph, route, search, theme, construction
   src/features/home/   "/": HomePage (hero, scorecard, open tickets, health pill), queries (signed out uses a plain
@@ -122,7 +127,13 @@ apps/web/
     search.ts          /map?to=&lng=&lat=&label= deep link (Navigate from an issue); no spatial imports (eager)
     canvas/            MapCanvas, useCampusMap (lifetime, context loss), createMap,
                        civicLayers (zones, 3D, route, theme), issueLayers (+ issue-floors-3d, drawn before
-                       buildings-3d), floorBlocks (floor x LEVEL_M blocks), groupIssues, bindClicks, MapButtons
+                       buildings-3d), floorBlocks (floor x LEVEL_M click blocks; floorBeacons + beaconHalfM for the X-ray),
+                       groupIssues, bindClicks, MapButtons
+                       3D twin: useThreeD (dynamic import on 3D toggle) -> threeDLayer (three.js custom layer
+                       'buildings-3d-meshes', lazy chunk) + xray (shell, storey plates, #F3C44E slab, lights)
+                       + beacons (floor-report puck/column/cap, drawn over the slab, visual only) + landmarkModels
+                       (GLTF/Draco load and placement);
+                       landmarks.ts (no three: manifest load, Mercator scene maths, buildings-3d exclusion filter)
     panels/            SearchBox, FilterPanel, ZoneList, QuickChips, ActivityFeed,
                        BuildingDrawer (floors.ts), DetailPanel, RouteCard, BottomSheet,
                        FallbackList (no WebGL), IssueRow

@@ -60,3 +60,6 @@ button.pill[aria-pressed='true'] { background: var(--accent); }
   .sheet-body:first-child { padding-top: var(--space-3); }
   .sheet-body > * { flex: none; }
 }
+/* Sits above the location notice so both can show at once. */
+.map-notice-3d { bottom: 104px; }
+@media (max-width: 1023px) { .map-notice-3d { bottom: 176px; } }
