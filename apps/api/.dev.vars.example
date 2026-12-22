@@ -19,8 +19,8 @@ TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 AI_PROVIDER=stub
 # For real analysis: AI_PROVIDER=gemini plus a key. Selected without a key in staging/production => 503.
 GEMINI_API_KEY=
-# Optional model override (default gemini-3.8-flash, which answered 503/429 in the Part 8 check: set a model
-# your key has quota for. gemini-3.6-flash worked then, but has also answered 503 since).
+# Optional model override (default gemini-3.8-flash). On 2026-12-22 the default and gemini-3.6-flash never answered
+# within the 6 s limit; gemini-3.5-flash-lite did best (4 of 6 calls). Check with your own key: see audit.md.
 GEMINI_MODEL=
 # Optional endpoint override ending in /models (https). Unset: AI Studio (generativelanguage.googleapis.com) for any key,
 # AIza... or AQ.... For Vertex AI express mode set https://aiplatform.googleapis.com/v1/publishers/google/models

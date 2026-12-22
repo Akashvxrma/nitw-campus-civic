@@ -158,7 +158,10 @@ retry`) for verified offices, D1 query counts per sweep within limits (R15). Set
 
 - Staging smoke on real phones (Android Chrome, iOS Safari): camera, GPS fence, video range playback.
 - No load test, metrics dashboard or alerting beyond Cloudflare's built-ins (Gate 2). An independent security review.
-- `gemini-3.8-flash` (the code default) answered 503/429 during the check; set `GEMINI_MODEL` to a model with quota.
+- No tested Gemini model is reliable with the local key. Usable answers within the 6 s limit on 2026-12-22 (small sample, calls
+  made in parallel): real prompts through the adapter, `gemini-3.5-flash-lite` 4 of 6, `gemini-3.1-flash-lite` 4 of 6 (one more
+  failed the schema), `gemini-3.5-flash` and `gemini-3.7-flash` 0 of 6; a one-line prompt, `gemini-3.8-flash` (the code default)
+  and `gemini-3.6-flash` 0 of 3. Failures fall back to manual entry. Choose `GEMINI_MODEL` and quota on staging.
 
 Release readiness against the six gates of `release-checklist.md` (0 to 2 each): functional 2 (unit and integration suites plus
 the live Gemini and browser smoke at both viewports; real-device runs are a listed exception), non-functional 1 (timeouts,
