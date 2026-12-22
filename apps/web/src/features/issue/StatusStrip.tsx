@@ -1,14 +1,8 @@
-import { progressStage, type IssueDetail, type IssueStatus, type Severity } from '@nitw/shared';
-import { Archive, BadgeCheck, ChevronDown, CircleCheck, CircleDot, Diamond, Eye, RotateCcw, Search, TriangleAlert, Wrench, type LucideIcon } from 'lucide-react';
-import { SlaBadge } from '../../components/SlaBadge';
+import { progressStage, type IssueDetail } from '@nitw/shared';
+import { BadgeCheck, RotateCcw, TriangleAlert } from 'lucide-react';
+import { deadlineFigure, SlaBadge } from '../../components/SlaBadge';
+import { SeverityBadge, StatusIcon, statusClass } from '../../components/StatusBadge';
 import { CATEGORY_LABELS } from '../map/labels';
-
-// NFR-05: state is never colour alone; every badge pairs an icon with uppercase text.
-const STATUS_ICON: Record<IssueStatus, LucideIcon> = {
-  Open: CircleDot, Acknowledged: Eye, 'Under review': Search, 'In progress': Wrench, Resolved: CircleCheck, Reopened: RotateCcw, Archived: Archive,
-};
-const SEVERITY_ICON: Record<Severity, LucideIcon> = { high: TriangleAlert, medium: Diamond, low: ChevronDown };
-export const statusSlug = (status: IssueStatus) => status.toLowerCase().replace(/\s+/g, '-');
 
 const relative = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
 export function fromNow(time: number): string {
@@ -18,22 +12,26 @@ export function fromNow(time: number): string {
   return relative.format(Math.round(minutes / 1440), 'day');
 }
 
-export function StatusStrip({ issue }: { issue: IssueDetail }) {
-  const StatusIcon = STATUS_ICON[issue.status];
-  const SeverityIcon = SEVERITY_ICON[issue.severity];
+/** The issue's own milestone: status on the cap, the distance to its deadline on the face. */
+export function IssueStone({ issue }: { issue: IssueDetail }) {
+  const { figure, unit } = issue.sla ? deadlineFigure(issue.sla) : { figure: String(issue.observationCount), unit: 'saw it' };
   return (
-    <ul className="strip" aria-label="Status">
-      <li className={`badge status-${statusSlug(issue.status)}`}>
-        <StatusIcon size={14} /> {issue.status.toUpperCase()}
-      </li>
-      <li className={`badge sev-${issue.severity}`}>
-        <SeverityIcon size={14} /> {issue.severity.toUpperCase()} SEVERITY
-      </li>
+    <div className={`stone issue-stone ${statusClass(issue.status)}`}>
+      <p className="stone-cap"><StatusIcon status={issue.status} size={18} />{issue.status.toUpperCase()}</p>
+      <p className="stone-face"><b>{figure}</b>{unit}</p>
+    </div>
+  );
+}
+
+export function StatusStrip({ issue }: { issue: IssueDetail }) {
+  return (
+    <ul className="strip" aria-label="Classification">
+      <li><SeverityBadge severity={issue.severity} /></li>
       <li className="badge">{CATEGORY_LABELS[issue.category].toUpperCase()}</li>
       {issue.verifiedResolved && <li className="badge flag-ok"><BadgeCheck size={14} /> VERIFIED RESOLVED</li>}
       {issue.pendingPhotoProof && <li className="badge flag-warn"><TriangleAlert size={14} /> PENDING PHOTO PROOF</li>}
       {issue.chronicReopen && <li className="badge flag-bad"><RotateCcw size={14} /> CHRONIC REOPEN · TIER {issue.escalationTier}</li>}
-      {issue.sla && !issue.sla.closed && <li><SlaBadge sla={issue.sla} /></li>}
+      {issue.sla?.pausedUntil && <li><SlaBadge sla={issue.sla} /></li>}
     </ul>
   );
 }

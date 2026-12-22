@@ -41,7 +41,7 @@ export function PulsePage() {
         <Link className="button soft" to="/map" search={filter}><MapIcon size={18} />See these on the map<ArrowRight size={16} /></Link>
       </div>
       <Scorecard score={kpis} />
-      <div className="two-up stack">
+      <div className="stack two-up">
         <div className="panel">
           <h2>Opened vs resolved, weekly</h2>
           <WeeklyChart weekly={weekly} onSelect={() => void navigate({ to: '/map', search: filter })} />

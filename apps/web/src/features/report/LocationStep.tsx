@@ -27,7 +27,7 @@ export function LocationStep({ form, spot, campus, set, onNext }: Props) {
 
   return (
     <>
-      <h2>Confirm the location</h2>
+      <h1>Confirm the location</h1>
       <div className="row">
         <button type="button" onClick={locate}>
           <LocateFixed size={18} />Use my location

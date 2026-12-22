@@ -1,6 +1,7 @@
 import type { MapIssues } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, Navigation } from 'lucide-react';
+import { StatusBadge } from '../../../components/StatusBadge';
 import { ago } from '../../../lib/time';
 import { CATEGORY_LABELS, SEVERITY_COLOURS } from '../labels';
 import type { Destination, Selection } from '../state';
@@ -26,19 +27,19 @@ export function IssueRow({ issue, showPlace, onOpen, onNavigate }: Props) {
   const p = issue.properties;
   const place = [showPlace ? p.location_name : null, p.room_label].filter(Boolean).join(', ');
   return (
-    <li className="issue" style={{ borderInlineStartColor: SEVERITY_COLOURS[p.severity] }}>
+    <li className="issue">
       <button
         type="button"
         className="issue-main"
         onClick={() => onOpen(p.osm_anchor ? { kind: 'building', anchor: p.osm_anchor } : { kind: 'issue', publicId: p.public_id })}
       >
         <span className="issue-top">
-          <span className={`badge status-${p.status.toLowerCase().replaceAll(' ', '-')}`}>{p.status.toUpperCase()}</span>
+          <StatusBadge status={p.status} />
           <time dateTime={new Date(p.updated_at).toISOString()}>{ago(p.updated_at)}</time>
         </span>
         <strong>{p.title}</strong>
         <span className="issue-meta">
-          {CATEGORY_LABELS[p.category]} · {p.severity} severity{place && ` · ${place}`}
+          <i style={{ background: SEVERITY_COLOURS[p.severity] }} aria-hidden="true" />{p.severity[0]!.toUpperCase() + p.severity.slice(1)} severity · {CATEGORY_LABELS[p.category]}{place && ` · ${place}`}
         </span>
         <span className="issue-id mono">{p.public_id}</span>
       </button>

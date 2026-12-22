@@ -2,12 +2,14 @@ import { CAMPUS_BOUNDS, type Position } from '@nitw/shared/spatial';
 import * as maplibregl from 'maplibre-gl';
 import { useEffect, useRef, useState } from 'react';
 import { createMap } from '../map/canvas/createMap';
+import { useMapTheme } from '../map/canvas/useMapTheme';
 
 export function PinMap({ point, onPick }: { point: Position | null; onPick: (p: Position) => void }) {
   const container = useRef<HTMLDivElement>(null);
   const pick = useRef(onPick);
   const [map, setMap] = useState<maplibregl.Map | null>(null);
   const [failed, setFailed] = useState(false);
+  useMapTheme(map);
   useEffect(() => {
     pick.current = onPick;
   });

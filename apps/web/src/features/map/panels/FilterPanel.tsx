@@ -21,14 +21,14 @@ export function FilterPanel({ filters, onChange, mode, onMode }: Props) {
         ))}
       </div>
       <label className="field">
-        <span className="eyebrow">Status</span>
+        <span className="label">Status</span>
         <select value={filters.status ?? ''} onChange={(e) => onChange({ ...filters, status: (e.target.value || undefined) as IssueStatus | undefined })}>
           <option value="">Any status</option>
           {ISSUE_STATUSES.filter((s) => s !== 'Archived').map((status) => <option key={status}>{status}</option>)}
         </select>
       </label>
       <fieldset className="severity">
-        <legend className="eyebrow">Severity</legend>
+        <legend className="label">Severity</legend>
         {SEVERITIES.map((severity) => (
           <button key={severity} type="button" className="chip" aria-pressed={filters.severity === severity} onClick={() => toggle('severity', severity)}>
             <i style={{ background: SEVERITY_COLOURS[severity] }} />
@@ -38,7 +38,7 @@ export function FilterPanel({ filters, onChange, mode, onMode }: Props) {
       </fieldset>
       <details className="fold" open={startOpen}>
         <summary>
-          <span className="eyebrow">Category</span>
+          <span className="label">Category</span>
           <span className="fold-value">{filters.category ? CATEGORY_LABELS[filters.category] : 'Any'}</span>
           <ChevronDown size={16} />
         </summary>

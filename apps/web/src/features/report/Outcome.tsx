@@ -8,8 +8,8 @@ export function Outcome({ result, onAnother }: { result: Submitted; onAnother: (
     <div className="report-card" role="status">
       {result.status === 'sent' ? (
         <>
-          <h2 className="outcome-title"><CircleCheck size={26} />Report filed</h2>
-          <p className="public-id mono">{result.issue.publicId}</p>
+          <h1 className="outcome-title"><CircleCheck size={26} />Report filed</h1>
+          <p className="board public-id mono">{result.issue.publicId}</p>
           <Link to="/i/$issueId" params={{ issueId: result.issue.publicId }} className="button primary">
             View issue
           </Link>
@@ -25,7 +25,7 @@ export function Outcome({ result, onAnother }: { result: Submitted; onAnother: (
         </>
       ) : (
         <>
-          <h2 className="outcome-title"><CloudOff size={26} />Saved on this device</h2>
+          <h1 className="outcome-title"><CloudOff size={26} />Saved on this device</h1>
           <p>There is no connection. Your report will be sent automatically when you are back online.</p>
         </>
       )}

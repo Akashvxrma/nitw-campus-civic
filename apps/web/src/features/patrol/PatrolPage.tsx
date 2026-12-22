@@ -19,7 +19,7 @@ function Patrol({ userId }: { userId: string }) {
   return (
     <div className="report patrol">
       <header>
-        <h2 className="patrol-title"><Footprints size={26} />Walk or cycle patrol</h2>
+        <h1>Walk or cycle patrol</h1>
         <p className="hint">Outdoor roads and grounds only. Nothing uploads until you approve it afterwards.</p>
       </header>
       {campus.isError && <p className="problem" role="alert">The campus map data could not load. Reload the page.</p>}
@@ -47,7 +47,7 @@ function Patrol({ userId }: { userId: string }) {
       <section aria-labelledby="queue-heading" className="patrol-queue">
         <h2 id="queue-heading">Draft review queue ({p.candidates.length})</h2>
         {done && <p role="status">{done}</p>}
-        {!p.candidates.length && <p className="patrol-empty">Nothing to review. Drafts stay on this device for up to two days and are erased on sign-out.</p>}
+        {!p.candidates.length && <p className="empty">Nothing to review. Drafts stay on this device for up to two days and are erased on sign-out.</p>}
         {p.walking && p.candidates.length > 0 && <p className="hint">Finish the patrol to review them.</p>}
         <ul>
           {!p.walking && p.candidates.map((c, i) => (

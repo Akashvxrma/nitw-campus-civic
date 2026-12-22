@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, Outlet, useLocation, useNavigate } from '@tanstack/react-router';
-import { Activity, BookUser, Camera, Footprints, Inbox, LayoutGrid, ListChecks, LogIn, LogOut, Map as MapIcon, Menu, Moon, ScanLine, ShieldCheck, Sparkles, Sun, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { Activity, BookUser, Camera, FileChartColumn, Footprints, Inbox, LayoutGrid, ListChecks, LogIn, LogOut, Map as MapIcon, Menu, Moon, ScanLine, ShieldCheck, Sparkles, Sun, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { invalidateUserData, signOut } from '../features/auth/api';
 import { roleLabel } from '../features/auth/roles';
 import { useInbox } from '../features/my-reports/queries';
@@ -18,9 +18,11 @@ export function AppShell() {
   const queued = useDrafts().length;
   const unread = useInbox().data?.unread ?? 0;
   const staff = user?.role === 'RESOLVER' || user?.role === 'MODERATOR_ADMIN';
-  // The "More" menu belongs to the page it was opened on, so any navigation closes it.
+  // The menu belongs to the page it was opened on, so any navigation closes it.
   const [menuAt, setMenuAt] = useState<string | null>(null);
   const menuOpen = menuAt === pathname;
+  const header = useRef<HTMLElement>(null);
+  const menuButton = useRef<HTMLButtonElement>(null);
 
   // A 401 that survived one refresh (e.g. PUBLIC_READ_ENABLED=false while signed out) lands on /auth.
   useEffect(() => {
@@ -29,68 +31,91 @@ export function AppShell() {
     if (pathname !== '/auth') void navigate({ to: '/auth', search: { redirect: href } });
   }, [authRequired, pathname, href, navigate]);
 
-  const queuedBadge = queued > 0 && <span className="queue-badge" aria-label={`${queued} queued offline`}>{queued}</span>;
-  const unreadBadge = unread > 0 && <span className="queue-badge" aria-label={`${unread} unread notifications`}>{unread > 99 ? '99+' : unread}</span>;
+  useEffect(() => {
+    if (!menuOpen) return;
+    const outside = (e: PointerEvent) => !header.current?.contains(e.target as Node) && setMenuAt(null);
+    const escape = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setMenuAt(null);
+      menuButton.current?.focus();
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [menuOpen]);
+
+  const queuedBadge = queued > 0 && <span className="count-badge" aria-label={`${queued} queued offline`}>{queued}</span>;
+  const unreadBadge = unread > 0 && <span className="count-badge" aria-label={`${unread} unread notifications`}>{unread > 99 ? '99+' : unread}</span>;
 
   const onSignOut = () => {
+    setMenuAt(null);
     void signOut().finally(() => void invalidateUserData(queryClient));
   };
 
   return (
     <div className="app">
-      <header className="top" onKeyDown={(e) => e.key === 'Escape' && setMenuAt(null)}>
-        <h1>
-          <Link to="/" className="brand">
-            <span className="brand-mark" aria-hidden="true" />
-            <span className="brand-name">NITW Civic Grid</span>
-          </Link>
-        </h1>
-        {/* Desktop shows every link; on phones "wide" ones live in the tab bar and the rest under More. */}
-        <nav id="primary-nav" aria-label="Primary" data-open={menuOpen} onClick={() => setMenuAt(null)}>
-          <Link to="/map" className="wide"><MapIcon />Map</Link>
-          <Link to="/pulse" className="wide"><Activity />Pulse</Link>
-          <Link to="/report" className="wide"><Camera />Report{queuedBadge}</Link>
-          <Link to="/my-reports" className="wide"><Inbox />My reports{unreadBadge}</Link>
-          <Link to="/zones" className="group"><LayoutGrid />Zones</Link>
-          <Link to="/directory" className="wide"><BookUser />Directory</Link>
-          <Link to="/explore"><Sparkles />Ask AI</Link>
-          <Link to="/scan"><ScanLine />Scan</Link>
-          {staff && <Link to="/triage" className="group"><ListChecks />Triage</Link>}
-          {staff && <Link to="/patrol"><Footprints />Patrol</Link>}
-          {user?.role === 'MODERATOR_ADMIN' && <Link to="/admin"><ShieldCheck />Admin</Link>}
+      <a href="#content" className="button primary skip">Skip to content</a>
+      <header className="top" ref={header}>
+        <Link to="/" className="brand"><i aria-hidden="true" />NITW Civic Grid</Link>
+        <nav className="top-links" aria-label="Primary">
+          <Link to="/map">Map</Link>
+          <Link to="/pulse">Pulse</Link>
+          <Link to="/zones">Zones</Link>
+          <Link to="/directory">Directory</Link>
+          <Link to="/explore">Ask AI</Link>
+          {staff && <Link to="/triage">Triage</Link>}
         </nav>
-        <div className="session">
-          {user ? (
-            <>
-              <span className="role-badge" title={user.displayName}>{roleLabel(user.role)}</span>
-              <button type="button" className="ghost" onClick={onSignOut} aria-label="Sign out" title="Sign out">
-                <LogOut size={18} />
-              </button>
-            </>
-          ) : (
-            ready && pathname !== '/auth' && (
-              <Link to="/auth" search={{ redirect: href }} className="button primary sign-in">
-                <LogIn size={18} />Sign in
-              </Link>
-            )
+        <div className="top-tools">
+          <Link to="/report" className="button paint wide"><Camera size={18} />Report{queuedBadge}</Link>
+          {ready && !user && pathname !== '/auth' && (
+            <Link to="/auth" search={{ redirect: href }} className="button sign-in"><LogIn size={18} />Sign in</Link>
           )}
-          <button type="button" className="ghost" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
-            {theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
+          <Link to="/my-reports" className="tool wide" aria-label="My reports" title="My reports"><Inbox size={21} />{unreadBadge}</Link>
+          <button type="button" className="tool" onClick={toggle} aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}>
+            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
           </button>
-          <button type="button" className="ghost menu-toggle" aria-label="More pages" aria-expanded={menuOpen} aria-controls="primary-nav" onClick={() => setMenuAt(menuOpen ? null : pathname)}>
-            {menuOpen ? <X size={20} /> : <Menu size={20} />}
+          <button ref={menuButton} type="button" className="tool" aria-label="More pages" aria-expanded={menuOpen} aria-controls="more-menu" onClick={() => setMenuAt(menuOpen ? null : pathname)}>
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
         </div>
+        {/* "narrow" items are already in the bar on wide screens. */}
+        <nav id="more-menu" className="menu" aria-label="More" hidden={!menuOpen} onClick={(e) => (e.target as Element).closest('a') && setMenuAt(null)}>
+          <ul>
+            <li className="narrow"><Link to="/zones"><LayoutGrid size={20} />Zones</Link></li>
+            <li className="narrow"><Link to="/explore"><Sparkles size={20} />Ask Campus AI</Link></li>
+            <li><Link to="/scan"><ScanLine size={20} />Scan a tag</Link></li>
+            <li><Link to="/reports"><FileChartColumn size={20} />Thematic reports</Link></li>
+          </ul>
+          {staff && (
+            <div>
+              <h2>Staff</h2>
+              <ul>
+                <li className="narrow"><Link to="/triage"><ListChecks size={20} />Triage</Link></li>
+                <li><Link to="/patrol"><Footprints size={20} />Patrol</Link></li>
+                {user?.role === 'MODERATOR_ADMIN' && <li><Link to="/admin"><ShieldCheck size={20} />Admin</Link></li>}
+              </ul>
+            </div>
+          )}
+          {user && (
+            <div className="menu-account">
+              <p><strong>{user.displayName}</strong><br /><span className="hint">{roleLabel(user.role)}</span></p>
+              <button type="button" onClick={onSignOut}><LogOut size={18} />Sign out</button>
+            </div>
+          )}
+        </nav>
       </header>
-      <main>
+      <main id="content" tabIndex={-1}>
         <Outlet />
       </main>
       <nav className="tabbar" aria-label="Tabs">
-        <Link to="/map"><MapIcon />Map</Link>
-        <Link to="/pulse"><Activity />Pulse</Link>
-        <Link to="/report" className="tab-report"><span className="tab-fab"><Camera /></span>Report{queuedBadge}</Link>
-        <Link to="/directory"><BookUser />Directory</Link>
-        <Link to="/my-reports"><Inbox />Mine{unreadBadge}</Link>
+        <Link to="/map"><MapIcon size={21} />Map</Link>
+        <Link to="/pulse"><Activity size={21} />Pulse</Link>
+        <Link to="/report" className="tab-report"><span className="tab-stone"><Camera size={24} /></span>Report{queuedBadge}</Link>
+        <Link to="/directory"><BookUser size={21} />Directory</Link>
+        <Link to="/my-reports"><Inbox size={21} />Mine{unreadBadge}</Link>
       </nav>
     </div>
   );

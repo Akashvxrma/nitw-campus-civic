@@ -20,7 +20,7 @@ export function MyReportsPage() {
   const content = () => {
     if (tab === 'device') return <DeviceTab />;
     if (!ready) return <p role="status">Loading…</p>;
-    if (!user) return <p className="queue-empty"><Link to="/auth" search={{ redirect: '/my-reports' }}>Sign in</Link> to see your reports and notifications.</p>;
+    if (!user) return <p className="empty"><Link to="/auth" search={{ redirect: '/my-reports' }}>Sign in</Link> to see your reports and notifications.</p>;
     if (tab === 'notifications') return <Inbox />;
     if (reports.error) return <p className="problem" role="alert">{userMessage(reports.error)}</p>;
     if (!reports.data) return <p role="status">Loading…</p>;

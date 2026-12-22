@@ -27,8 +27,10 @@ export function AuthPage() {
   return (
     <div className="auth-page">
       <div className="auth-card">
-        <p className="eyebrow">NIT Warangal · members only</p>
-        <h2>Sign in</h2>
+        <header className="board">
+          <h1>Sign in</h1>
+          <p className="hint">For members of NIT Warangal</p>
+        </header>
         {redirect && !user && <p role="status">Sign in with your NITW account to view campus data.</p>}
         {user && (
           <p role="status">

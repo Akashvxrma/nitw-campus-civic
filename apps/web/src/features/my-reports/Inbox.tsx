@@ -26,7 +26,7 @@ export function Inbox() {
         <p className="hint">Email and push are not switched on yet. Every update appears here whichever you choose.</p>
       </fieldset>
       {error && <p className="problem" role="alert">{userMessage(error)}</p>}
-      {inbox.data && !inbox.data.items.length && <p className="queue-empty">No notifications yet.</p>}
+      {inbox.data && !inbox.data.items.length && <p className="empty">No notifications yet.</p>}
       <ul className="queue-list">
         {inbox.data?.items.map((n) => (
           <li key={n.id} className="notice" data-unread={n.readAt === null}>

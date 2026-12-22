@@ -21,7 +21,7 @@ function Console() {
       </header>
       <section className="stack" aria-label="Flagged reports">
         <h2 className="section-title"><Flag size={18} />Flagged reports ({items.length})</h2>
-        {!items.length && <p className="queue-empty">No flags are waiting for review.</p>}
+        {!items.length && <p className="empty">No flags are waiting for review.</p>}
         <ul className="queue-list">{items.map((item) => <ModerationCard key={item.publicId} item={item} />)}</ul>
       </section>
       {overrides.length > 0 && (

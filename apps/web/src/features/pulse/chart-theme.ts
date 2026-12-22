@@ -1,6 +1,6 @@
 // One look for every Recharts surface: all colours are CSS variables, so both themes follow for free.
 // Recharts paints tick text with the axis `stroke`, so line and label colours are set separately.
-export const tick = { fill: 'var(--dim)', fontSize: 11, fontFamily: 'var(--font-mono)' };
+export const tick = { fill: 'var(--dim)', fontSize: 13, fontFamily: 'var(--font-display)' };
 export const axisLine = { stroke: 'var(--border-strong)' };
 export const grid = 'var(--border-subtle)';
 export const tooltip = {

@@ -17,6 +17,7 @@ describe('API error mapping', () => {
   it('keeps the API wording for refusals, never for server faults', async () => {
     const body = (message: string) => ({ error: { code: 'X', message, request_id: 'r' } });
     expect(userMessage(await toApiError({ status: 409, json: async () => body('You have already confirmed this issue') }))).toBe('You have already confirmed this issue');
+    expect(userMessage(new TypeError('Failed to fetch'))).toMatch(/^Could not reach the server/);
     expect(userMessage(await toApiError({ status: 500, json: async () => body('SQLITE_BUSY at line 3') }))).toBe(messageForStatus(500));
   });
 

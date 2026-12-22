@@ -11,10 +11,10 @@ export function DeviceTab() {
   return (
     <div className="device-tab">
       <h2>Offline drafts</h2>
-      {drafts.length ? <QueuedDrafts /> : <p className="queue-empty">Nothing is waiting to be sent.</p>}
+      {drafts.length ? <QueuedDrafts /> : <p className="empty">Nothing is waiting to be sent.</p>}
       <h2>Anonymous watchlist</h2>
       <p className="hint">Anonymous reports are not linked to your account, so this list exists only in this browser and is cleared when you sign out.</p>
-      {!watched.length && <p className="queue-empty">No anonymous reports from this browser.</p>}
+      {!watched.length && <p className="empty">No anonymous reports from this browser.</p>}
       <ul className="queue-list">
         {watched.map((w) => (
           <li key={w.publicId} className="notice">

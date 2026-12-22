@@ -58,7 +58,7 @@ function Topic({ topic }: { topic: ReportTopic }) {
         </button>
         {download.error && <p className="problem" role="alert">{userMessage(download.error)}</p>}
       </div>
-      {!total && <p className="queue-empty">Nothing has been reported under this topic yet.</p>}
+      {!total && <p className="empty">Nothing has been reported under this topic yet.</p>}
       {byZone.length > 0 && (
         <div className="panel">
           <h2>By zone</h2>
@@ -78,5 +78,5 @@ function Topic({ topic }: { topic: ReportTopic }) {
 export function TopicPage() {
   const { topic } = route.useParams();
   const known = REPORT_TOPIC_IDS.find((t) => t === topic);
-  return known ? <Topic topic={known} /> : <div className="page-state"><p>There is no such report.</p><Link to="/reports">All reports</Link></div>;
+  return known ? <Topic topic={known} /> : <div className="page-state"><h1>No such report</h1><Link to="/reports" className="button primary">All reports</Link></div>;
 }

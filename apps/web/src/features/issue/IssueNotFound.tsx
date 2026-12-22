@@ -13,7 +13,7 @@ export function IssueNotFound({ id }: { id: string }) {
       <div className="not-found-actions">
         <Link to="/scan" className="button"><ScanLine size={18} />Scan again</Link>
         <Link to="/map" className="button"><MapIcon size={18} />Browse the map</Link>
-        <Link to="/report" className="button primary"><Camera size={18} />Report a problem</Link>
+        <Link to="/report" className="button paint"><Camera size={18} />Report a problem</Link>
       </div>
     </section>
   );

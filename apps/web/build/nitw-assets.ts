@@ -17,6 +17,7 @@ const SERVED = [
   'font/webfont/BarlowSemiCondensed-Regular.ttf',
   'font/webfont/BarlowSemiCondensed-Medium.ttf',
   'font/webfont/BarlowSemiCondensed-SemiBold.ttf',
+  'font/webfont/BarlowSemiCondensed-Bold.ttf',
 ];
 const TYPES: Record<string, string> = {
   '.json': 'application/json',

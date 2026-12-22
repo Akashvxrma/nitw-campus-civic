@@ -4,7 +4,8 @@ import { Check, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { SlaBadge } from '../../components/SlaBadge';
 import { userMessage } from '../../lib/errors';
-import { fromNow, statusSlug } from '../issue/StatusStrip';
+import { SeverityBadge, StatusBadge } from '../../components/StatusBadge';
+import { fromNow } from '../issue/StatusStrip';
 import { CATEGORY_LABELS, floorName } from '../map/labels';
 import { PartsForm, ReassignForm, ResolveForm, type Run } from './CardForms';
 
@@ -44,8 +45,8 @@ export function TriageCard({ item, selected, onSelect, run }: Props) {
         <h2>{item.title}</h2>
         <p className="hint">{place || 'Open area'} · {item.zoneCode} · {CATEGORY_LABELS[item.category]} · filed {fromNow(item.createdAt)}</p>
         <p className="strip">
-          <span className={`badge status-${statusSlug(item.status)}`}>{item.status.toUpperCase()}</span>
-          <span className={`badge sev-${item.severity}`}>{item.severity.toUpperCase()}</span>
+          <StatusBadge status={item.status} />
+          <SeverityBadge severity={item.severity} />
           <SlaBadge sla={item.sla} />
           {item.escalationTier > 1 && <span className="badge flag-bad">TIER {item.escalationTier}</span>}
           {item.observationCount > 1 && <span className="badge">{item.observationCount} SAW IT</span>}

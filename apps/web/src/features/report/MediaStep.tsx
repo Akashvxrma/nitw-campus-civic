@@ -52,7 +52,7 @@ export function MediaStep({ media, setMedia, confirmed, setConfirmed, onNext }: 
 
   return (
     <>
-      <h2>Show the problem</h2>
+      <h1>Show the problem</h1>
       <p className="privacy-note"><ShieldCheck size={18} />Photograph the fixture: the tap, switchboard or leak. No people, and never inside private sleeping rooms.</p>
       {media.photos.map((photo, i) => (
         <figure key={photo.id} className="shot">

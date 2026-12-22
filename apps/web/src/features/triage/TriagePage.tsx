@@ -79,7 +79,7 @@ export function TriagePage() {
         <p className="problem" role="alert">{userMessage(queue.error ?? action.error)}</p>
       )}
       {queue.isLoading && <p role="status">Loading queue…</p>}
-      {queue.data && !items.length && <p className="queue-empty">Nothing here. Your queue is clear for these filters.</p>}
+      {queue.data && !items.length && <p className="empty">Nothing here. Your queue is clear for these filters.</p>}
       <ul className="queue-list">
         {items.map((item) => (
           <TriageCard key={item.publicId} item={item} selected={chosen.includes(item.publicId)} run={(a) => action.mutateAsync(a)}

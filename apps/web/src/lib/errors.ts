@@ -24,8 +24,12 @@ export class ApiError extends Error {
 }
 
 /** What to show a person: the API's explanation for a refusal, otherwise the status message. */
-export const userMessage = (error: unknown) =>
-  error instanceof ApiError ? (error.detail ?? error.message) : error instanceof Error ? error.message : 'Something went wrong.';
+export function userMessage(error: unknown): string {
+  if (error instanceof ApiError) return error.detail ?? error.message;
+  // fetch rejects with a TypeError whose wording differs by browser ("Failed to fetch", "Load failed").
+  if (error instanceof TypeError) return 'Could not reach the server. Check your connection and try again.';
+  return error instanceof Error ? error.message : 'Something went wrong.';
+}
 
 /** For queries and mutations: the typed body, or the ApiError. */
 export async function unwrap<T>(request: Promise<{ ok: boolean; status: number; json: () => Promise<unknown> }>): Promise<T> {

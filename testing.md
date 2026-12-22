@@ -15,7 +15,7 @@ Part 8: nothing since adds one). Every row below was observed passing; nothing h
 | Migrations | `pnpm db:migrate:local` | `0010_role_grants` applied (6 commands). Tests apply all 11 from empty |
 | Dependencies | `pnpm audit --prod` | No known vulnerabilities |
 
-Build notes: entry chunk 483.74 kB after the redesign (466.78 kB after Part 8). Lazy: `ExplorePage` 4.89 kB, `PatrolPage` 10.64 kB, shared
+Build notes: entry chunk 488.15 kB after the "Road furniture" redesign (483.74 kB before it). Lazy: `ExplorePage` 4.89 kB, `PatrolPage` 10.64 kB, shared
 Recharts `charts` 433.99 kB. The only size warning is the existing MapLibre chunk (`createMap`, 971.68 kB). Measure bundle sizes
 with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the bundler drops most of the app.
 
@@ -228,6 +228,21 @@ only defined in the lazily loaded report stylesheet. All test rows, sessions, ra
 | 6 | Verify/dispute controls, BEFORE/AFTER slider by keyboard, flag form, printable tag download | PASS |
 | 7 | Patrol live and geofence-paused states (simulated GPS), explore answer chart, decommissioned block, role form | PASS |
 | 8 | Signed out, and a real API run with `PUBLIC_READ_ENABLED=false`: `/` stays put and offers sign-in, one request per read, no redirect loop. The only console lines are the browser's own "Failed to load resource: 401" for `/api/pulse` and `/api/issues/map` | PASS |
+
+## Live check, "Road furniture" redesign (2026-12-22, headless Chrome over CDP, copy of the local database)
+
+| # | Check | Result |
+|---|---|---|
+| 1 | Home, map, report step 3, issue, pulse, explore, triage, admin × 390×844 and 1280×800 × light and dark: no horizontal overflow, no target under 44 px, text contrast at AA, one h1, no page exceptions | PASS (32/32) |
+| 2 | The same checks at 320×640 (8 pages) and 1024×768 (7 pages), one theme each | PASS |
+| 3 | Real Tab presses on home, map, report step 1, zones, explore: skip link first, visible ring on each stop (MapLibre's own attribution button draws its ring as a shadow) | PASS |
+| 4 | More menu: Escape closes it and returns focus. Reduced motion: no running animations on home | PASS |
+| 5 | No-photo Wi-Fi report filed end to end; Ask AI answer with chart; unreachable server shows a plain message and Retry | PASS |
+| 6 | Production build served with its CSP: home, map with 3D, report pin map, pulse, zones, issue locator map | PASS, no violations |
+
+The contrast check skips disabled controls, text on images and gradients, and map labels. On `/zones` the link text is 26 px high, but its
+hit area covers the whole stone. Photo upload, blur, QR scan and patrol capture were not driven again after this redesign; their logic
+was not changed and their unit tests pass.
 
 ## Not covered
 

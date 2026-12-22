@@ -26,6 +26,7 @@ export function ReportPage() {
   if (!draftOwner()) {
     return (
       <div className="page-state">
+        <h1>Report a problem</h1>
         <p>Sign in with your NITW account to report a problem.</p>
         <Link to="/auth" search={{ redirect: '/report' }} className="button primary">
           <LogIn size={18} />Sign in
@@ -65,7 +66,7 @@ export function ReportPage() {
               void r.submit();
             }}
           >
-            <h2>Describe it</h2>
+            <h1>Describe it</h1>
             {r.hasMedia && <AiSuggest media={r.media} title={r.form.title} set={r.set} />}
             <DetailsStep form={r.form} hasMedia={r.hasMedia} set={r.set} />
             {r.duplicates.candidates.length > 0 && (
@@ -83,7 +84,7 @@ export function ReportPage() {
         )}
       </div>
       {r.step === 1 && <PinMap point={r.form.point} onPick={(point) => r.set({ point, floorLevel: null })} />}
-      {r.step === 2 && (
+      {r.step === 2 && r.hasMedia && (
         <div className="side-preview">
           <Preview evidence={r.evidence} hasMedia={r.hasMedia} />
         </div>

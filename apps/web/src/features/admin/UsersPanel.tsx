@@ -71,7 +71,7 @@ export function UsersPanel() {
         <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="e.g. Rao or ee.office@nitw.ac.in" autoComplete="off" />
       </label>
       {search.error && <p className="problem" role="alert">{userMessage(search.error)}</p>}
-      {q.trim().length >= 2 && search.isSuccess && !users.length && <p className="queue-empty">No member found. They need to sign in once first.</p>}
+      {q.trim().length >= 2 && search.isSuccess && !users.length && <p className="empty">No member found. They need to sign in once first.</p>}
       <ul className="queue-list">{users.map((u) => <UserRow key={u.id} user={u} />)}</ul>
     </section>
   );

@@ -11,6 +11,13 @@ export function slaText(sla: SlaProgress): string {
   return `${sla.state === 'DUE_SOON' ? 'Due soon' : 'On track'} · ${span(sla.remainingHours)} left`;
 }
 
+/** The same clock as one figure and its unit, for a milestone face. */
+export function deadlineFigure(sla: SlaProgress): { figure: string; unit: string } {
+  if (sla.closed) return { figure: span(Math.round(sla.elapsedHours)), unit: 'from report to close' };
+  if (sla.remainingHours < 0) return { figure: span(-sla.remainingHours), unit: 'past the deadline' };
+  return { figure: span(sla.remainingHours), unit: 'to the deadline' };
+}
+
 const tone = (sla: SlaProgress) =>
   sla.pausedUntil || sla.state === 'DUE_SOON' ? 'flag-warn' : sla.state === 'OVERDUE' ? 'flag-bad' : 'flag-ok';
 

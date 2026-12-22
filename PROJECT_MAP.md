@@ -132,7 +132,7 @@ apps/web/
     canvas/            MapCanvas, useCampusMap (lifetime, context loss), createMap,
                        civicLayers (zones, 3D, route, theme), issueLayers (+ issue-floors-3d, drawn before
                        buildings-3d), floorBlocks (floor x LEVEL_M click blocks; floorBeacons + beaconHalfM for the X-ray),
-                       groupIssues, bindClicks, MapButtons
+                       groupIssues, bindClicks, MapButtons, useMapTheme (theme for PinMap and MiniMap)
                        3D twin: useThreeD (dynamic import on 3D toggle) -> threeDLayer (three.js custom layer
                        'buildings-3d-meshes', lazy chunk) + xray (shell, storey plates, #F3C44E slab, lights)
                        + beacons (floor-report puck/column/cap, drawn over the slab, visual only) + landmarkModels
@@ -172,10 +172,14 @@ apps/web/
   src/lib/id.ts        randomId (UUID that also works on plain-HTTP LAN origins; use instead of crypto.randomUUID)
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
                        deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme, time (ago)
-  src/components/      SlaBadge, AppShell (icon nav >=1024px; below: compact bar with a "More" menu + 5-slot bottom
-                       tabs; Triage/Patrol/Admin links by role; authRequired -> /auth), RouteError, QueryState,
+  src/components/      StatusBadge (status and severity badges, statusClass), SlaBadge (+ deadlineFigure),
+                       AppShell (skip link; inline links >=1024px; one "More" menu at every width; 5-slot bottom tabs
+                       below 1024px; Triage/Patrol/Admin by role; authRequired -> /auth), RouteError, QueryState,
                        Scorecard (3 headline + 4 supporting), ProfileIssues, ContactCard
-  src/styles/          "Kakatiya Civic Dispatch". base (tokens for both themes, controls, .badge, shared pieces) and
+  src/styles/          "Road furniture": .stone (milestone: an issue or zone; --cap/--cap-ink/--tone from status-* and
+                       sev-* classes), .board (indigo nameplate: names a place), .paint (amber: filing a report only).
+                       Barlow Semi Condensed for headings and controls, system-ui for body. Each page owns its h1.
+                       base (tokens for both themes, controls, .badge, shared pieces) and
                        shell (header, tabs) with map, panels, auth load eagerly; home, report, issue, scan, triage
                        (also /my-reports), insights, patrol load with their pages. Icons: lucide-react
 

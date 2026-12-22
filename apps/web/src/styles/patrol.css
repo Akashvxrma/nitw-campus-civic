@@ -1,25 +1,18 @@
-/* /patrol: read in sunlight, tapped while walking. Big figures, hard edges, one huge action.
+/* /patrol: read in sunlight, tapped while walking. Big figures, solid grounds, one huge action.
    Layout and form controls come from report.css. */
-.patrol { grid-template-columns: minmax(0, 32rem); }
+.patrol { grid-template-columns: minmax(0, 34rem); }
 .patrol > header { display: grid; gap: var(--space-2); }
-.patrol-title { display: flex; align-items: center; gap: var(--space-3); font-size: 1.75rem; }
-.patrol-title svg { color: var(--accent); }
-.patrol-state { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border: 3px solid var(--border-strong); border-radius: var(--radius-md); font: 600 1.3rem/1.2 var(--font-display); }
-.patrol-state[data-live='true'] { border-color: var(--accent); background: var(--accent); color: var(--accent-ink); }
-/* Geofence or GPS pause: hazard stripes along the edge, unmistakable outdoors. */
-.patrol-state[data-live='false'] { border-color: var(--warn); border-left-width: 16px; border-left-style: dashed; background: color-mix(in srgb, var(--warn) 16%, transparent); }
+.patrol-state { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-4); border-radius: var(--radius-md); font: 700 1.5rem/1.15 var(--font-display); }
+.patrol-state[data-live='true'] { background: var(--cap-done); color: #fff; }
+.patrol-state[data-live='false'] { background: var(--cap-work); color: #14172a; }
 .patrol-view { width: 100%; max-height: 40dvh; border-radius: var(--radius-md); background: #000; object-fit: cover; }
 .patrol-view[hidden] { display: none; }
-.patrol-hud { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; margin: 0; padding: 2px; border-radius: var(--radius-md); background: var(--border-strong); }
-.patrol-hud > div { padding: var(--space-3); background: var(--bg-canvas); text-align: center; }
-.patrol-hud > div:first-child { border-radius: 8px 0 0 8px; }
-.patrol-hud > div:last-child { border-radius: 0 8px 8px 0; }
-.patrol-hud dt { color: var(--dim); font: 600 0.8rem/1.2 var(--font-display); letter-spacing: 0.1em; text-transform: uppercase; }
-.patrol-hud dd { margin: 0; font: 700 2rem/1.2 var(--font-mono); }
-.report-card .patrol-mark, .patrol > .patrol-mark { min-height: 72px; font: 600 1.35rem/1 var(--font-display); }
+.patrol-hud { display: grid; grid-template-columns: repeat(3, 1fr); margin: 0; padding: var(--space-3) 0; border-radius: var(--radius-md); background: var(--bg-surface); text-align: center; }
+.patrol-hud dt { color: var(--dim); font: 600 1.05rem/1.2 var(--font-display); }
+.patrol-hud dd { margin: 0; font: 700 2.8rem/1.05 var(--font-display); font-variant-numeric: tabular-nums; }
+.report-card .patrol-mark, .patrol > .patrol-mark { min-height: 84px; font-size: 1.6rem; font-weight: 700; }
 .patrol-queue, .patrol-queue ul, .patrol-queue li { display: grid; gap: var(--space-3); }
-.patrol-queue { padding-top: var(--space-4); border-top: 1px dashed var(--border-strong); }
-.patrol-queue li { padding: var(--space-2); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
-.patrol-queue .actions { display: flex; gap: var(--space-2); }
+.patrol-queue { padding-top: var(--space-4); }
+.patrol-queue li { padding: var(--space-3); border-radius: var(--radius-md); background: var(--bg-surface); }
+.patrol-queue .actions { flex-wrap: nowrap; }
 .patrol-queue .actions > :first-child { flex: 1; }
-.patrol-empty { padding: var(--space-5) var(--space-4); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); color: var(--dim); text-align: center; }

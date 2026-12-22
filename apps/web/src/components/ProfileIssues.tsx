@@ -1,7 +1,8 @@
 import type { ProfileIssue } from '@nitw/shared';
 import { Link } from '@tanstack/react-router';
-import { fromNow, statusSlug } from '../features/issue/StatusStrip';
+import { fromNow } from '../features/issue/StatusStrip';
 import { CATEGORY_LABELS, floorName } from '../features/map/labels';
+import { StatusBadge } from './StatusBadge';
 
 const byFloor = (a: ProfileIssue, b: ProfileIssue) => (b.floorLevel ?? -99) - (a.floorLevel ?? -99);
 
@@ -11,7 +12,7 @@ function Row({ issue }: { issue: ProfileIssue }) {
     <li className="notice">
       <p className="strip">
         <Link className="triage-id" to="/i/$issueId" params={{ issueId: issue.publicId }}>{issue.publicId}</Link>
-        <span className={`badge status-${statusSlug(issue.status)}`}>{issue.status.toUpperCase()}</span>
+        <StatusBadge status={issue.status} />
       </p>
       <p><strong>{issue.title}</strong></p>
       <p className="hint">{[where, `${issue.observationCount} saw it`, `filed ${fromNow(issue.createdAt)}`].filter(Boolean).join(' · ')}</p>
@@ -26,7 +27,7 @@ export function ProfileIssues({ active, solved }: { active: ProfileIssue[]; solv
     <>
       <section aria-label="Open issues" className="stack">
         <h2>Open issues ({active.length})</h2>
-        {!active.length && <p className="queue-empty">Nothing is open here.</p>}
+        {!active.length && <p className="empty">Nothing is open here.</p>}
         {categories.map((category) => (
           <div key={category} className="stack">
             <h3>{CATEGORY_LABELS[category]}</h3>

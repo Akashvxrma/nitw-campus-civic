@@ -46,11 +46,11 @@ export function EvidencePanel({ evidence, hidden = false }: { evidence: Evidence
   const before = photo('BEFORE');
   const after = [...evidence].reverse().find((e) => e.phase === 'AFTER' && !isVideoType(e.mediaType));
   const rest = evidence.filter((e) => !(before && after && (e === before || e === after)));
-  if (!evidence.length) return <p className="evidence-empty">No photo was attached to this report.</p>;
+  if (!evidence.length) return <p className="empty evidence-empty">No photo was attached to this report.</p>;
   // FR-27: nothing is fetched until the viewer chooses to look.
   if (hidden && !revealed) {
     return (
-      <section className="evidence-empty" aria-label="Evidence">
+      <section className="empty evidence-empty" aria-label="Evidence">
         <p>Flagged by the community and awaiting a moderator. The attachments may be offensive or show a private space.</p>
         <button type="button" onClick={() => setRevealed(true)}>Show anyway</button>
       </section>

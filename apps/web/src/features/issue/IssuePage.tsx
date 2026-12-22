@@ -11,7 +11,7 @@ import { QrTag } from './QrTag';
 import { useIssue } from './queries';
 import { ResolverPanel } from './ResolverPanel';
 import { SlaLadder } from './SlaLadder';
-import { ProgressBar, StatusStrip } from './StatusStrip';
+import { IssueStone, ProgressBar, StatusStrip } from './StatusStrip';
 
 const route = getRouteApi('/i/$issueId');
 
@@ -23,7 +23,7 @@ export function IssuePage() {
   const query = useIssue(publicId);
 
   if (!valid || (query.error instanceof ApiError && query.error.status === 404)) {
-    return <div className="ticket-page"><IssueNotFound id={issueId} /></div>;
+    return <div className="ticket-page"><h1 className="visually-hidden">Issue {issueId}</h1><IssueNotFound id={issueId} /></div>;
   }
   if (query.error) {
     return (
@@ -43,13 +43,16 @@ export function IssuePage() {
           Merged into <Link to="/i/$issueId" params={{ issueId: issue.mergedIntoPublicId }}>{issue.mergedIntoPublicId}</Link>. Follow that issue for updates.
         </p>
       )}
-      <header className="ticket-head">
-        <p className="ticket-id mono">{issue.publicId}</p>
-        <h1 id="ticket-title">{issue.title}</h1>
-        <p className="ticket-place">{placeOf(issue)} · {issue.zoneCode}</p>
-        <StatusStrip issue={issue} />
-        <ProgressBar issue={issue} />
+      <header className="board ticket-head">
+        <div className="ticket-name">
+          <p className="ticket-id mono">{issue.publicId}</p>
+          <h1 id="ticket-title">{issue.title}</h1>
+          <p className="ticket-place">{placeOf(issue)}, {issue.zoneCode} zone</p>
+          <StatusStrip issue={issue} />
+        </div>
+        <IssueStone issue={issue} />
       </header>
+      <ProgressBar issue={issue} />
       <div className="ticket-grid">
         <div className="ticket-main">
           <EvidencePanel key={issue.publicId} evidence={issue.evidence} hidden={issue.moderationState === 'flagged'} />

@@ -1,15 +1,15 @@
-/* /auth: one centred card, written like a notice. */
+/* /auth: a nameplate over one plain card. */
 .auth-page { display: grid; place-items: center; min-height: 100%; padding: var(--space-5) var(--space-4); }
-.auth-card { display: grid; gap: var(--space-3); width: min(440px, 100%); padding: clamp(20px, 5vw, 32px); border: 1px solid var(--border-subtle); border-top: 6px solid var(--accent); border-radius: var(--radius-sm) var(--radius-sm) var(--radius-lg) var(--radius-lg); background: var(--bg-surface); box-shadow: var(--shadow-2); }
-.auth-card > h2 { font-size: 2rem; }
+.auth-card { display: grid; gap: var(--space-4); width: min(460px, 100%); }
+.auth-card > header { padding: var(--space-5); }
 .auth-google { display: grid; gap: 10px; justify-items: start; min-height: 44px; }
-.auth-promises { display: grid; gap: var(--space-3); padding: var(--space-3) 0 0; border-top: 1px dashed var(--border-strong); font-size: 0.9rem; }
+.auth-promises { display: grid; gap: var(--space-3); font-size: 0.95rem; }
 .auth-promises li { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); color: var(--dim); }
 .auth-promises strong { color: var(--ink); }
-.auth-promises svg { margin-top: 2px; color: var(--accent); }
-.auth-dev { border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-canvas); }
-.auth-dev summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); cursor: pointer; list-style: none; }
-.auth-dev summary h2 { flex: 1; font-size: 1rem; }
+.auth-promises svg { margin-top: 3px; color: var(--accent); }
+.auth-dev { border-radius: var(--radius-md); background: var(--bg-surface); }
+.auth-dev summary { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-4); cursor: pointer; list-style: none; }
+.auth-dev summary h2 { flex: 1; font-size: 1.1rem; }
 .auth-dev details[open] .auth-chevron { transform: rotate(180deg); }
-.auth-dev .hint, .auth-roles { padding: 0 var(--space-3); }
-.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); margin: var(--space-2) 0 var(--space-3); }
+.auth-dev .hint, .auth-roles { padding: 0 var(--space-4); }
+.auth-roles { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); padding-block: var(--space-3) var(--space-4); }

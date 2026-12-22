@@ -5,6 +5,7 @@ import { ZONES } from '../campus';
 import { ROUTE_COLOUR, ZONE_COLOURS } from '../labels';
 import type { ViewMode } from '../state';
 import { FLOOR_LAYER } from './issueLayers';
+import { buildingFill } from './useMapTheme';
 
 const zoneColour = ['match', ['get', 'code'], ...Object.entries(ZONE_COLOURS).flat(), '#888888'] as unknown as ExpressionSpecification;
 const empty = { type: 'FeatureCollection' as const, features: [] };
@@ -44,8 +45,7 @@ export function addCivicLayers(map: MapLibreMap): void {
 
 export function paintTheme(map: MapLibreMap, theme: 'dark' | 'light'): void {
   const palette = applyTheme(map, theme);
-  // Upstream repaints these from its category module, which this app does not load.
-  const fill: ExpressionSpecification = ['case', ['has', 'name'], palette.building, palette.buildingUnnamed];
+  const fill = buildingFill(palette);
   map.setPaintProperty('buildings-fill', 'fill-color', fill);
   map.setPaintProperty('buildings-3d', 'fill-extrusion-color', fill);
   for (const layer of ['route', 'route-walk', 'route-approach']) map.setPaintProperty(layer, 'line-color', ROUTE_COLOUR);

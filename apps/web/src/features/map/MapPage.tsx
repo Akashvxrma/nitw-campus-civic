@@ -61,6 +61,7 @@ export function MapPage() {
 
   return (
     <div className="map-page">
+      <h1 className="visually-hidden">Campus map</h1>
       {wide && <aside className="rail">{search}{filterPanel}</aside>}
       <div className="stage">
         {supportsWebGl() ? (
