@@ -1,3 +1,4 @@
+import './zod-config'; // must stay first
 export * from './ai-schemas';
 export * from './auth-schemas';
 export * from './constants';

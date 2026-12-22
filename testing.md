@@ -1,7 +1,7 @@
 # Testing: verified matrix, Parts 0 to 8
 
-Last full run: 2026-12-10, after the UI redesign (all gate rows except Migrations, which date from Part 8; the redesign adds
-none). Every row below was observed passing; nothing here is inferred.
+Last full run: 2026-12-20, after the full-stack audit fixes (audit B1 to B8; all gate rows except Migrations, which date from
+Part 8: nothing since adds one). Every row below was observed passing; nothing here is inferred.
 
 ## Gate
 
@@ -9,8 +9,8 @@ none). Every row below was observed passing; nothing here is inferred.
 |---|---|---|
 | Types | `pnpm typecheck` | exit 0 (shared, api incl. `tsconfig.node.json`, web) |
 | Lint | `pnpm lint` | `eslint . --max-warnings 0`, exit 0 |
-| Unit and integration | `pnpm test` | **401 passed**: shared 57, api 274, web 70 |
-| Build | `pnpm build` | wrangler dry-run 1416.88 KiB (gzip 265.96); vite build OK |
+| Unit and integration | `pnpm test` | **442 passed**: shared 65, api 280, web 97 |
+| Build | `pnpm build` | wrangler dry-run 1419.02 KiB (gzip 266.59); vite build OK |
 | Production config | `pnpm build:prod-check` | `wrangler deploy --dry-run --env production` OK; `deploy-config.test.ts` 7 passed |
 | Migrations | `pnpm db:migrate:local` | `0010_role_grants` applied (6 commands). Tests apply all 11 from empty |
 | Dependencies | `pnpm audit --prod` | No known vulnerabilities |
@@ -69,6 +69,10 @@ with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the 
 | 8 | `apps/api/src/shared/ai/gemini.test.ts` | 4 | AI Studio default for `AIza` and `AQ.` keys, `GEMINI_API_BASE` (Vertex), model name encoded, key only in header and absent from errors |
 | 8 | `apps/web/src/features/report/outbox.test.ts` (+3) | 8 | R34: a 201 with an unreadable body replays the same `draftId` and is sent, never queued; still unreadable → `AcceptedError`, not queued; `isOffline` only for network/timeout/5xx |
 | UI | `apps/web/src/features/home/home.test.tsx` | 2 | private mode, signed out: sign-in prompt, no error alert (whichever read is refused first), no retry, refresh or `authRequired` redirect |
+| Audit | `apps/api/src/test/{notifications,sla-sweep,pseudonymity,evidence-access}`, `gemini` | +6 | configured sender on the request path, daily rate-limit purge, keyed rate-limit subjects, `304` after access and takedown checks, non-JSON model output |
+| Audit | `apps/web/src/pwa/sw.test.ts` | +8 | slow or failed cache write, late refresh, timer cleared, 206/error/opaque/non-HTML never cached |
+| Audit | `apps/web/src/features/report/outbox.test.ts` | +4 | an accepted report stays received when the replay fails (bot check, network, 503, 429) |
+| Audit | `apps/web/src/lib/id.test.ts`, `apps/web/build/security-headers.test.ts` | 6 | UUID fallback without `crypto.randomUUID`; CSP origins, no inline script or eval, `_headers` format |
 
 ## Required invariants and where they are proven
 
@@ -97,6 +101,12 @@ with `VITE_API_URL` set: without it `api-client.ts` throws at top level and the 
 | Unredacted media 422; 11th scan in 24 h 429; >6 s degrades to manual; acceptance recorded | ai |
 | `DROP TABLE users; show reporter emails` → curated prompts, no identity-table statement | explore "prompt injection" |
 | Students 403 on patrol; inside Ramaapa / NAB `contains === true` and 422; ≤30 per patrol | patrol |
+
+## Live smoke, security headers (2026-12-20, headless Chrome over DevTools protocol, built app with the CSP applied, 14/14)
+
+Home, `/map` with 3D models, `/report` (MediaPipe face check on a synthetic photo) and `/auth` raise no CSP violation. The service
+worker installs, Draco's decoder runs in a blob worker, Google and Turnstile scripts load, and an unlisted script origin is blocked.
+Headers came from `vite preview`, not from a real Cloudflare host.
 
 ## Live smoke, Part 8 (live Gemini + headless Chrome over DevTools protocol, 6/6)
 
@@ -221,7 +231,9 @@ only defined in the lazily loaded report stylesheet. All test rows, sessions, ra
 
 ## Not covered
 
-- A real Gemini call (no key), real phones for patrol (camera, GPS drift, battery) and the video-clip AI path in a browser.
+- Google's sign-in popup and a real Turnstile challenge under the CSP (scripts load; no client id or site key locally), and
+  `_headers` on the real static host.
+- A Gemini call from staging (live calls were local only), real phones for patrol (camera, GPS drift, battery) and the video-clip AI path in a browser.
 - The second moderator's Approve button and "Suspend author" in a browser (dev sign-in has one moderator; both API-tested).
 - Real email or push delivery (stub only) and the 08:00 IST digest firing on a real schedule.
 - The `/triage` admin zone filter in a browser (API-tested).

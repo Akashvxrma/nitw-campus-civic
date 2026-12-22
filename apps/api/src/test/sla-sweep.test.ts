@@ -155,6 +155,17 @@ describe('manual escalation and wiring', () => {
     expect(await seedEscalationContacts(world.test.db)).toBe(0);
   });
 
+  it('purges rate-limit hits no window can still count, once a day', async () => {
+    const db = world.test.db;
+    const run = (scheduledTime: number) => scheduled({ scheduledTime, cron: '*/15 * * * *', noRetry: () => {} }, world.env as never);
+    const left = async () => (await all<{ key: string }>(db, "SELECT key FROM rate_limit_hits WHERE key LIKE 'purge-%' ORDER BY key")).map((r) => r.key);
+    await db.prepare("INSERT INTO rate_limit_hits (key, at) VALUES ('purge-old', ?), ('purge-recent', ?)").bind(Date.now() - 24 * HOUR - 1000, Date.now() - 23 * HOUR).run();
+    await run(Date.UTC(2026, 11, 11, 2, 45));
+    expect(await left()).toEqual(['purge-old', 'purge-recent']);
+    await run(Date.UTC(2026, 11, 11, 2, 30));
+    expect(await left()).toEqual(['purge-recent']);
+  });
+
   it('runs from the cron handler and picks the 08:00 IST digest run', async () => {
     const { publicId } = await water(world);
     await world.test.db.prepare('UPDATE issues SET sla_started_at = ?, sla_due_at = ? WHERE public_id = ?').bind(Date.now() - 49 * HOUR, Date.now() - HOUR, publicId).run();

@@ -2,6 +2,7 @@
 import { frameProblem } from '@nitw/shared';
 import { candidateBlock, dueForSample, PATROL, type Position } from '@nitw/shared/spatial';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { randomId } from '../../lib/id';
 import type { ReportCampus } from '../report/location/campus-resolver';
 import { scaled, statsOf } from '../report/media/gate';
 import { clearFrames, framesSince, listCandidates, pushFrame, removeCandidate, saveCandidate, type Candidate, type Frame } from './buffer';
@@ -28,7 +29,7 @@ export function usePatrol(ownerId: string, campus: ReportCampus | undefined) {
   const gps = useGeofence(walking, campus?.fence ?? null);
   const live = walking && gps.blocked === null;
   const camera = useRearCamera(live);
-  const patrol = useRef({ id: crypto.randomUUID(), lastSample: null as Position | null });
+  const patrol = useRef({ id: randomId(), lastSample: null as Position | null });
   const latest = useRef({ gps, candidates });
   useEffect(() => {
     latest.current = { gps, candidates };
@@ -42,7 +43,7 @@ export function usePatrol(ownerId: string, campus: ReportCampus | undefined) {
       const mine = latest.current.candidates.filter((c) => c.patrolId === patrol.current.id);
       const blocked = candidateBlock(mine.map((c) => c.point), frame.point);
       if (blocked) return blocked;
-      const candidate = { id: crypto.randomUUID(), ownerId, patrolId: patrol.current.id, at: frame.at, point: frame.point, data: frame.data };
+      const candidate = { id: randomId(), ownerId, patrolId: patrol.current.id, at: frame.at, point: frame.point, data: frame.data };
       latest.current.candidates = [...latest.current.candidates, candidate]; // counted at once, before the reload
       await saveCandidate(candidate);
       await reload();
@@ -87,7 +88,7 @@ export function usePatrol(ownerId: string, campus: ReportCampus | undefined) {
   }
 
   function start() {
-    patrol.current = { id: crypto.randomUUID(), lastSample: null };
+    patrol.current = { id: randomId(), lastSample: null };
     setNote(null);
     setWalking(true);
   }

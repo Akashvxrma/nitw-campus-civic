@@ -6,7 +6,6 @@ import { logger } from '../../shared/logger';
 import { evidencePath, mediaUrl } from '../../shared/media-url';
 import { consume } from '../../shared/rate-limit';
 import { verifyTurnstile } from '../../shared/turnstile';
-import { deliverPending } from '../notifications/delivery';
 import { assertPatrolSubmission, consumePatrolQuota } from '../patrol/service';
 import * as repo from './create-repository';
 import { checkEvidence } from './evidence';
@@ -85,7 +84,6 @@ export async function createIssue(config: Config, user: AuthUser, input: CreateI
 async function alertResolvers(config: Config, issueId: string, publicId: string, title: string) {
   try {
     await notifyStatement(config.DB, ['RESOLVERS'], { issueId, type: 'ASSIGNED', title: `New in your queue: ${title}`, body: `${publicId} needs acknowledgement.`, now: Date.now() }).run();
-    await deliverPending(config);
   } catch (error) {
     logger.error('new-issue alert failed', { issue: publicId, error: String(error) });
   }

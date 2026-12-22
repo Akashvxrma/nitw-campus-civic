@@ -8,8 +8,9 @@ import { AcceptedError, isOffline } from './outbox/send';
 
 // Most tests inject their own sender; the regression tests below drive the real sendDraft through this mock.
 const post = vi.hoisted(() => vi.fn());
+const turnstile = vi.hoisted(() => vi.fn(async () => 'turnstile-token'));
 vi.mock('../../lib/api-client', () => ({ api: { api: { issues: { $post: post } } }, apiBaseUrl: 'http://api.test', authFetch: vi.fn() }));
-vi.mock('./outbox/turnstile', () => ({ getTurnstileToken: async () => 'turnstile-token' }));
+vi.mock('./outbox/turnstile', () => ({ getTurnstileToken: turnstile }));
 
 const draft = (patch: Partial<Draft> = {}): Draft => ({
   draftId: crypto.randomUUID(),
@@ -94,6 +95,19 @@ describe('"Saved on this device" after an accepted report (audit R34)', () => {
   it('a 201 that stays unreadable is reported as received, not queued', async () => {
     post.mockReset();
     post.mockResolvedValue(created(() => Promise.reject(new SyntaxError('Unexpected token'))));
+    await expect(createOutbox({ online: () => true }).submit(noFiles())).rejects.toBeInstanceOf(AcceptedError);
+    expect(await listDrafts()).toEqual([]);
+  });
+
+  it.each([
+    ['the bot check fails', () => void turnstile.mockResolvedValueOnce('first').mockRejectedValueOnce(new Error('Bot check timed out'))],
+    ['the network drops', () => void post.mockRejectedValueOnce(new TypeError('Failed to fetch'))],
+    ['the server answers 503', () => void post.mockResolvedValueOnce(Response.json({}, { status: 503 }))],
+    ['the server answers 429', () => void post.mockResolvedValueOnce(Response.json({}, { status: 429 }))],
+  ])('stays received when %s on the replay', async (_name, breakReplay) => {
+    post.mockReset();
+    post.mockResolvedValueOnce(created(() => Promise.reject(new SyntaxError('Unexpected end of input'))));
+    breakReplay();
     await expect(createOutbox({ online: () => true }).submit(noFiles())).rejects.toBeInstanceOf(AcceptedError);
     expect(await listDrafts()).toEqual([]);
   });

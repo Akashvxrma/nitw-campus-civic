@@ -23,8 +23,10 @@ export async function signIn(env: Env, role: UserRole) {
   return (await res.json()) as { accessToken: string; user: { id: string } };
 }
 
-export const call = (env: Env, token: string | null, method: string, path: string, init: { json?: unknown; body?: Uint8Array; headers?: Record<string, string> } = {}) =>
-  app.request(
+/** One request, returned once its `waitUntil` work has settled too, so tests can assert on background sends. */
+export async function call(env: Env, token: string | null, method: string, path: string, init: { json?: unknown; body?: Uint8Array; headers?: Record<string, string> } = {}) {
+  const background: Promise<unknown>[] = [];
+  const res = await app.request(
     path,
     {
       method,
@@ -36,7 +38,11 @@ export const call = (env: Env, token: string | null, method: string, path: strin
       body: init.json ? JSON.stringify(init.json) : (init.body as BodyInit | undefined),
     },
     env,
+    { waitUntil: (work: Promise<unknown>) => void background.push(work), passThroughOnException: () => {}, props: {} },
   );
+  await Promise.all(background);
+  return res;
+}
 
 export async function upload(env: Env, token: string, contentType: string, body: Uint8Array, phase: 'BEFORE' | 'OBSERVATION' | 'AFTER' = 'BEFORE') {
   const presign = await call(env, token, 'POST', '/api/uploads/presign', { json: { filename: 'x', contentType, bytes: body.length, phase } });

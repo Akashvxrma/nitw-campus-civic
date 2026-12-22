@@ -50,7 +50,12 @@ export function createGemini(apiKey: string, model: string, base?: string): AiPr
     const reply = (await res.json()) as Reply;
     const text = reply.candidates?.[0]?.content?.parts?.map((p) => p.text ?? '').join('');
     if (!text) throw new UnavailableError('AI provider sent no content');
-    return JSON.parse(text) as unknown;
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      // Truncated or chatty output. The text is left out: it may describe a user's photo or question.
+      throw new UnavailableError('AI provider sent invalid JSON');
+    }
   }
 
   return {

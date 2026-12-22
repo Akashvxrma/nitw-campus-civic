@@ -9,7 +9,6 @@ import { canManage } from '../../shared/issue-policy';
 import { slaOf } from '../../shared/sla-view';
 import { findDisplayName } from '../issues/create-repository';
 import { locationNameOf } from '../issues/service';
-import { deliverPending } from '../notifications/delivery';
 import * as repo from './repository';
 
 const PAGE = 100;
@@ -55,7 +54,6 @@ export async function bulkAcknowledge(config: Config, user: AuthUser, publicIds:
     note: null, actor_role: user.role, actor_label: label, created_at: now,
   }));
   const applied = histories.length ? await repo.acknowledgeAll(config.DB, histories) : [];
-  await deliverPending(config);
   const acknowledged = open.filter((_, i) => applied[i]).map((i) => i.publicId);
   return { acknowledged, skipped: wanted.filter((id) => !acknowledged.includes(id)) };
 }

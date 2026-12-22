@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from '../../shared/auth';
 import { rateLimit } from '../../shared/rate-limit';
 import type { AppEnv } from '../../shared/types';
 import { parseInput } from '../../shared/validate';
+import { deliverAfter } from '../notifications/deliver-after';
 import { changeStatus } from './status-service';
 import { verifyFix } from './verify-service';
 
@@ -17,6 +18,7 @@ export const lifecycleRoutes = new Hono<AppEnv>()
     requireAuth,
     // Early refusal for citizens; the service then checks the issue's own zone and category (requireResolverScope rule).
     requireRole('RESOLVER', 'MODERATOR_ADMIN'),
+    deliverAfter,
     validator('param', (value) => parseInput(issueParamSchema, value)),
     validator('json', (value) => parseInput(statusChangeSchema, value)),
     async (c) => {
@@ -28,6 +30,7 @@ export const lifecycleRoutes = new Hono<AppEnv>()
     '/api/issues/:publicId/verify',
     requireAuth,
     verifyLimit,
+    deliverAfter,
     validator('param', (value) => parseInput(issueParamSchema, value)),
     validator('json', (value) => parseInput(verifySchema, value)),
     async (c) => c.json(await verifyFix(c.get('config'), c.get('user'), c.req.valid('param').publicId, c.req.valid('json')), 201),

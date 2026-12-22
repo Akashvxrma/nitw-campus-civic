@@ -4,7 +4,7 @@ import type { Config } from '../../shared/config';
 import { findContact, mailable } from '../../shared/db/contacts';
 import { logger } from '../../shared/logger';
 import { deliverPending } from '../notifications/delivery';
-import { logSender, type NotificationSender } from '../notifications/sender';
+import { notificationSender } from '../notifications/sender';
 import { applyEscalation, findOwedEscalation, type Overdue } from './repository';
 
 const MAX_PER_RUN = 200;
@@ -17,7 +17,7 @@ const owedTiers = (issue: Overdue, now: number) => {
   return TIERS.filter((tier) => tier > issue.escalation_tier && share >= SLA.escalateAt[tier]);
 };
 
-export async function runSlaSweep(config: Config, now = Date.now(), sender: NotificationSender = logSender) {
+export async function runSlaSweep(config: Config, now = Date.now(), sender = notificationSender(config)) {
   const digests = new Map<string, { email: string; tier: number; lines: string[] }>();
   let escalated = 0;
   for (const issue of await findOwedEscalation(config.DB, now, MAX_PER_RUN)) {

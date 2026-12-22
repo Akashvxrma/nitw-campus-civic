@@ -5,6 +5,7 @@ import { loadConfig } from '../shared/config';
 import { logger } from '../shared/logger';
 import { signedEvidencePath } from '../shared/media-url';
 import { createTestDb } from './d1';
+import { testSecrets } from './env';
 import { fileIssue, makeEnv, makeUser, type TestUser } from './lifecycle-helpers';
 import { call, FILES, upload } from './report-helpers';
 
@@ -58,6 +59,36 @@ describe('GET /api/public/evidence/:key byte ranges', () => {
     expect(res.headers.get('Content-Range')).toBe(`bytes */${size}`);
     expect((await get(pub, `/api/public/evidence/${key}`, { Range: 'bytes=0-1,4-5' })).status).toBe(200);
     expect((await get(pub, `/api/public/evidence/${key}`, { Range: 'items=0-1' })).status).toBe(200);
+  });
+});
+
+describe('GET /api/public/evidence/:key revalidation', () => {
+  const path = () => `/api/public/evidence/${key}`;
+
+  it('answers 304 without a body when the ETag still matches', async () => {
+    const etag = (await get(pub, path())).headers.get('ETag')!;
+    for (const header of [etag, `W/${etag}`, `"other", ${etag}`, '*']) {
+      const res = await get(pub, path(), { 'If-None-Match': header, Range: 'bytes=0-1' });
+      expect(res.status).toBe(304);
+      expect(res.headers.get('ETag')).toBe(etag);
+      expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600');
+      expect((await bytes(res)).length).toBe(0);
+    }
+    expect((await get(pub, path(), { 'If-None-Match': '"other"' })).status).toBe(200);
+    expect((await get(pub, path(), { 'If-None-Match': '"other"', Range: 'bytes=0-1' })).status).toBe(206);
+  });
+
+  it('checks access, takedown and scan copies first', async () => {
+    const any = { 'If-None-Match': '*' };
+    expect((await get(priv, path(), any)).status).toBe(401);
+    const rejected = (await upload(pub, user.token, 'image/webp', FILES.webp)).storageKey;
+    const publicId = await fileIssue(pub, user, { title: 'Taken down', media: [{ storageKey: rejected }] });
+    expect((await get(pub, `/api/public/evidence/${rejected}`, any)).status).toBe(304);
+    await test.db.prepare("UPDATE issues SET moderation_state = 'rejected' WHERE public_id = ?").bind(publicId).run();
+    expect((await get(pub, `/api/public/evidence/${rejected}`, any)).status).toBe(404);
+    const scan = `${crypto.randomUUID()}.webp`;
+    await testSecrets.MEDIA_BUCKET.put(scan, FILES.webp, { customMetadata: { phase: 'AI_SCAN' } });
+    expect((await get(pub, `/api/public/evidence/${scan}`, any)).status).toBe(404);
   });
 });
 

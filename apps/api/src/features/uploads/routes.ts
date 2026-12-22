@@ -47,7 +47,7 @@ export const uploadRoutes = new Hono<AppEnv>()
   })
   .get('/api/public/evidence/:key', evidenceAccess, async (c) => {
     const config = c.get('config');
-    const read = await readEvidence(config, c.req.param('key'), c.req.header('Range'));
+    const read = await readEvidence(config, c.req.param('key'), { range: c.req.header('Range'), ifNoneMatch: c.req.header('If-None-Match') });
     const headers = new Headers({
       'Accept-Ranges': 'bytes',
       'Content-Security-Policy': "default-src 'none'; sandbox",
@@ -58,6 +58,10 @@ export const uploadRoutes = new Hono<AppEnv>()
     if (read.kind === 'unsatisfiable') {
       headers.set('Content-Range', `bytes */${read.size}`);
       return new Response(null, { status: 416, headers });
+    }
+    if (read.kind === 'not-modified') {
+      headers.set('ETag', read.etag);
+      return new Response(null, { status: 304, headers });
     }
     const { object, range } = read;
     headers.set('Content-Type', object.httpMetadata?.contentType ?? 'application/octet-stream');

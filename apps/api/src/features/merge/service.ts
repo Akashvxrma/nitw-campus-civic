@@ -4,7 +4,6 @@ import type { Config } from '../../shared/config';
 import type { HistoryRow } from '../../shared/db/guarded';
 import { findDisplayName } from '../issues/create-repository';
 import { loadIssue } from '../issues/detail-service';
-import { deliverPending } from '../notifications/delivery';
 import { observationCount } from '../observations/repository';
 import { applyMerge } from './repository';
 
@@ -35,6 +34,5 @@ export async function mergeIssues(config: Config, user: AuthUser, input: MergeIn
     notice: { title: `Merged: ${source.title}`, body: `${from} was merged into ${into}. Follow that issue for updates.` },
   });
   if (!applied) throw new ConflictError('One of the issues changed while you were merging. Reload and try again.');
-  await deliverPending(config);
   return { sourcePublicId: from, targetPublicId: into, observationCount: await observationCount(config.DB, target.id) };
 }

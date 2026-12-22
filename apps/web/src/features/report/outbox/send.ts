@@ -44,21 +44,28 @@ export async function sendDraft(draft: Draft): Promise<CreatedIssue> {
 /**
  * A 2xx means the server has the report, so it must never end up queued. Its body is read under the same
  * timeout and can still fail (slow link, dropped connection): the same draftId then replays to the same issue.
+ * Nothing that goes wrong in that replay (bot check, network, a 4xx or 5xx) undoes the first answer.
  */
 async function fileIssue(draft: Draft, media: { storageKey: string; width?: number; height?: number }[]): Promise<CreatedIssue> {
-  for (let attempt = 1; ; attempt++) {
+  const post = async () => {
     const turnstileToken = await getTurnstileToken(); // single-use, so one per request
     const res = await api.api.issues.$post({ json: { ...draft.fields, draftId: draft.draftId, media, turnstileToken } }, { init: timeout() });
     if (!res.ok) throw await toApiError(res);
+    return res;
+  };
+  const accepted = await post();
+  try {
+    return await accepted.json();
+  } catch {
     try {
-      return await res.json();
+      return await (await post()).json();
     } catch {
-      if (attempt >= 2) throw new AcceptedError();
+      throw new AcceptedError();
     }
   }
 }
 
-/** The server accepted the report but its reply could not be read twice. Not a connectivity failure: never queued. */
+/** The server accepted the report but its reply could not be read, nor fetched again. Not a connectivity failure: never queued. */
 export class AcceptedError extends Error {
   constructor() {
     super('Your report was received. Open My reports to see it.');

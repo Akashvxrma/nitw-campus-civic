@@ -4,7 +4,7 @@ import { MASS_OUTAGE_OBSERVATIONS } from '@nitw/shared';
 import type { Config } from '../../shared/config';
 import { logger } from '../../shared/logger';
 import * as repo from './delivery-repository';
-import { logSender, type NotificationSender, type Outbound } from './sender';
+import { notificationSender, type Outbound } from './sender';
 
 const BROADCAST_SIZE = 100;
 
@@ -45,7 +45,7 @@ function digestBatches(rows: repo.PendingRow[]): Batch[] {
 }
 
 /** Never throws: the in-app inbox is already written, so a failed send must not fail the user's request. */
-export async function deliverPending(config: Config, frequency: 'INSTANT' | 'DAILY_DIGEST' = 'INSTANT', sender: NotificationSender = logSender) {
+export async function deliverPending(config: Config, frequency: 'INSTANT' | 'DAILY_DIGEST' = 'INSTANT', sender = notificationSender(config)) {
   try {
     const rows = await repo.claimPending(config.DB, frequency, Date.now());
     const batches = frequency === 'INSTANT' ? instantBatches(rows) : digestBatches(rows);

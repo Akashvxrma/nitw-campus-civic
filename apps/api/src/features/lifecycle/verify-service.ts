@@ -6,7 +6,6 @@ import { reporterHmac } from '../../shared/escrow';
 import { isCreator, verifyDenial } from '../../shared/issue-policy';
 import { findDisplayName } from '../issues/create-repository';
 import { loadIssue } from '../issues/detail-service';
-import { deliverPending } from '../notifications/delivery';
 import { reopenAlerts } from './alerts';
 import { applyVote } from './repository';
 
@@ -61,7 +60,6 @@ export async function verifyFix(config: Config, user: AuthUser, publicId: string
   const reopened = after.status === 'Reopened' && after.resolutionCycle === cycle + 1;
   if (reopened) {
     await reopen?.send();
-    await deliverPending(config);
   }
   return {
     status: after.status,

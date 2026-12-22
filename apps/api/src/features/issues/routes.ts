@@ -5,6 +5,7 @@ import { requireAuth } from '../../shared/auth';
 import { publicRead } from '../../shared/middleware';
 import type { AppEnv } from '../../shared/types';
 import { parseInput } from '../../shared/validate';
+import { deliverAfter } from '../notifications/deliver-after';
 import { createIssue } from './create-service';
 import { getIssueDetail } from './detail-service';
 import { findDuplicates } from './duplicates-service';
@@ -27,6 +28,7 @@ export const issueRoutes = new Hono<AppEnv>()
   .post(
     '/api/issues',
     requireAuth,
+    deliverAfter,
     validator('json', (value) => parseInput(createIssueSchema, value)),
     async (c) => c.json(await createIssue(c.get('config'), c.get('user'), c.req.valid('json'), c.req.header('CF-Connecting-IP')), 201),
   )

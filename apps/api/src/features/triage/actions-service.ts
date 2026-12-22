@@ -9,7 +9,6 @@ import { notifyStatement } from '../../shared/db/notify';
 import { canManage } from '../../shared/issue-policy';
 import { findDisplayName } from '../issues/create-repository';
 import { loadIssue } from '../issues/detail-service';
-import { deliverPending } from '../notifications/delivery';
 import { guardedChange } from './repository';
 
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
@@ -71,7 +70,6 @@ export async function updateTicket(config: Config, user: AuthUser, publicId: str
     );
     if (!applied) throw new ConflictError(STALE);
   }
-  await deliverPending(config);
   const { issue: after } = await loadIssue(config, publicId, user);
   return { status: after.status, externalTicketRef: after.externalTicketRef, slaPausedUntil: after.slaPausedUntil?.getTime() ?? null, slaDueAt: after.slaDueAt?.getTime() ?? null };
 }
@@ -92,6 +90,5 @@ export async function reassign(config: Config, user: AuthUser, publicId: string,
     (guard) => [notifyStatement(config.DB, ['RESOLVERS'], { issueId: issue.id, type: 'ASSIGNED', title: `Transferred to your queue: ${issue.title}`, body: text, now: row.created_at }, guard)],
   );
   if (!applied) throw new ConflictError(STALE);
-  await deliverPending(config);
   return { publicId, zoneCode: input.zoneCode, category: input.category };
 }

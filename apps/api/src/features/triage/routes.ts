@@ -4,6 +4,7 @@ import { validator } from 'hono/validator';
 import { requireAuth, requireRole } from '../../shared/auth';
 import type { AppEnv } from '../../shared/types';
 import { parseInput } from '../../shared/validate';
+import { deliverAfter } from '../notifications/deliver-after';
 import { reassign, updateTicket } from './actions-service';
 import { bulkAcknowledge, getQueue } from './service';
 
@@ -19,6 +20,7 @@ export const triageRoutes = new Hono<AppEnv>()
     '/api/triage/bulk-acknowledge',
     requireAuth,
     staff,
+    deliverAfter,
     validator('json', (value) => parseInput(bulkAcknowledgeSchema, value)),
     async (c) => c.json(await bulkAcknowledge(c.get('config'), c.get('user'), c.req.valid('json').publicIds), 200),
   )
@@ -26,6 +28,7 @@ export const triageRoutes = new Hono<AppEnv>()
     '/api/triage/:publicId/ticket',
     requireAuth,
     staff,
+    deliverAfter,
     validator('param', (value) => parseInput(issueParamSchema, value)),
     validator('json', (value) => parseInput(ticketSchema, value)),
     async (c) => c.json(await updateTicket(c.get('config'), c.get('user'), c.req.valid('param').publicId, c.req.valid('json')), 200),
@@ -34,6 +37,7 @@ export const triageRoutes = new Hono<AppEnv>()
     '/api/triage/:publicId/reassign',
     requireAuth,
     staff,
+    deliverAfter,
     validator('param', (value) => parseInput(issueParamSchema, value)),
     validator('json', (value) => parseInput(reassignSchema, value)),
     async (c) => c.json(await reassign(c.get('config'), c.get('user'), c.req.valid('param').publicId, c.req.valid('json')), 200),

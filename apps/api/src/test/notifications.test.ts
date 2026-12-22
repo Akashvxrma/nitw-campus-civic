@@ -1,6 +1,6 @@
 // FR-25: preferences, batching, digest, inbox ownership and the pseudonymity guard.
 import type { MyReports, NotificationList } from '@nitw/shared';
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { deliverPending } from '../features/notifications/delivery';
 import { logSender, type Outbound } from '../features/notifications/sender';
 import { logger } from '../shared/logger';
@@ -65,6 +65,23 @@ describe('preferences', () => {
     sent.splice(0);
     await deliverPending(world.config);
     expect(sent.flatMap((m) => m.userIds ?? [])).toContain(student.id);
+  });
+});
+
+describe('configured sender', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('is used for request-path delivery, not the log stub', async () => {
+    const mail = { ...world, env: { ...world.env, RESEND_API_KEY: 're_test', EMAIL_FROM: 'civic@nitw.ac.in' } };
+    const { publicId } = await water(mail);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    sent.splice(0);
+    await resolve(mail, publicId);
+    expect(sent).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled(); // member-only notices carry no office address (R12)
+    const { id } = (await issueRow(world.test.db, publicId))!;
+    expect(await all(world.test.db, 'SELECT id FROM notifications WHERE issue_id = ? AND dispatched_at IS NULL', id)).toEqual([]);
   });
 });
 

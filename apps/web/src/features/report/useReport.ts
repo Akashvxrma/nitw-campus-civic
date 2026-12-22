@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { userMessage } from '../../lib/errors';
+import { randomId } from '../../lib/id';
 import { addObservation, useDuplicates } from './duplicates';
 import { useEvidence } from './evidence';
 import { detailsProblem, EMPTY_FORM, floorsOf, placeName, type Form } from './form';
@@ -21,7 +22,7 @@ export function useReport(prefill: ReportSearch) {
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<Submitted | null>(null);
   // Stable until a send succeeds, so retries are recognised as the same report.
-  const draftId = useRef(crypto.randomUUID());
+  const draftId = useRef(randomId());
   const set = (patch: Partial<Form>) => setForm((f) => ({ ...f, ...patch }));
 
   useEffect(() => {
@@ -88,7 +89,7 @@ export function useReport(prefill: ReportSearch) {
   }
 
   function reset() {
-    draftId.current = crypto.randomUUID();
+    draftId.current = randomId();
     setForm(EMPTY_FORM);
     setConfirmed(false);
     setResult(null);

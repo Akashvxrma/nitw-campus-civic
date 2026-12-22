@@ -81,6 +81,22 @@ describe('upload owner tags', () => {
   });
 });
 
+describe('rate_limit_hits', () => {
+  it('stores a keyed pseudonym per scope, never a plain hash of the address or user id', async () => {
+    const ip = '203.0.113.7';
+    await call(env, null, 'POST', '/api/auth/refresh', { headers: { 'CF-Connecting-IP': ip, Origin: 'http://localhost:5173' } });
+    await upload(env, author.token, 'image/webp', FILES.webp);
+    const { results } = await test.db.prepare('SELECT key FROM rate_limit_hits').all<{ key: string }>();
+    const keys = results.map((r) => r.key);
+    expect(keys).toContain(`session:${await scopedPseudonym('quota', `session:${ip}`, KEY)}`);
+    const presign = `presign:${await scopedPseudonym('quota', `presign:${author.id}`, KEY)}`;
+    expect(keys).toContain(presign);
+    // Scopes do not share a pseudonym, so rows for one person cannot be joined across them.
+    expect(presign.split(':')[1]).not.toBe(keys.find((k) => k.startsWith('upload:'))!.split(':')[1]);
+    for (const plain of [await sha256Hex(ip), await sha256Hex(author.id), ip, author.id]) expect(keys.join()).not.toContain(plain);
+  });
+});
+
 describe('users.email_hash', () => {
   it('is a keyed HMAC, not a plain SHA-256 of the address', async () => {
     const dev = await signIn(env, 'FACULTY_STAFF');

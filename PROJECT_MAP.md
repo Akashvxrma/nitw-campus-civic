@@ -14,6 +14,7 @@ packages/shared/
                        insight-schemas (REPORT_TOPICS, CSV_COLUMNS, MIN_SAMPLE, profile/directory types, anchorSlug),
                        ai-schemas (FR-17 limits, suggestion Zod), explore-schemas (FR-18 intents, examples),
                        frames (brightness/sharpness gates); CATEGORY_LABELS in constants,
+                       zod-config (jitless, imported first by index.ts: no `new Function` probe under the web CSP),
                        role-schemas (Part 8: roleAssignmentSchema, user search, AdminUser)
   src/spatial/         pure resolver. resolver.ts (perimeter -> zone -> snap), assets.ts,
                        types.ts, nitw-geo.js/.d.ts (typed shim over vendor geo.js)
@@ -42,14 +43,15 @@ apps/api/
                        repository (guarded batches, REOPEN_SET), override-repository (two-moderator emergency override),
                        alerts (status notices, reopen escalation)
   src/features/sla/    POST /api/issues/:publicId/escalate (USER_TAP log), sweep (100% -> Tier 2, 150% -> Tier 3),
-                       scheduled (cron; 02:30 UTC also sends daily digests), contacts-seed (placeholder matrix)
+                       scheduled (cron; 02:30 UTC also sends daily digests and purges rate_limit_hits), contacts-seed (placeholder matrix)
   src/features/triage/ GET /api/triage, POST /api/triage/bulk-acknowledge, PATCH /api/triage/:publicId/{ticket,reassign}
                        service (scope + priority order), actions-service (ticket, WAITING_PARTS pause, transfer)
   src/features/notifications/ GET /api/notifications, PATCH :id/read, PATCH preferences, GET /api/my-reports;
+                       deliver-after (route middleware: sends via waitUntil after a successful write),
                        delivery (claim, batch > 50 observations, digest), sender (interface, log stub, resendSender,
                        notificationSender(config); email only to verified office contacts, never members)
   src/features/uploads/ POST /api/uploads/presign (AFTER: resolvers only), PUT /api/uploads/object,
-                       GET /api/public/evidence/:key (Range 206/416, ?exp&sig links); range, inspect, scrub, token
+                       GET /api/public/evidence/:key (Range 206/416, If-None-Match 304, ?exp&sig links); range, inspect, scrub, token
   src/features/moderation/ POST /api/issues/:publicId/flag (3 distinct -> media hidden), GET /api/admin/moderation,
                        POST /api/admin/issues/:publicId/moderate (restore | reject | suspend named author)
   src/features/merge/  POST /api/admin/issues/merge (FR-13: one guarded batch; reports and media move, chains stay flat)
@@ -70,7 +72,7 @@ apps/api/
   src/shared/metrics.ts scorecard, weeklySeries (IST weeks); db/metric-rows.ts `counted` (what statistics include); csv.ts
   src/shared/          config (secrets, DEV_AUTH_BYPASS guard), middleware (credentialed CORS,
                        publicRead = flag OR user), validate, errors, logger, types
-  src/shared/rate-limit.ts D1 sliding window (consume, rateLimit); turnstile.ts (siteverify)
+  src/shared/rate-limit.ts D1 sliding window (consume, rateLimit, purgeExpiredHits; MAX_WINDOW_S caps every rule); turnstile.ts (siteverify)
   src/shared/auth.ts   access JWT (HS256, 15 min), optionalAuth, requireAuth, requireRole,
                        requireResolverScope + pure inResolverScope; requireAuth also refuses writes while suspended
   src/shared/escrow.ts HKDF subkeys: reporter_hmac, identity escrow (AES-256-GCM), scopedPseudonym (quota),
@@ -110,11 +112,13 @@ apps/web/
   build/mediapipe-assets.ts self-hosts the face-detector WASM at /mediapipe/ (outside the bundle)
   build/draco-assets.ts self-hosts three's Draco decoder at /draco/ (outside the bundle, not precached) and
                        points DRACOLoader's import.meta.url defaults there
+  build/security-headers.ts writes dist/_headers (CSP names the VITE_API_URL origin; also sent by `vite preview`).
+                       A new third-party origin must be added here
   public/models/       blaze_face_short_range.tflite (fetched only on the /report media step)
   public/models/campus/ landmark .glb files + manifest.json (landmarkManifestSchema in @nitw/shared); written by
                        scripts/generate-landmark-glbs.mjs (+ glb-writer.mjs) from nitw.map footprints; a Blender
                        export replaces one by overwriting its .glb (origin = footprint centroid, +Y up, -Z north)
-  src/pwa/sw.js        network-first with 4 s fallback (production builds only)
+  src/pwa/sw.js        network-first with 4 s fallback, cache writes in waitUntil (production builds only)
   src/vendor/          typed shims: data, graph, route, search, theme, construction
   src/features/home/   "/": HomePage (hero, scorecard, open tickets, health pill), queries (signed out uses a plain
                        client, so a private-mode 401 shows a sign-in prompt instead of redirecting)
@@ -165,6 +169,7 @@ apps/web/
                        unreadable reply replays the draftId, AcceptedError; isOffline = fetch TypeError/timeout or 5xx only), index
                        (sync triggers), owner, turnstile
   src/lib/watchlist.ts anonymous follows, localStorage only, cleared on sign-out and when the session dies
+  src/lib/id.ts        randomId (UUID that also works on plain-HTTP LAN origins; use instead of crypto.randomUUID)
   src/lib/             api-client (hc<AppType> + authFetch), session (in-memory token store,
                        deduped refresh, single 401 retry), errors (ApiError.detail for 4xx, userMessage), theme, time (ago)
   src/components/      SlaBadge, AppShell (icon nav >=1024px; below: compact bar with a "More" menu + 5-slot bottom

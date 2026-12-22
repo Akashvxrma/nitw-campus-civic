@@ -1,3 +1,4 @@
+import { UnavailableError } from '@nitw/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createGemini, geminiUrl, VERTEX_EXPRESS } from './gemini';
 
@@ -26,6 +27,14 @@ describe('key handling', () => {
     expect(String(error)).toMatch(/403/);
     expect(String(error)).not.toContain(key);
     expect(JSON.stringify(error)).not.toContain(key);
+  });
+
+  it('reports truncated or non-JSON output as unavailable, without echoing it', async () => {
+    const reply = { candidates: [{ content: { parts: [{ text: '{"intent":"secret wor' }] } }] };
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(reply)));
+    const error = await createGemini(STUDIO_KEY, 'gemini-x').parseIntent('hi').catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(UnavailableError);
+    expect(String(error)).not.toContain('secret');
   });
 
   it('returns the model JSON for the caller to validate', async () => {

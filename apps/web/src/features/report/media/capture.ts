@@ -1,5 +1,6 @@
 // Turns a picked file into safe-to-keep evidence. The original File is never stored.
 import { isVideoType, MAX_PHOTOS, MAX_VIDEO_BYTES, MAX_VIDEO_SECONDS, type MediaType } from '@nitw/shared';
+import { randomId } from '../../../lib/id';
 import { blurFace } from './blur';
 import { findFaces } from './faces';
 import { decodeToCanvas } from './sanitize';
@@ -14,7 +15,7 @@ export async function toPhoto(file: Blob): Promise<Photo> {
   const canvas = await decodeToCanvas(file);
   const { boxes, complete } = await findFaces(canvas);
   boxes.forEach((box) => blurFace(canvas, box));
-  return { id: crypto.randomUUID(), canvas, takenAt: new Date(), faces: boxes.length, autoChecked: complete };
+  return { id: randomId(), canvas, takenAt: new Date(), faces: boxes.length, autoChecked: complete };
 }
 
 const durationOf = (url: string) =>
